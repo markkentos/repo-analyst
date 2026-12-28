@@ -368,6 +368,18 @@ class MiniApp:
 """
 
 
+def test_entry_hook_with_a_constant_key_does_not_hide_route_dispatch(db):
+    source = DISPATCH.replace(
+        "        ctx.push()",
+        "        ctx.push()\n        if self.debug:\n            self.env['observe']()",
+    )
+    engine = retriever(db, {"router.py": source})
+    result = analyze(engine, "Trace MiniApp.wsgi_app to the route handler")
+    assert engine.corpus.node(result.selected).name == "dispatch_request"
+    body = " ".join(claim["text"] for claim in result.answer["claims"])
+    assert "OPTIONS" in body and "before_request" in body and "view_functions" in body
+
+
 def test_dispatch_requires_matching_guards_regardless_of_project_name(db):
     engine = retriever(db, {"router.py": DISPATCH})
     q = "Как запрос попадает в MiniApp.dispatch_request?"

@@ -53,6 +53,15 @@ def _entry(c: Corpus, center: Symbol) -> Symbol:
     return max(candidates, key=lambda row: (row[0], row[1]), default=(0, 0, center))[2]
 
 
+def _computed_key(expression: str) -> bool:
+    """A fixed hook such as env['debug'] is weaker evidence than routes[request.path]."""
+    keys = re.findall(r"\[([^\[\]]+)\]", expression)
+    return any(
+        not re.fullmatch(r"""(?:b?['"].*['"]|[-+]?\d+|None|True|False)""", key.strip())
+        for key in keys
+    )
+
+
 def _handler_target(c: Corpus, center: Symbol, question: str) -> Symbol:
     """Follow a router to its dispatch table only when the question asks about the handler."""
     if not re.search(
@@ -63,15 +72,19 @@ def _handler_target(c: Corpus, center: Symbol, question: str) -> Symbol:
         return center
     wave = {center.id}
     visited = set()
-    for depth in range(3):
-        matched = {
-            key
+    fixed: set[str] = set()
+    for depth in range(4):
+        lookups = [
+            (key, ref.expression)
             for key in wave
-            if any(ref.reason == "dynamic_dispatch" for ref in c.unknown.get(key, ()))
-        }
+            for ref in c.unknown.get(key, ())
+            if ref.reason == "dynamic_dispatch"
+        ]
+        matched = {key for key, expression in lookups if _computed_key(expression)}
         if matched:
             return c.node(next(iter(matched))) if len(matched) == 1 else center
-        if depth == 2:
+        fixed.update(key for key, _ in lookups)
+        if depth == 3:
             break
         visited.update(wave)
         wave = {
@@ -85,7 +98,7 @@ def _handler_target(c: Corpus, center: Symbol, question: str) -> Symbol:
         }
         if not wave or len(wave) > 20:
             break
-    return center
+    return c.node(next(iter(fixed))) if len(fixed) == 1 else center
 
 
 def _chain(c: Corpus, center: Symbol, question: str) -> list[Edge]:

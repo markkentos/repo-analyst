@@ -265,7 +265,11 @@ def test_handler_question_reaches_only_one_unambiguous_table(db):
 
     source = """\
 class Routes:
+    def __call__(self):
+        return self.main()
     def main(self):
+        if self.debug:
+            self.env["log"]()
         return self.middle()
     def middle(self):
         return self.deliver()
@@ -280,6 +284,7 @@ class Routes:
     root = c.resolve("main")[0]
     question = "Как запрос доходит до обработчика маршрута?"
     assert _handler_target(c, root, question).name == "deliver"
+    assert _handler_target(c, c.resolve("__call__")[0], question).name == "deliver"
     assert _handler_target(c, root, "What does main return?") == root
     both = c.resolve("either")[0]
     assert _handler_target(c, both, "Trace handler selection") == both
