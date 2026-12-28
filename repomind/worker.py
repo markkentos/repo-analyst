@@ -14,6 +14,7 @@ from repomind.errors import Problem, timed_out
 from repomind.ingest.service import build_import, resolve_import
 from repomind.jobs import Lease, LostLease, Task, claim
 from repomind.maintenance import cleanup
+from repomind.runner.client import execute_test
 from repomind.runs import execute_run
 from repomind.runtime import Runtime
 from repomind.store.db import Database
@@ -28,7 +29,7 @@ class Worker:
         runtime: Runtime,
         kinds: tuple[str, ...] = KINDS,
         *,
-        tests: Callable[[Task, Runtime], None] | None = None,
+        tests: Callable[[Task, Runtime], None] = execute_test,
     ):
         self.runtime = runtime
         self.kinds = kinds
@@ -56,7 +57,7 @@ class Worker:
                     )
                 elif lease.kind == "run":
                     execute_run(task, self.runtime)
-                elif lease.kind == "test" and self.tests:
+                elif lease.kind == "test":
                     self.tests(task, self.runtime)
                 else:
                     raise Problem(

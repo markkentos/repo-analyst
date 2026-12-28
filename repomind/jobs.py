@@ -165,7 +165,13 @@ def finish(
     if job.kind == "test" and status != "succeeded":
         test = session.scalar(select(TestRun).where(TestRun.job_id == job.id))
         if test and not test.report:
-            test.report = {"status": "cancelled" if status == "cancelled" else "infra_error"}
+            test.report = {
+                "status": "cancelled"
+                if status == "cancelled"
+                else "timed_out"
+                if error and error.code == "TIMEOUT"
+                else "infra_error"
+            }
     if job.kind != "build":
         return
     if status != "succeeded":
@@ -214,6 +220,12 @@ def owned(session: Session, lease: Lease, *, lock: bool = True, allow_timeout: b
 def _abandoned(session: Session, job: Job) -> Problem | None:
     if job.deadline <= now():
         return timed_out()
+    if job.kind == "test" and job.generation:
+        return Problem(
+            "WORKER_LOST",
+            "Связь с исполнителем потеряна. Повторный запуск требует нового подтверждения.",
+            503,
+        )
     if job.generation >= 3:
         return Problem(
             "WORKER_LOST",

@@ -1,0 +1,39 @@
+{
+  "sha": "2c1b30d0503cfb064f1cb252e6614a06915a362a",
+  "profile_id": "flask-dispatch",
+  "revision": "20ad9b3d63ee210d683c04c419106c78d87e02303a33994f35bfaa75655c1488",
+  "image": "sha256:488c9d8d3bd15d26f5a4221e160ca43c2af73b5f5d1a2d62e3a96a862fd0b86e",
+  "started_at": "2026-12-28T03:12:43.474208Z",
+  "ended_at": "2026-12-28T03:12:46.886240Z",
+  "collected": 4,
+  "executed": 4,
+  "status": "passed",
+  "passed": 4,
+  "failed": 0,
+  "skipped": 0,
+  "duration_ms": 1114,
+  "checks": [
+    {
+      "name": "tests/test_basic.py::test_request_dispatching",
+      "status": "passed",
+      "duration_ms": 16
+    },
+    {
+      "name": "tests/test_basic.py::test_options_work",
+      "status": "passed",
+      "duration_ms": 2
+    },
+    {
+      "name": "tests/test_basic.py::test_request_preprocessing_early_return",
+      "status": "passed",
+      "duration_ms": 2
+    },
+    {
+      "name": "tests/test_basic.py::test_before_request_and_routing_errors",
+      "status": "passed",
+      "duration_ms": 1
+    }
+  ],
+  "log": "tests/test_basic.py::test_request_dispatching   PASSED   16 ms\ntests/test_basic.py::test_options_work   PASSED   2 ms\ntests/test_basic.py::test_request_preprocessing_early_return   PASSED   2 ms\ntests/test_basic.py::test_before_request_and_routing_errors   PASSED   1 ms",
+  "truncated": false
+}

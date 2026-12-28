@@ -521,6 +521,12 @@ class TestInfo(BaseModel):
     sha: str
     profile_id: str
     revision: str
+    image: str
+    started_at: datetime | None
+    ended_at: datetime | None
+    collected: int
+    executed: int
+    log_url: str
     status: Literal[
         "queued", "running", "passed", "failed", "no_tests", "infra_error", "timed_out", "cancelled"
     ]

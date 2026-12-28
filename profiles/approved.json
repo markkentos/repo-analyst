@@ -1,0 +1,43 @@
+[
+  {
+    "profile_id": "flask-dispatch",
+    "name": "Flask · обработка запроса",
+    "purpose": "Проверяет выбор маршрута, обработку OPTIONS, досрочный ответ и ошибки маршрутизации.",
+    "repo": "pallets/flask",
+    "github_id": 596892,
+    "sha": "2c1b30d0503cfb064f1cb252e6614a06915a362a",
+    "scope": "",
+    "source_digest": "032d5a6031880378db0405ef909586344bdf1fc5526cb95bab501be01bd2def3",
+    "python": "3.12.16",
+    "base_image": "python@sha256:139b4d7d7a59d354cc889099e972f4b3e1652b71ee03209024e74c76660d8ac7",
+    "tests": [
+      "tests/test_basic.py::test_request_dispatching",
+      "tests/test_basic.py::test_options_work",
+      "tests/test_basic.py::test_request_preprocessing_early_return",
+      "tests/test_basic.py::test_before_request_and_routing_errors"
+    ],
+    "environment": {
+      "HOME": "/tmp",
+      "TMPDIR": "/tmp",
+      "LANG": "C.UTF-8",
+      "TZ": "UTC",
+      "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",
+      "PATH": "/usr/local/bin:/usr/bin:/bin"
+    },
+    "limits": {
+      "cpu": 1,
+      "memory_mib": 1024,
+      "pids": 64,
+      "tmp_mib": 256,
+      "wall_seconds": 60,
+      "log_bytes": 65536
+    },
+    "report": "pytest-summary-v1",
+    "indexed_digest": "6961b3f77eb6ae70b85bc7d9ba10b4448d2b9d850b846bc16b2198725bcbc0f9",
+    "image": "sha256:488c9d8d3bd15d26f5a4221e160ca43c2af73b5f5d1a2d62e3a96a862fd0b86e",
+    "dependencies": "c30eca306a6243be700e0bc0faf8a65c6559cb4d5607ba8431a9e1d54770f4db",
+    "seccomp": "f9d6c0a621cf65f1d8863e1a486d5d9cf367b49abd7601d94289469ce3b0074f",
+    "driver": "0c38a0282d691a9f1d104bf37675dc3490e83828e3a25ec441b236acb1b3478d",
+    "revision": "20ad9b3d63ee210d683c04c419106c78d87e02303a33994f35bfaa75655c1488"
+  }
+]

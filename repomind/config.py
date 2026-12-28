@@ -92,6 +92,7 @@ class Settings(BaseSettings):
     session_budget: float = Field(0, ge=0)
     run_budget: float = Field(0, ge=0)
     runner_url: str | None = None
+    runner_ca: Path | None = None
     runner_token: SecretStr | None = None
     profiles_path: Path = Path("profiles/approved.json")
     metrics_token: SecretStr | None = None
@@ -138,10 +139,20 @@ class Settings(BaseSettings):
                 raise ValueError(
                     "Local generator must run on loopback or the private model service"
                 )
-        if self.runner_url and (
-            not self.runner_token or not self.runner_url.startswith("https://")
-        ):
-            raise ValueError("A runner requires HTTPS and a dedicated token")
+        if self.runner_url:
+            target = urlsplit(self.runner_url)
+            if (
+                not self.runner_token
+                or not target.hostname
+                or target.scheme != "https"
+                or target.username is not None
+                or target.query
+                or target.fragment
+                or len(self.runner_token.get_secret_value()) < 32
+            ):
+                raise ValueError(
+                    "A runner requires HTTPS and a dedicated token of at least 32 characters"
+                )
         if self.heartbeat_seconds >= self.lease_seconds:
             raise ValueError("The heartbeat must renew the lease before it expires")
         return self

@@ -11,7 +11,7 @@ from fastapi.exceptions import RequestValidationError
 from sqlalchemy import select
 from starlette.exceptions import HTTPException
 
-from repomind.api import contracts, dialogs, events, operations, snapshots
+from repomind.api import checks, contracts, dialogs, events, operations, snapshots
 from repomind.api.security import PREFIX, Boundary, http_error, invalid_request, problem_response
 from repomind.config import Settings
 from repomind.errors import Problem
@@ -72,6 +72,6 @@ def create_app(runtime: Runtime | None = None) -> FastAPI:
             session.execute(select(Snapshot.id).limit(1))
         return {"status": "ready"}
 
-    for module in (operations, snapshots, dialogs, events):
+    for module in (operations, snapshots, dialogs, events, checks):
         app.include_router(module.router, prefix=PREFIX)
     return app
