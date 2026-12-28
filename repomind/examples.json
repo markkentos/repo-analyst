@@ -1,0 +1,38 @@
+[
+  {
+    "name": "Flask",
+    "repo": "pallets/flask",
+    "github_id": 596892,
+    "tag": "3.1.2",
+    "sha": "2c1b30d0503cfb064f1cb252e6614a06915a362a",
+    "base_tag": "3.1.1",
+    "base_sha": "7fff56f5172c48b6f3aedf17ee14ef5c2533dfd1",
+    "license": "BSD-3-Clause",
+    "license_path": "LICENSE.txt",
+    "question": "Как запрос попадает в обработчик маршрута?"
+  },
+  {
+    "name": "Requests",
+    "repo": "psf/requests",
+    "github_id": 1362490,
+    "tag": "v2.32.5",
+    "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741",
+    "base_tag": "v2.32.4",
+    "base_sha": "021dc729f0b71a3030cefdbec7fb57a0e80a6cfd",
+    "license": "Apache-2.0",
+    "license_path": "LICENSE",
+    "question": "Где подготавливаются заголовки запроса?"
+  },
+  {
+    "name": "Click",
+    "repo": "pallets/click",
+    "github_id": 19103692,
+    "tag": "8.2.1",
+    "sha": "fd183b2ced1cb5857784fe7fb22f4982f671f098",
+    "base_tag": "8.2.0",
+    "base_sha": "219206a18666624072fdbb803901e5eb7ce575a1",
+    "license": "BSD-3-Clause",
+    "license_path": "LICENSE.txt",
+    "question": "Как команда получает аргументы из командной строки?"
+  }
+]

@@ -1,0 +1,58 @@
+[project]
+name = "repomind"
+version = "1.0.0"
+description = "Read-only exploration of Python repositories with commit-pinned evidence"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+  "alembic>=1.15,<2",
+  "fastapi>=0.119,<1",
+  "httpx>=0.28.1,<0.29",
+  "numpy>=2.2,<3",
+  "opentelemetry-sdk>=1.33,<2",
+  "opentelemetry-exporter-otlp-proto-http>=1.33,<2",
+  "pgvector>=0.4,<1",
+  "psycopg[binary]>=3.2,<4",
+  "pydantic>=2.11,<3",
+  "pydantic-settings>=2.8,<3",
+  "sqlalchemy>=2.0.39,<2.1",
+  "uvicorn[standard]>=0.34,<1",
+]
+
+[project.optional-dependencies]
+encoder = ["onnxruntime>=1.22,<2", "tokenizers>=0.21,<1"]
+s3 = ["boto3>=1.37,<2"]
+
+[dependency-groups]
+dev = [
+  "mypy>=1.15,<2",
+  "pytest>=8.3,<10",
+  "pytest-cov>=6,<8",
+  "ruff>=0.12,<1",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = ["postgres: requires a disposable PostgreSQL database with pgvector", "examples: uses the local pinned archives"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["migrations/versions", ".work", ".data", "web", ".models"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF", "C4", "T20"]
+ignore = ["E501", "RUF001", "RUF002", "RUF003", "B008"]
+
+[tool.mypy]
+python_version = "3.12"
+check_untyped_defs = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+warn_return_any = true
+no_implicit_optional = true
+files = ["repomind"]
+
+[[tool.mypy.overrides]]
+module = ["pgvector.*", "boto3.*", "onnxruntime.*", "tokenizers.*"]
+ignore_missing_imports = true

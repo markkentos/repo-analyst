@@ -1,1 +1,41 @@
 /Repo_analyst-TZ.md
+
+# Local data, snapshots, credentials and run artifacts
+/.work/
+/.data/
+/.models/
+/.venv/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.sqlite*
+*.db
+*.db-*
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage*
+htmlcov/
+build/
+dist/
+
+# Frontend
+node_modules/
+*.tsbuildinfo
+playwright-report/
+test-results/
+coverage/
+
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
