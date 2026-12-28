@@ -220,7 +220,12 @@ def boundaries(f: Findings) -> bool:
         )
         for ref in _field_uses(c, edge)[:1]:
             dynamic.append(ref)
-            usage = [ids[0], f.book.from_location(c.site(ref), purpose="dispatch")]
+            method = f.book.definition(c, c.node(ref.source))
+            site = f.book.from_location(c.site(ref), purpose="dispatch")
+            if not site or not ids[0]:
+                f.partial = True
+                continue
+            usage = [ids[0], *f.book.related_lines([method, site] if method else [site])]
             f.hint(f"{c.node(ref.source).qualname} uses overridable {ref.expression}", usage)
             f.add(
                 f.say(

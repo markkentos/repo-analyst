@@ -45,6 +45,83 @@ _OLD = re.compile(
 _NEW = re.compile(
     r"\b(?:target (?:version|revision)|new version|целев\w+ верси\w+|новой версии)\b", re.I
 )
+_IN_SCOPE = re.compile(
+    r"\b(?:inside|within|in|внутри|в)\s+(?:(?:the\s+)?(?:method|function|методе|функции)\s+)?"
+    r"['\x60«\"]*((?:[^\W\d]\w*\.)+[^\W\d]\w*)",
+    re.I,
+)
+_INSTANT = re.compile(
+    r"\b(?:immediately\s+returns?|returns?\b.{0,30}\bimmediately|"
+    r"(?:сразу|немедленно)\s+возвраща\w+|возвраща\w+\b.{0,25}\b(?:сразу|немедленно))\b",
+    re.I,
+)
+_NO_DEFAULT = re.compile(
+    r"\b(?:without (?:a )?default(?: value)?|no default(?: value)?|без (?:значения )?по умолчанию)"
+    r"\s*[(\x60—:-]+\s*[\x60 ]*default\s+(?:is\s+not|!=)\s*None\b",
+    re.I,
+)
+
+
+def _owner_matches(text: str, rows: list[Data], book: EvidenceBook) -> bool:
+    """A claim about code *inside* a named method needs lines belonging to that method."""
+    for location in _IN_SCOPE.finditer(text):
+        symbol = location[1]
+        if symbol.startswith(("self.", "cls.")) or symbol.endswith((".py", ".pyi")):
+            continue
+        known = False
+        for row in rows:
+            corpus = book.target if row["side"] == "target" else book.base
+            if not corpus:
+                continue
+            candidates = [
+                node for node in corpus.resolve(symbol) if node.kind in {"function", "method"}
+            ]
+            known |= bool(candidates)
+            if any(
+                node.path == row["path"]
+                and row["start_line"] <= node.end_line
+                and node.start_line <= row["end_line"]
+                for node in candidates
+            ):
+                break
+        else:
+            if known:
+                return False
+    return True
+
+
+def _deferred_exit(text: str, rows: list[Data], book: EvidenceBook) -> bool:
+    """Recognize a result routed through one finalizer, rather than a direct early return."""
+    if not _INSTANT.search(text) or re.search(
+        r"\b(?:does not|doesn.t|not immediately|не сразу|не возвраща\w*)\b", text, re.I
+    ):
+        return False
+    for row in rows:
+        corpus = book.target if row["side"] == "target" else book.base
+        if not corpus:
+            continue
+        for symbol in corpus.by_path[row["path"]]:
+            if symbol.meta.get("actions_truncated"):
+                continue
+            actions = symbol.meta.get("actions", ())
+            exits = [item for item in actions if item["kind"] == "return"]
+            if len(exits) != 1 or exits[0]["guards"]:
+                continue
+            end = exits[0]
+            if not row["start_line"] <= end["line"] <= end["end"] <= row["end_line"]:
+                continue
+            dispatch = re.fullmatch(r"return (?:await )?([\w.]+)\((\w+)(?:, .+)?\)", end["text"])
+            if not dispatch or dispatch[1].split(".")[-1] in text:
+                continue
+            for item in actions:
+                if not row["start_line"] <= item["line"] < end["line"]:
+                    continue
+                assign = re.match(
+                    rf"{re.escape(dispatch[2])}(?:: [^=]+)? = (?:await )?([\w.]+)\(", item["text"]
+                )
+                if assign and re.search(rf"\b{re.escape(assign[1].split('.')[-1])}\b", text):
+                    return True
+    return False
 
 
 def _declared_order(text: str) -> bool | None:
@@ -98,6 +175,12 @@ def manager_order(book: EvidenceBook, rows: list[Data], text: str) -> bool | Non
 def consistent(text: str, ids: list[str], book: EvidenceBook) -> bool:
     """Reject explicit inventions or reversed ordering. Passing is not semantic proof."""
     rows = [book.records[eid] for eid in ids]
+    if _NO_DEFAULT.search(text) and not re.search(
+        r"\b(?:false|лож\w+|не выполня\w+|не срабатыва\w+)\b", text, re.I
+    ):
+        return False
+    if not _owner_matches(text, rows, book) or _deferred_exit(text, rows, book):
+        return False
     for path in _PATH.findall(text):
         if not any(row["path"] == path or row["path"].endswith("/" + path) for row in rows):
             return False

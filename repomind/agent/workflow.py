@@ -366,6 +366,28 @@ def _compact_tool(data: Data) -> str:
     return json.dumps(data, ensure_ascii=False, separators=(",", ":"))[:2800]
 
 
+def _known_citations(raw: object, defects: list[str], book: EvidenceBook) -> bool:
+    """Keep independent observations only for valid drafts with known sources."""
+    if not isinstance(raw, dict) or any(not fault.startswith("claim-") for fault in defects):
+        return False
+    claims = raw.get("claims")
+    return (
+        bool(claims)
+        and isinstance(claims, list)
+        and all(
+            isinstance(claim, dict)
+            and not claim.get("origin")
+            and isinstance(claim.get("evidence_ids"), list)
+            and claim["evidence_ids"]
+            and all(
+                isinstance(eid, str) and eid in book.records and eid not in book.diagram_only
+                for eid in claim["evidence_ids"]
+            )
+            for claim in claims
+        )
+    )
+
+
 def _generate(
     generator: Generator,
     f: Findings,
@@ -380,6 +402,7 @@ def _generate(
     tool_results: list[Data] = []
     max_calls = f.c.db.settings.limits.generations
     checked: Data | None = None
+    can_supplement = False
     rejected = 0
     for attempt in range(max_calls):
         if tools.check:
@@ -426,7 +449,7 @@ def _generate(
                     "The remaining time or budget was insufficient for another generation.",
                 )
             )
-            return checked
+            break
         if usage["generations"] == before:
             usage["generations"] += 1
         if isinstance(raw, dict):
@@ -455,6 +478,7 @@ def _generate(
             if action:
                 raw = {}
         checked, defects = verify(raw, f.book, f.intent.ru, notes=[*notes, *f.limitations])
+        can_supplement = not defects or _known_citations(raw, defects, f.book)
         if not defects or correction:
             usage["rejected"] = len(defects)
             break
@@ -468,6 +492,8 @@ def _generate(
         usage["corrections"] = 1
     if checked is None:
         checked, _ = verify({}, f.book, f.intent.ru, notes=[*notes, *f.limitations])
+    if can_supplement:
+        supplement(f, checked)
     return checked
 
 
@@ -590,8 +616,6 @@ def analyze(
                 answer, _ = verify(f.draft(), book, intent.ru, notes=notes)
                 answer["generation"] = "limited"
             answer.setdefault("generation", "model")
-            if answer["generation"] == "model" and not usage.get("rejected"):
-                supplement(f, answer)
         else:
             if config.generator == "disabled" and use_generator:
                 raise provider_error()

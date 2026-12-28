@@ -103,6 +103,85 @@ def test_uncertain_call_must_name_the_exact_receiver_and_cite_the_guard(db):
     assert "runtime" in out["limitations"][0]
 
 
+def test_attribute_site_must_belong_to_named_method_in_english_or_russian(db):
+    c = retriever(
+        db,
+        {
+            "m.py": """\
+class Account:
+    def __init__(self):
+        self.ready = True
+    def load(self):
+        return self.factory()
+"""
+        },
+    ).corpus
+    book = EvidenceBook(c)
+    site = book.add(c, "m.py", 5, 5)
+    out, errors = verify(
+        answer(
+            fact("The factory is used in Account.load.", site),
+            fact("Объект создаётся в методе Account.load.", site),
+            fact("Inside `Account.__init__` the factory creates an object.", site),
+            fact("Фабрика используется в `Account.__init__`.", site),
+        ),
+        book,
+        False,
+    )
+    assert errors == ["claim-3", "claim-4"]
+    assert len(out["claims"]) == 2
+
+
+def test_reject_early_return_if_result_goes_through_a_finalizer(db):
+    c = retriever(
+        db,
+        {
+            "m.py": """\
+def serve():
+    response = preflight()
+    if response is None:
+        response = process()
+    return serialize(response)
+"""
+        },
+    ).corpus
+    book = EvidenceBook(c)
+    site = book.add(c, "m.py", 1, 5)
+    out, errors = verify(
+        answer(
+            fact("A nonempty preflight response skips process.", site),
+            fact("Результат preflight не возвращается сразу.", site),
+            fact("If preflight produced a response, serve immediately returns it.", site),
+            fact("Если preflight вернула значение, результат возвращается сразу.", site),
+            fact("Если preflight вернула значение, результат проходит через serialize.", site),
+        ),
+        book,
+        False,
+    )
+    assert errors == ["claim-3", "claim-4"]
+    assert len(out["claims"]) == 3
+
+
+def test_reject_parenthetical_that_inverts_absence_of_default(db):
+    c = retriever(
+        db, {"m.py": "def pick(default):\n    if default is not None:\n        return default"}
+    ).corpus
+    book = EvidenceBook(c)
+    key = book.add(c, "m.py", 1, 3)
+    out, errors = verify(
+        answer(
+            fact("Без значения по умолчанию (default is not None и пустой ввод).", key),
+            fact("Without a default (default != None), control enters the branch.", key),
+            fact("Без значения по умолчанию (default is not None ложно) ветка пропускается.", key),
+            fact("Without a default (default is None) this branch is skipped.", key),
+        ),
+        book,
+        True,
+    )
+    assert errors == ["claim-1", "claim-2"]
+    assert len(out["claims"]) == 2
+
+
 def test_compare_rejects_reversing_entry_and_suspension(db):
     a = retriever(db, {"a.py": "def stream(c):\n    with c:\n        yield None"}).corpus
     b = retriever(
@@ -346,3 +425,14 @@ def test_supplement_reports_missing_operations_but_never_turns_a_refusal_into_su
     refused = analyze(engine, question, mode="impact", generator=Model(False))
     assert refused.answer["status"] == "insufficient_evidence"
     assert not refused.answer["claims"]
+
+    class Mixed:
+        def generate(self, payload, *args, **kwargs):
+            key = next(iter(payload["sources"][0]["ranges"]))
+            return answer(fact("The code defines pay.", key), fact("pay calls missing.", key))
+
+    corrected = analyze(engine, question, mode="impact", generator=Mixed())
+    assert corrected.answer["status"] == "partial"
+    assert corrected.usage["rejected"] and corrected.usage["corrections"] == 1
+    assert any(item.get("origin") == "static" for item in corrected.answer["claims"])
+    assert not any("calls missing" in item["text"] for item in corrected.answer["claims"])
