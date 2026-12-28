@@ -1,0 +1,293 @@
+{
+  "code": null,
+  "data": "34d7b58b06e82e69135b807acb2106ddd19547284e6ec539fe6cafa917bbc570",
+  "experiment": "rerank",
+  "hardware": "Intel Core Ultra 5 125H, 32 GiB RAM, CPU ONNX Runtime 4 threads, Docker Desktop pgvector 17",
+  "index": {
+    "chunker": "blocks-1",
+    "encoder": "qwen3-0.6b/c25a394dd583836952667c12f008335071b3f43d",
+    "filter": "public-text-1",
+    "linker": "scopes-3",
+    "parser": "cpython-3.12/3",
+    "preprocess": "identifiers-1",
+    "revision": "1"
+  },
+  "inventory": "54b66acbdc793fb799a7a575290abd72bbfae5a5e5d250461711ef38f24b31e2",
+  "models": {
+    "encoder": {
+      "files": {
+        "onnx/model_quantized.onnx": "87cd124e0ef1fd1f223ebc283efccbaeac386d0b08344701c46975d0657b591f",
+        "tokenizer.json": "def76fb086971c7867b829c23a26261e38d9d74e02139253b38aeb9df8b4b50a"
+      },
+      "repo": "onnx-community/Qwen3-Embedding-0.6B-ONNX",
+      "revision": "c25a394dd583836952667c12f008335071b3f43d",
+      "upstream": "Qwen/Qwen3-Embedding-0.6B"
+    },
+    "reranker": {
+      "files": {
+        "onnx/model_quantized.onnx": "c9428382bb48bb31e01a6034647c86d6270761781735cafbf6d5cb4a396d0450",
+        "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"
+      },
+      "repo": "onnx-community/Qwen3-Reranker-0.6B-ONNX",
+      "revision": "9995c50e2310679108a55f5ccd16ba8be9f17c20",
+      "upstream": "Qwen/Qwen3-Reranker-0.6B"
+    }
+  },
+  "offline": true,
+  "order": [
+    [
+      "click-07",
+      "reranked"
+    ],
+    [
+      "flask-03",
+      "reranked"
+    ],
+    [
+      "requests-03",
+      "hybrid_glossary"
+    ],
+    [
+      "click-09",
+      "reranked"
+    ],
+    [
+      "requests-04",
+      "reranked"
+    ],
+    [
+      "flask-05",
+      "hybrid_glossary"
+    ],
+    [
+      "click-03",
+      "reranked"
+    ],
+    [
+      "click-01",
+      "hybrid_glossary"
+    ],
+    [
+      "requests-10",
+      "hybrid_glossary"
+    ],
+    [
+      "flask-03",
+      "hybrid_glossary"
+    ],
+    [
+      "requests-01",
+      "reranked"
+    ],
+    [
+      "click-08",
+      "reranked"
+    ],
+    [
+      "flask-09",
+      "hybrid_glossary"
+    ],
+    [
+      "flask-04",
+      "reranked"
+    ],
+    [
+      "flask-04",
+      "hybrid_glossary"
+    ],
+    [
+      "flask-08",
+      "reranked"
+    ],
+    [
+      "click-05",
+      "hybrid_glossary"
+    ],
+    [
+      "requests-01",
+      "hybrid_glossary"
+    ],
+    [
+      "click-10",
+      "reranked"
+    ],
+    [
+      "click-06",
+      "hybrid_glossary"
+    ],
+    [
+      "click-03",
+      "hybrid_glossary"
+    ],
+    [
+      "requests-06",
+      "hybrid_glossary"
+    ],
+    [
+      "requests-05",
+      "hybrid_glossary"
+    ],
+    [
+      "flask-07",
+      "hybrid_glossary"
+    ],
+    [
+      "flask-09",
+      "reranked"
+    ],
+    [
+      "click-07",
+      "hybrid_glossary"
+    ],
+    [
+      "flask-10",
+      "reranked"
+    ],
+    [
+      "requests-08",
+      "hybrid_glossary"
+    ],
+    [
+      "click-02",
+      "reranked"
+    ],
+    [
+      "flask-01",
+      "reranked"
+    ],
+    [
+      "click-04",
+      "hybrid_glossary"
+    ],
+    [
+      "click-06",
+      "reranked"
+    ],
+    [
+      "requests-09",
+      "reranked"
+    ],
+    [
+      "flask-08",
+      "hybrid_glossary"
+    ],
+    [
+      "requests-09",
+      "hybrid_glossary"
+    ],
+    [
+      "click-10",
+      "hybrid_glossary"
+    ],
+    [
+      "requests-02",
+      "hybrid_glossary"
+    ],
+    [
+      "requests-03",
+      "reranked"
+    ],
+    [
+      "click-04",
+      "reranked"
+    ],
+    [
+      "click-08",
+      "hybrid_glossary"
+    ],
+    [
+      "requests-10",
+      "reranked"
+    ],
+    [
+      "flask-01",
+      "hybrid_glossary"
+    ],
+    [
+      "requests-06",
+      "reranked"
+    ],
+    [
+      "requests-08",
+      "reranked"
+    ],
+    [
+      "flask-05",
+      "reranked"
+    ],
+    [
+      "flask-07",
+      "reranked"
+    ],
+    [
+      "click-05",
+      "reranked"
+    ],
+    [
+      "requests-02",
+      "reranked"
+    ],
+    [
+      "requests-07",
+      "reranked"
+    ],
+    [
+      "flask-10",
+      "hybrid_glossary"
+    ],
+    [
+      "flask-06",
+      "reranked"
+    ],
+    [
+      "flask-02",
+      "reranked"
+    ],
+    [
+      "click-02",
+      "hybrid_glossary"
+    ],
+    [
+      "flask-06",
+      "hybrid_glossary"
+    ],
+    [
+      "requests-05",
+      "reranked"
+    ],
+    [
+      "requests-07",
+      "hybrid_glossary"
+    ],
+    [
+      "requests-04",
+      "hybrid_glossary"
+    ],
+    [
+      "flask-02",
+      "hybrid_glossary"
+    ],
+    [
+      "click-09",
+      "hybrid_glossary"
+    ],
+    [
+      "click-01",
+      "reranked"
+    ]
+  ],
+  "platform": "Windows-11-10.0.26300-SP0",
+  "product": "ffcaa30c7adc117deaf66328549c0213b1dc79fa",
+  "python": "3.12.7",
+  "query_instruction": "Retrieve Python code and documentation supporting an answer to a developer question.",
+  "qwen": {
+    "dimension": 1024,
+    "pooling": "last token",
+    "runtime": "pgvector, exact cosine"
+  },
+  "ranking": "rrf-focus-2",
+  "rerank_depth": 20,
+  "rrf_k": 60,
+  "seed": 1729,
+  "time": "2026-12-28T10:30:15.610848+00:00"
+}
