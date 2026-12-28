@@ -10,6 +10,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from evaluation.load import cold, ready
+from evaluation.load.archive import Archive
 from evaluation.load.metrics import Data, Journal, report, write
 from evaluation.run import revision
 from repomind.config import EXAMPLES, PROMPT_VERSION, TOOL_VERSION
@@ -38,6 +39,9 @@ def arguments() -> argparse.Namespace:
         "--postgres", action="store_true", help="Local REPOMIND_TEST_DATABASE ending in _test"
     )
     build.add_argument("--encoder", choices=["qwen", "features"], default="qwen")
+    build.add_argument(
+        "--archive-dir", type=Path, help="Local control with a pinned archive, without GitHub"
+    )
     build.add_argument(
         "--interval", type=int, default=210, help="Minimum seconds between live GitHub imports"
     )
@@ -83,11 +87,14 @@ async def run(args: argparse.Namespace) -> None:
         )
     else:
         example = next(p for p in EXAMPLES if p.name == args.example)
+        archive = Archive.load(args.archive_dir, example) if args.archive_dir else None
+        if archive:
+            config["archive"] = archive.metadata
         config.update(
             groups=["cold"],
             planned=args.count,
-            path="cold",
-            visibility="live",
+            path="archive" if archive else "cold",
+            visibility="replayed" if archive else "live",
             repo=example.repo,
             sha=example.sha,
             scope="src",
@@ -101,7 +108,9 @@ async def run(args: argparse.Namespace) -> None:
         if args.action == "ready":
             await ready.run(journal, args.url, origin, args.generator, args.count, metadata)
         else:
-            await cold.run(journal, example, args.count, args.postgres, args.encoder, args.interval)
+            await cold.run(
+                journal, example, args.count, args.postgres, args.encoder, args.interval, archive
+            )
     finally:
         journal.finish()
 

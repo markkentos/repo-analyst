@@ -8,11 +8,40 @@ from time import perf_counter
 import httpx
 import pytest
 
+from evaluation.load.archive import Archive, ArchiveRuntime
 from evaluation.load.client import Fault, events, local, session
-from evaluation.load.cold import next_delay
+from evaluation.load.cold import next_delay, sample
 from evaluation.load.metrics import Journal, distribution, report, summarize
 from evaluation.load.ready import Pace, open_guest, step
-from evaluation.load.stand import serve
+from evaluation.load.stand import fresh, serve
+from repomind.config import EXAMPLES
+from repomind.errors import Problem
+from tests.fakes import archive
+
+
+def test_archive_replay_is_pinned_and_counts_only_local_reads(tmp_path, monkeypatch):
+    example = EXAMPLES[0]
+    path = tmp_path / f"{example.sha}.tar.gz"
+    files = [("r/src/a.py", b"def add(x, y): return x + y"), ("r/" + example.license_path, b"BSD")]
+    path.write_bytes(archive(files))
+    with pytest.raises(Problem, match="INDEX_INTEGRITY_ERROR"):
+        Archive.load(tmp_path, example)
+    path.write_bytes(archive(files[:1], example.sha))
+    with pytest.raises(ValueError, match="Incomplete"):
+        Archive.load(tmp_path, example)
+    path.write_bytes(archive(files, example.sha))
+    data = Archive.load(tmp_path, example)
+    assert len(data.metadata["sha256"]) == 64 and data.metadata["bytes"] == path.stat().st_size
+    with pytest.raises(ValueError, match="outside"):
+        data.replay(httpx.Request("GET", "https://api.github.com/repos/a/b"))
+    monkeypatch.setattr("repomind.ingest.github.public_address", lambda host: pytest.fail(host))
+    with fresh(False, "features") as db:
+        db.settings.poll_seconds = 0.04
+        row = asyncio.run(sample(ArchiveRuntime(db, data), example, 0))
+    assert row["status"] == "ready" and row["files"] == 1
+    assert row["local_reads"] == 4 and "transfers" not in row
+    assert row["external_ms"] == row["github_requests"] == row["reused"] == 0
+    assert row["elapsed_ms"] >= row["replay_ms"] >= 0
 
 
 def test_live_imports_stop_on_outages_and_never_repeat_an_individual_failure():

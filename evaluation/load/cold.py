@@ -1,4 +1,4 @@
-"""Pin one approved SHA and time each live import in an entirely new store."""
+"""Pin one approved SHA and time each import in an entirely new store."""
 
 from __future__ import annotations
 
@@ -10,6 +10,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from typing import Literal
 
+from evaluation.load.archive import Archive, ArchiveRuntime
 from evaluation.load.client import Fault, decode, operation, session, timed
 from evaluation.load.metrics import Data, Journal
 from evaluation.load.stand import fresh, serve
@@ -88,8 +89,11 @@ async def sample(runtime: Runtime, example: Example, index: int) -> Data:
                 raise Fault("INCOMPLETE_COLD_BUILD")
             if row["files"] > 300 or row["tokens"] > 100_000:
                 raise Fault("OUT_OF_PROFILE")
-    row["transfers"] = transfers
-    row["transfer_ms"] = round(sum(item["duration_ms"] for item in transfers), 3)
+    ms = round(sum(item["duration_ms"] for item in transfers), 3)
+    if isinstance(runtime, ArchiveRuntime):
+        row.update(local_reads=len(transfers), replay_ms=ms, external_ms=0, github_requests=0)
+    else:
+        row.update(transfers=transfers, transfer_ms=ms)
     return row
 
 
@@ -121,12 +125,15 @@ async def run(
     postgres: bool,
     encoder: Literal["features", "qwen"],
     interval: float,
+    archive: Archive | None = None,
 ) -> None:
     previous_failure = False
     for i in range(count):
         before = time.monotonic()
         with fresh(postgres, encoder) as db:
-            row = await sample(Runtime(db), example, i)
+            runtime = ArchiveRuntime(db, archive) if archive else Runtime(db)
+            row = await sample(runtime, example, i)
+            del runtime
             folder.save(row)
         delay = next_delay(row, interval - (time.monotonic() - before), previous_failure)
         if delay is None:
