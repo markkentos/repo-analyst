@@ -1,0 +1,154 @@
+{
+  "current": "2a2dc661154674106ee58d87105ab8fa3fb5b938",
+  "previous": "1704e00c2dfa81d27cbcc034a07fb20022c0bcf2",
+  "regressions": [
+    {
+      "base": null,
+      "current": {
+        "broken": [],
+        "cited_facts": [
+          false,
+          false
+        ],
+        "context": [
+          {
+            "end": 16,
+            "path": "src/requests/hooks.py",
+            "repo": "psf/requests",
+            "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741",
+            "start": 15
+          },
+          {
+            "end": 33,
+            "path": "src/requests/hooks.py",
+            "repo": "psf/requests",
+            "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741",
+            "start": 22
+          },
+          {
+            "end": 7,
+            "path": "tests/test_hooks.py",
+            "repo": "psf/requests",
+            "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741",
+            "start": 6
+          },
+          {
+            "end": 18,
+            "path": "tests/test_hooks.py",
+            "repo": "psf/requests",
+            "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741",
+            "start": 10
+          },
+          {
+            "end": 60,
+            "path": "src/requests/sessions.py",
+            "repo": "psf/requests",
+            "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741",
+            "start": 1
+          },
+          {
+            "end": 748,
+            "path": "src/requests/sessions.py",
+            "repo": "psf/requests",
+            "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741",
+            "start": 673
+          },
+          {
+            "end": 227,
+            "path": "src/requests/models.py",
+            "repo": "psf/requests",
+            "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741",
+            "start": 218
+          }
+        ],
+        "coverage": 1.0,
+        "error": null,
+        "rating": "b798b8e3c4724355",
+        "reasons": [
+          "unsupported",
+          "scenario"
+        ],
+        "recall_at_5": 1.0,
+        "sequence": 56,
+        "status": "success",
+        "success": 0
+      },
+      "first_suspected_stage": "generation",
+      "id": "requests-07",
+      "issues": [
+        "lost_answer"
+      ],
+      "previous": {
+        "broken": [],
+        "cited_facts": [
+          true,
+          true
+        ],
+        "context": [
+          {
+            "end": 16,
+            "path": "src/requests/hooks.py",
+            "repo": "psf/requests",
+            "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741",
+            "start": 15
+          },
+          {
+            "end": 33,
+            "path": "src/requests/hooks.py",
+            "repo": "psf/requests",
+            "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741",
+            "start": 22
+          },
+          {
+            "end": 7,
+            "path": "tests/test_hooks.py",
+            "repo": "psf/requests",
+            "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741",
+            "start": 6
+          },
+          {
+            "end": 18,
+            "path": "tests/test_hooks.py",
+            "repo": "psf/requests",
+            "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741",
+            "start": 10
+          },
+          {
+            "end": 60,
+            "path": "src/requests/sessions.py",
+            "repo": "psf/requests",
+            "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741",
+            "start": 1
+          },
+          {
+            "end": 748,
+            "path": "src/requests/sessions.py",
+            "repo": "psf/requests",
+            "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741",
+            "start": 673
+          },
+          {
+            "end": 227,
+            "path": "src/requests/models.py",
+            "repo": "psf/requests",
+            "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741",
+            "start": 218
+          }
+        ],
+        "coverage": 1.0,
+        "error": null,
+        "rating": "8318c2459b90ef2e",
+        "reasons": [],
+        "recall_at_5": 1.0,
+        "sequence": 56,
+        "status": "success",
+        "success": 1
+      },
+      "question": "Propose an optional way for dispatch_hook to stop after the first replacement value. Preserve the current default and give a test.",
+      "repeat": 1,
+      "repo": "psf/requests",
+      "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741",
+      "variant": "B3"
+    }
+  ]
+}
