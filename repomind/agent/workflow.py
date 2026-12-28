@@ -13,6 +13,7 @@ from repomind.agent.intent import ambiguous, route
 from repomind.agent.provider import Generator, default_usage
 from repomind.agent.tools import EventCallback, StopGathering, Toolbox
 from repomind.agent.trace import trace
+from repomind.analysis.conditions import guard_labels
 from repomind.config import PROMPT_VERSION, TOOL_VERSION
 from repomind.errors import Problem, provider_error
 from repomind.ingest.github import GitHub
@@ -297,7 +298,7 @@ def _payload(f: Findings, history: list[Data], prior_summary: str) -> Data:
             [
                 f.c.node(edge["source"]).name,
                 edge["expression"],
-                [g["text"] for g in edge["guards"] if g.get("text")],
+                guard_labels(edge["guards"]),
                 edge["resolution"],
             ]
             for edge in f.book.graph["edges"][:12]

@@ -33,6 +33,72 @@ def decode(x): return str(x)
     )
 
 
+def test_trace_cites_a_distant_negative_guard_without_unrelated_lines(db):
+    src = "def send(): pass\n\ndef route(flag):\n    if flag:\n        return 0\n    else:\n"
+    src += "        unused = 123\n" * 45 + "        return send()\n"
+    engine = retriever(db, {"router.py": src})
+    c = engine.corpus
+    result = analyze(engine, "Trace route() to send()", mode="trace")
+    graph = result.answer["graph"]
+    edge = next(e for e in graph["edges"] if e["expression"] == "send")
+    refs = {e["id"]: e for e in result.answer["evidence"]}
+    assert [(refs[k]["start_line"], refs[k]["end_line"]) for k in edge["evidence_ids"]] == [
+        (52, 52),
+        (4, 4),
+    ]
+    claim = next(row for row in result.answer["claims"] if " → " in row["text"])
+    assert "not (flag)" in claim["text"]
+    assert set(edge["evidence_ids"]) <= set(claim["evidence_ids"])
+    assert graph["snapshot_id"] == c.id
+
+
+def test_static_highlights_requested_assignment_with_both_conditions(db):
+    source = """\
+def write(output, err):
+    # if err: output = fake
+    if output is None:
+        if err:
+            output = stderr
+        else:
+            output = stdout
+    if isinstance(output, bytes):
+        binary_file = output
+        if binary_file is not None:
+            binary_file.flush()
+            binary_file.write(output)
+            binary_file.flush()
+    return output
+"""
+    out = analyze(
+        retriever(db, {"console.py": source}),
+        "Where does write select standard error when a caller has not passed a file?",
+    )
+    claims = out.answer["claims"]
+    answer = next(c for c in claims if "output = stderr" in c["text"])
+    assert "output is None" in answer["text"] and " · err" in answer["text"]
+    assert not any("fake" in c["text"] for c in claims)
+    assert any("output = stdout" in c["text"] and "not (err)" in c["text"] for c in claims)
+    refs = {e["id"]: e for e in out.answer["evidence"]}
+    assert [(refs[k]["start_line"], refs[k]["end_line"]) for k in answer["evidence_ids"]] == [
+        (3, 5)
+    ]
+
+
+def test_static_shows_conditional_early_return_and_opposite_branch(db):
+    source = """\
+def value(enabled):
+    if enabled:
+        return "ok"
+    else:
+        raise RuntimeError("offline")
+"""
+    out = analyze(retriever(db, {"settings.py": source}), "Где в value возникает RuntimeError?")
+    assert any(
+        "not (enabled)" in c["text"] and "RuntimeError" in c["text"] for c in out.answer["claims"]
+    )
+    assert any("return 'ok'" in c["text"] for c in out.answer["claims"])
+
+
 def test_concrete_module_relationship_has_import_usage_and_definition(db):
     engine = retriever(
         db,

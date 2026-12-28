@@ -212,9 +212,38 @@ class Visitor(ast.NodeVisitor):
                 expression if expression is not None else render(node),
                 node.lineno,
                 last(node),
-                self.guards[-4:],
+                self._guards(),
                 reason,
             )
+        )
+
+    def _guards(self) -> list[dict[str, Any]]:
+        nearest = self.guards[-4:]
+        if len(self.guards) > 4:
+            nearest[0] = {**nearest[0], "outer_omitted": True}
+        return nearest
+
+    def _action(self, node: ast.stmt | ast.expr, kind: str) -> None:
+        """Record short executable statements separately from comments and docstrings."""
+        if self.owner.kind not in {"method", "function"} or self.hidden:
+            return
+        if last(node) - node.lineno > 5:
+            return
+        items = self.owner.meta.setdefault("actions", [])
+        if len(items) >= 128:
+            self.owner.meta["actions_truncated"] = True
+            return
+        text = render(node, 225)
+        if len(text) > 224 or "\n" in text:
+            return
+        items.append(
+            {
+                "kind": kind,
+                "line": node.lineno,
+                "end": last(node),
+                "text": text,
+                "guards": self._guards(),
+            }
         )
 
     def _control(self, node: ast.AST, kind: str, expr: ast.AST | None) -> dict[str, Any]:
@@ -389,14 +418,31 @@ class Visitor(ast.NodeVisitor):
             self._bind(target.id, target.lineno, kind, key)
 
     def visit_Assign(self, node: ast.Assign) -> None:
+        self._action(node, "assign")
         self.visit(node.value)
         for target in node.targets:
             self._assign(target, node, node.value)
 
     def visit_AnnAssign(self, node: ast.AnnAssign) -> None:
         if node.value:
+            self._action(node, "assign")
             self.visit(node.value)
         self._assign(node.target, node, node.value)
+
+    def visit_AugAssign(self, node: ast.AugAssign) -> None:
+        self._action(node, "assign")
+        self.generic_visit(node)
+
+    def visit_Expr(self, node: ast.Expr) -> None:
+        if isinstance(node.value, (ast.Call, ast.Await)):
+            self._action(node, "call")
+        elif isinstance(node.value, (ast.Yield, ast.YieldFrom)):
+            self._action(node, "yield")
+        self.generic_visit(node)
+
+    def visit_Assert(self, node: ast.Assert) -> None:
+        self._action(node, "assert")
+        self.generic_visit(node)
 
     def visit_NamedExpr(self, node: ast.NamedExpr) -> None:
         self.visit(node.value)
@@ -453,6 +499,37 @@ class Visitor(ast.NodeVisitor):
             self.visit(expr)
             self.guards.pop()
 
+    def visit_BoolOp(self, node: ast.BoolOp) -> None:
+        # A later operand can run only if the previous ones did not short-circuit.
+        index = len(self.guards)
+        branch = "if" if isinstance(node.op, ast.And) else "else"
+        for i, operand in enumerate(node.values):
+            self.visit(operand)
+            if i + 1 < len(node.values):
+                mark = self._control(operand, "operand", operand)
+                self.guards.append({**mark, "kind": branch})
+        del self.guards[index:]
+
+    def visit_Match(self, node: ast.Match) -> None:
+        self.visit(node.subject)
+        for case in node.cases:
+            self.visit(case.pattern)
+            for entry in ast.walk(case.pattern):
+                if isinstance(entry, (ast.MatchAs, ast.MatchStar)) and entry.name:
+                    self._bind(entry.name, entry.lineno, "local")
+                if isinstance(entry, ast.MatchMapping) and entry.rest:
+                    self._bind(entry.rest, entry.lineno, "local")
+            mark = self._control(case.pattern, "case", case.pattern)
+            self.guards.append(mark)
+            if case.guard:
+                self.visit(case.guard)
+                self.guards.append(self._control(case.guard, "if", case.guard))
+            for statement in case.body:
+                self.visit(statement)
+            if case.guard:
+                self.guards.pop()
+            self.guards.pop()
+
     def visit_For(self, node: ast.For | ast.AsyncFor) -> None:
         self.visit(node.iter)
         self._assign(node.target, node, None)
@@ -482,12 +559,20 @@ class Visitor(ast.NodeVisitor):
         self.guards.pop()
 
     def visit_Return(self, node: ast.Return) -> None:
+        self._action(node, "return")
         self._control(node, "return", node.value)
         self.generic_visit(node)
 
     def visit_Raise(self, node: ast.Raise) -> None:
+        self._action(node, "raise")
         self._control(node, "raise", node.exc)
         self.generic_visit(node)
+
+    def visit_Continue(self, node: ast.Continue) -> None:
+        self._action(node, "continue")
+
+    def visit_Break(self, node: ast.Break) -> None:
+        self._action(node, "break")
 
     def visit_Lambda(self, node: ast.Lambda) -> None:
         self.hidden.append({item["name"] for item in parameters(node.args)})

@@ -112,6 +112,64 @@ def test_scopes_aliases_cycles_tests_and_dynamic_boundary():
     assert control == [{"kind": "if", "line": 13, "end": 13, "text": "handler"}]
 
 
+def test_branch_actions_and_short_circuit_guards():
+    from repomind.analysis.conditions import guard_labels
+
+    g = graph(
+        {
+            "routing.py": """\
+def fallback(): pass
+def forward(): pass
+def dispatch(enabled, item):
+    'if enabled: fallback()'
+    if enabled and forward():
+        return "ok"
+    else:
+        value = fallback()
+    return value or forward()
+def choose(tag):
+    match tag:
+        case "manual" if tag:
+            return forward()
+        case {"call": fallback}:
+            return fallback()
+"""
+        }
+    )
+    guards = {e.start_line: guard_labels(e.guards) for e in g.edges if e.type == "calls"}
+    assert guards == {
+        5: ["enabled"],
+        8: ["not (enabled and forward())"],
+        9: ["not (value)"],
+        13: ["case 'manual'", "tag"],
+    }
+    assert any(
+        u.reason == "local_shadow" and u.start_line == 15 and u.expression == "fallback"
+        for u in g.unresolved
+    )
+    dispatch = next(n for n in g.nodes.values() if n.name == "dispatch")
+    actions = dispatch.meta["actions"]
+    assert [(a["line"], a["kind"]) for a in actions] == [
+        (6, "return"),
+        (8, "assign"),
+        (9, "return"),
+    ]
+    assert actions[1]["text"] == "value = fallback()"
+    assert guard_labels(actions[1]["guards"]) == ["not (enabled and forward())"]
+
+
+def test_control_metadata_is_bounded_and_keeps_scope():
+    text = "def deep(a):\n" + "".join("    " * i + "if a:\n" for i in range(1, 7))
+    text += "    " * 7 + "return a()\n"
+    text += "def large():\n" + "    value = 2\n" * 150
+    unit = parse("core.py", text, 159)
+    deep, large = unit.symbols[2:]
+    conditions = deep.meta["actions"][0]["guards"]
+    assert len(conditions) == 4 and conditions[0]["outer_omitted"]
+    assert len(large.meta["actions"]) == 128 and large.meta["actions_truncated"]
+    assert not large.meta["actions"][0]["guards"]
+
+
 def test_overrides_and_constructor_inference_are_candidates():
     g = graph(
         {

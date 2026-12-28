@@ -98,6 +98,22 @@ def test_evidence_tokens_overlap_calls_and_isolation(engine):
     assert not tiny.add(c, "app.py", 1, 5) and tiny.trimmed
 
 
+def test_call_requires_matching_owner_and_all_guard_lines_on_one_revision(engine):
+    c = engine.corpus
+    book = EvidenceBook(c)
+    guard = book.add(c, "app.py", 6, 6)
+    site = book.add(c, "app.py", 7, 7)
+    wrong_file = book.add(c, "pkg/one.py", 1, 1)
+    raw = answer(
+        fact("total calls the function subtotal", guard, site),
+        fact("checkout calls the function subtotal", guard, site),
+        fact("total вызывает функцию subtotal", wrong_file, site),
+        fact("total вызывает метод absent", guard, site),
+    )
+    out, errors = verify(raw, book, False)
+    assert len(errors) == 3 and out["claims"] == raw["claims"][:1]
+
+
 def test_read_only_and_bounded_tools(engine):
     c = engine.corpus
     book = EvidenceBook(c)

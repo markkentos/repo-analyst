@@ -16,7 +16,7 @@ from repomind.models import MODELS
 
 MIB = 1024 * 1024
 GITHUB_API_VERSION = "2026-03-10"
-PARSER_VERSION = f"cpython-{sys.version_info.major}.{sys.version_info.minor}/2"
+PARSER_VERSION = f"cpython-{sys.version_info.major}.{sys.version_info.minor}/3"
 LINKER_VERSION = "scopes-3"
 CHUNKER_VERSION = "blocks-1"
 FILTER_VERSION = "public-text-1"

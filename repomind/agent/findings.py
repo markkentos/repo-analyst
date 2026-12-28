@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 
 from repomind.agent.evidence import EvidenceBook, Kind
 from repomind.agent.intent import Intent
+from repomind.agent.statements import action_ranges, description, select_operations
 from repomind.agent.tools import Toolbox
 from repomind.analysis.linker import Edge
 from repomind.analysis.parser import Symbol
@@ -262,31 +263,29 @@ def ask(f: Findings, node: Symbol | None, search: Search) -> None:
             ),
             [definition],
         )
-    conditions = node.meta.get("control", [])
-    for item in [
-        ctrl for ctrl in conditions if ctrl["kind"] in {"raise", "return"} and ctrl["text"]
-    ][:2]:
-        if item["end"] - item["line"] > 5:
+    alternatives = re.search(r"\b(?:or|или|otherwise|иначе)\b", f.intent.question, re.I)
+    limit = 2 if f.intent.short else 5 if alternatives else 3
+    operations = select_operations(node, f.intent.question, limit=limit)
+    for item in operations:
+        ranges = list(action_ranges(item))
+        if any(end - start >= 120 for start, end in ranges):
             continue
-        label = item["text"][:150]
-        if item["kind"] == "return":
-            text = f.say(
-                f"На строке {item['line']} возвращается {label}.",
-                f"Line {item['line']} returns {label}.",
-            )
-        else:
-            text = f.say(
-                f"В коде предусмотрено исключение {label}.",
-                f"The code includes a raise of {label}.",
-            )
-        f.add(text, [f.book.add(c, node.path, item["line"], item["end"], purpose=item["kind"])])
+        ids = [f.book.add(c, node.path, start, end, purpose="operation") for start, end in ranges]
+        if all(ids):
+            f.add(description(item, f.intent.ru), ids)
+    if node.meta.get("actions_truncated"):
+        f.limit(
+            "В длинном определении разобрана только часть отдельных операций.",
+            "The operation summary covers only part of this long definition.",
+            partial=True,
+        )
     callers = [
         edge
         for edge in c.incoming.get(node.id, ())
         if edge.type == "calls" and c.file(edge.path).role == "implementation"
     ]
     calls = [edge for edge in c.outgoing.get(node.id, ()) if edge.type == "calls"]
-    if callers:
+    if callers and not f.intent.short:
         edge = callers[0]
         name = c.node(edge.source).qualname
         f.add(
@@ -297,7 +296,7 @@ def ask(f: Findings, node: Symbol | None, search: Search) -> None:
             [f.site(edge)],
             kind="inference" if edge.resolution == "candidate" else "fact",
         )
-    if calls:
+    if calls and not f.intent.short and len(operations) < 2:
         names = ", ".join(dict.fromkeys(edge.expression for edge in calls[:4]))
         f.add(
             f.say(f"В теле есть обращения к {names}.", f"The body contains calls to {names}."),

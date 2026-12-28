@@ -194,10 +194,12 @@ class EvidenceBook:
             if len(accepted) >= 40 or not include(edge.source) or not include(edge.target):
                 truncated = True
                 continue
-            eid = self.from_location(c.site(edge), purpose="edge")
-            if not eid:
+            ids = self.edge_sources(edge)
+            if not ids:
                 truncated = True
                 continue
+            if any(g.get("outer_omitted") for g in edge.guards):
+                truncated = True
             accepted[edge.id] = {
                 "id": edge.id,
                 "source": edge.source,
@@ -205,7 +207,7 @@ class EvidenceBook:
                 "type": edge.type,
                 "resolution": edge.resolution,
                 "method": edge.method,
-                "evidence_ids": [eid],
+                "evidence_ids": ids,
                 "guards": edge.guards,
                 "expression": edge.expression,
             }
@@ -240,11 +242,32 @@ class EvidenceBook:
             "sha": c.snapshot.sha,
         }
 
+    def edge_sources(self, edge: Edge) -> list[str]:
+        """Cite remote guards separately without spending the budget on intervening lines."""
+        site = self.target.site(edge)
+        first = self.from_location(site, purpose="edge")
+        if not first:
+            return []
+        result = [first]
+        for guard in edge.guards:
+            start, end = guard["line"], guard["end"]
+            if site["start_line"] <= start <= end <= site["end_line"]:
+                continue
+            extra = self.add(self.target, edge.path, start, end, purpose="guard")
+            if not extra:
+                return []
+            if extra not in result:
+                result.append(extra)
+        return result
+
 
 _LINK = re.compile(r"https?://|javascript:|data:text/|\]\(", re.I)
 _CALL = re.compile(
-    r"\b(?:calls|invokes|вызыва(?:ет|ют)|переда[её]т управление)\s+[\"'«\x60]*([\w.]+)", re.I
+    r"\b(?:calls|invokes|вызыва(?:ет|ют)|переда[её]т управление)\s+"
+    r"(?:(?:the )?(?:function|method|метод|функцию)\s+)?[\"'«\x60]*([\w.]+)",
+    re.I,
 )
+_SUBJECT = re.compile(r"([\w.]+)[\"'»\x60]*(?:\(\))?\s*$")
 _ALWAYS = re.compile(r"\b(?:always|never|всегда|никогда)\b", re.I)
 
 
@@ -273,30 +296,44 @@ def _supported(claim: Claim, book: EvidenceBook) -> bool:
             continue
         if name.casefold() in {"to", "of"}:
             continue
-        if not any(
-            _cites_call(book, eid, name, claim.kind == "fact") for eid in claim.evidence_ids
-        ):
+        subject = _SUBJECT.search(claim.text[: match.start()])
+        caller = subject[1].strip(".") if subject else ""
+        if not _cites_call(book, claim.evidence_ids, name, caller, claim.kind == "fact"):
             return False
     return True
 
 
-def _cites_call(book: EvidenceBook, eid: str, name: str, fact: bool) -> bool:
+def _cites_call(book: EvidenceBook, ids: list[str], name: str, caller: str, fact: bool) -> bool:
     """A definition, comment or quoted example alone does not establish a call."""
-    record = book.records[eid]
-    c = book.target if record["side"] == "target" else book.base
-    if not c:
-        return False
-    for owner in c.by_path[record["path"]]:
-        for edge in [*c.outgoing.get(owner.id, ()), *c.unknown.get(owner.id, ())]:
-            if edge.type != "calls" or edge.expression.rsplit(".", 1)[-1] != name:
+    shown: dict[tuple[str, str], set[int]] = defaultdict(set)
+    for eid in ids:
+        rec = book.records[eid]
+        shown[rec["side"], rec["path"]].update(range(rec["start_line"], rec["end_line"] + 1))
+    for (side, path), rows in shown.items():
+        c = book.target if side == "target" else book.base
+        if c is None:
+            continue
+        expected = (
+            {n.id for n in c.resolve(caller) if n.kind in {"method", "function"}}
+            if caller
+            else set()
+        )
+        for owner in c.by_path[path]:
+            if expected and owner.id not in expected:
                 continue
-            if not (record["start_line"] <= edge.start_line <= edge.end_line <= record["end_line"]):
-                continue
-            if fact and (not isinstance(edge, Edge) or edge.resolution != "resolved"):
-                continue
-            if any(g["line"] < record["start_line"] for g in edge.guards):
-                continue
-            return True
+            for edge in [*c.outgoing.get(owner.id, ()), *c.unknown.get(owner.id, ())]:
+                if edge.type != "calls" or edge.expression.rsplit(".", 1)[-1] != name:
+                    continue
+                if not rows.issuperset(range(edge.start_line, edge.end_line + 1)):
+                    continue
+                if fact and (not isinstance(edge, Edge) or edge.resolution != "resolved"):
+                    continue
+                if any(
+                    g.get("outer_omitted") or not rows.issuperset(range(g["line"], g["end"] + 1))
+                    for g in edge.guards
+                ):
+                    continue
+                return True
     return False
 
 

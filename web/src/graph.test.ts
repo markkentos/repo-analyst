@@ -50,6 +50,36 @@ const input: DiagramData = {
 }
 
 describe("diagram integrity", () => {
+  it("keeps the polarity of negative branches and distant guard links", () => {
+    const guards = [{ kind: "else", text: "ready", line: 1 }]
+    const link = { ...edge, evidence_ids: ["x", "guard", "other"], guards }
+    expect(caption(link)).toBe("if not (ready)")
+    const data = fromAnswer({
+      claims: [],
+      follow_up: null,
+      generation: "extractive",
+      limitations: [],
+      status: "answered",
+      graph: {
+        snapshot_id: "s1",
+        sha: ref.sha,
+        truncated: false,
+        nodes: nodes.map((n) => ({ ...n, evidence_ids: ["x"] })),
+        edges: [link],
+        unresolved: [],
+      },
+      evidence: [
+        { ...ref, id: "x", side: "target" },
+        { ...ref, id: "guard", side: "target", start_line: 1, end_line: 1 },
+        { ...ref, id: "other", side: "base", snapshot_id: "s2" },
+      ],
+    })
+    if (!data) throw new Error("Missing diagram")
+    const exported = graphJson(data, "x/y")
+    expect(exported.edges[0]?.guardSites?.map((s) => s.start_line)).toEqual([1])
+    expect(JSON.stringify(exported)).not.toContain("snapshot_id")
+  })
+
   it("lays out parallel, cyclic and self links without dropping labels", () => {
     const result = arrange(input)
     expect(result.nodes).toHaveLength(3)

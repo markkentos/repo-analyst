@@ -4,6 +4,7 @@ import re
 from collections import deque
 
 from repomind.agent.findings import Findings
+from repomind.analysis.conditions import guard_labels
 from repomind.analysis.linker import Edge, Unknown
 from repomind.analysis.parser import Symbol
 from repomind.search.corpus import Corpus
@@ -524,7 +525,7 @@ def trace(f: Findings, node: Symbol) -> None:
         )
     for i, edge in enumerate(path, 1):
         a, b = c.node(edge.source), c.node(edge.target)
-        guards = " · ".join(mark["text"] for mark in edge.guards if mark["text"])
+        guards = " · ".join(guard_labels(edge.guards))
         text = f"{a.qualname} → {b.qualname}."
         if edge.type == "references":
             text += f.say(
@@ -539,7 +540,7 @@ def trace(f: Findings, node: Symbol) -> None:
             )
         f.add(
             text,
-            [f.site(edge), f.book.definition(c, b)],
+            [*f.book.edge_sources(edge), f.book.definition(c, b)],
             group=f.say(f"Шаг {i}", f"Step {i}"),
             kind="fact" if edge.resolution == "resolved" else "inference",
         )

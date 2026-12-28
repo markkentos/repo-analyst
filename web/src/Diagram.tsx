@@ -32,7 +32,15 @@ import { Button, IconButton, Notice, Spinner, EvidenceLink, Modal, useAnnounce }
 import { useRead } from "./hooks"
 import { short, locationLabel, kinds, relations } from "./types"
 import type { S } from "./types"
-import { arrange, asDiagram, filterGraph, fromAnswer, graphJson, graphPng } from "./graph"
+import {
+  arrange,
+  asDiagram,
+  filterGraph,
+  fromAnswer,
+  graphJson,
+  graphPng,
+  guardLabel,
+} from "./graph"
 import type { DiagramData, NodeBox, EdgeLine, Geometry } from "./graph"
 
 type BoxNode = Node<{ box: NodeBox; expand: (item: NodeBox) => void }, "box">
@@ -248,8 +256,11 @@ function Steps({ layout, expand, members }: FlowProps) {
             </small>
             {e.guards.map((g, i) => (
               <p key={i}>
-                <small>Условие · строка {g.line}</small> <code>{g.text}</code>
+                <small>Условие · строка {g.line}</small> <code>{guardLabel(g)}</code>
               </p>
+            ))}
+            {e.guardSites?.map((site) => (
+              <EvidenceLink key={site.url} open={open} source={site} />
             ))}
           </li>
         ))}

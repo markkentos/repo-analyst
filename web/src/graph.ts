@@ -15,6 +15,7 @@ type Connection = {
   method: string
   expression: string
   guards: S["Guard"][]
+  guardSites?: SourceLink[]
   members?: SourceLink[] | null
   count?: number | null
 }
@@ -56,7 +57,12 @@ export function fromAnswer(answer?: Answer | null): DiagramData | undefined {
   const ids = new Set(nodes.map((n) => n.id))
   const edges = graph.edges.flatMap((item) => {
     const site = lookup(item)
-    return site && ids.has(item.source) && ids.has(item.target) ? [{ ...item, site }] : []
+    if (!site || !ids.has(item.source) || !ids.has(item.target)) return []
+    const guardSites = item.evidence_ids.slice(1).flatMap((key) => {
+      const location = lookup({ evidence_ids: [key] })
+      return location?.path === site.path ? [location] : []
+    })
+    return [{ ...item, site, guardSites }]
   })
   const unresolved = graph.unresolved.flatMap((item) => {
     const site = lookup(item)
@@ -83,13 +89,19 @@ export function filterGraph(data: DiagramData, type: string): DiagramData {
   return { ...data, nodes: data.nodes.filter((n) => ids.has(n.id)), edges, unresolved }
 }
 
+export function guardLabel(guard: S["Guard"]) {
+  if (guard.kind === "else") return `if not (${guard.text})`
+  if (guard.kind === "for") return `for … in ${guard.text}`
+  return `${guard.kind} ${guard.text}`.trim()
+}
+
 export function caption(e: Connection) {
   const suffix = (e.count || 0) > 1 ? ` ×${e.count}` : ""
   const guard = e.guards.at(-1)
   const title =
     e.type === "calls" && guard && !suffix
-      ? guard.text.length <= 21
-        ? `${guard.kind} ${guard.text}`
+      ? guardLabel(guard).length <= 24
+        ? guardLabel(guard)
         : `Условие · L${guard.line}`
       : relations[e.type] || e.type
   return (e.resolution === "candidate" ? "Возможно · " : "") + title + suffix
@@ -173,6 +185,7 @@ export function graphJson(data: DiagramData, repo: string) {
         method,
         expression,
         guards,
+        guardSites,
         members,
         count,
       }) => ({
@@ -185,6 +198,7 @@ export function graphJson(data: DiagramData, repo: string) {
         method,
         expression,
         guards,
+        guardSites: guardSites?.map(clean),
         members: members?.map(clean),
         count,
       }),
