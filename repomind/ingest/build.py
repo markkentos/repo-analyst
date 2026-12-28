@@ -74,10 +74,12 @@ class Builder:
         self.report(name, **self.stages[name], complete=True)
 
     def _parse(self, docs: list[Document], coverage: Coverage) -> dict[str, Parsed]:
-        parsed = self.reuse_parsed(docs) if self.reuse_parsed else {}
+        cached = self.reuse_parsed(docs) if self.reuse_parsed else {}
+        # Reuse must not let SQL row order or cache hits change the graph traversal order.
+        parsed: dict[str, Parsed] = {}
         for index, doc in enumerate(docs, 1):
             if doc.language == "python":
-                result = parsed.get(doc.path) or isolated_parse(doc, self.settings.limits)
+                result = cached.get(doc.path) or isolated_parse(doc, self.settings.limits)
                 if isinstance(result, Parsed):
                     parsed[doc.path] = result
                     coverage.parsed += 1
