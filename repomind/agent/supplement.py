@@ -70,6 +70,11 @@ def _discussed(f: Findings, item: Data, claims: list[Data]) -> bool:
         # A separate header citation need not restate every parameter in the signature.
         return True
     text = " ".join(claim["text"] for claim in matching)
+    if item["text"] in f.contrasts:
+        return all(
+            re.search(rf"(?<!\w){re.escape(term)}(?!\w)", text)
+            for term in f.contrasts[item["text"]]
+        )
     if re.search(r"\b(?:first iteration|первой итерации)\b", item["text"], re.I) and not re.search(
         r"\b(?:first|перв\w+)\b", text, re.I
     ):

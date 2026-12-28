@@ -106,6 +106,23 @@ def route(
         mode = next(
             (key for key, pattern in _ROUTES.items() if re.search(pattern, question, re.I)), "ask"
         )
+        if (
+            mode == "compare"
+            and re.search(
+                r"\b(?:docs?|readme|documentation|docstring|документаци\w*)\b", question, re.I
+            )
+            and re.search(
+                r"\b(?:implementation|code|signature|реализаци\w*|код\w*|сигнатур\w*)\b",
+                question,
+                re.I,
+            )
+            and not re.search(
+                r"\b(?:diff|commits?|versions?|revisions?|верс\w*|коммит\w*|снимк\w*)\b",
+                question,
+                re.I,
+            )
+        ):
+            mode = "ask"
         if linked and mode == "ask" and last.get("mode") in {"ask", "trace", "plan", "impact"}:
             mode = last["mode"]
     if linked and not selected:

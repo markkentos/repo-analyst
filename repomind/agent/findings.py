@@ -4,6 +4,7 @@ import re
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 
+from repomind.agent.documentation import cross_check
 from repomind.agent.evidence import EvidenceBook, Kind
 from repomind.agent.intent import Intent
 from repomind.agent.statements import action_ranges, description, loop_return, select_operations
@@ -80,6 +81,7 @@ class Findings:
     extra: Data = field(default_factory=dict)
     hints: list[Data] = field(default_factory=list)
     highlights: list[tuple[int, Data]] = field(default_factory=list)
+    contrasts: dict[str, tuple[str, str]] = field(default_factory=dict)
 
     @property
     def book(self) -> EvidenceBook:
@@ -311,6 +313,7 @@ def ask(f: Findings, node: Symbol | None, search: Search, focus: RoutineRead | N
         return
     if node.kind == "variable":
         return
+    cross_check(f, node, search)
     if node.kind == "module":
         public_names = [
             n for n in c.by_path[node.path] if n.parent_id == node.id and not n.name.startswith("_")
