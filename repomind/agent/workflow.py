@@ -50,10 +50,41 @@ def _insufficient(f: Findings) -> None:
             "Исходники не подтверждают мотив авторов. Нужна явная запись в обсуждении или сообщении коммита.",
             "The code does not establish author intent. Provide a discussion or commit that states the reason.",
         )
-    elif re.search(r"(?i)обработчик|маршрут|route|view|endpoint|handler", f.intent.question):
+    elif re.search(r"(?i)обработчик|маршрут|route|\bview\b|endpoint|handler", f.intent.question):
         f.limit(
             "Нужны правила маршрутизации и зарегистрированные обработчики вашего приложения. Откройте снимок с кодом регистрации и укажите HTTP-метод и путь.",
             "The application's registered routes and handlers are missing. Open a snapshot containing the route registration and specify the HTTP method and path.",
+        )
+    elif re.search(
+        r"(?i)\b(?:argv|arguments?|flags?|command line|options?)\b|флаг|аргумент|командн\w+ строк|параметр\w+ запуск",
+        f.intent.question,
+    ):
+        f.limit(
+            "В исходниках нет фактической командной строки этого запуска. Нужен обезличенный список argv или журнал запуска со скрытыми секретами.",
+            "The actual arguments of that invocation are absent. Provide a redacted argv list or the command line from the run log without secrets.",
+        )
+    elif re.search(r"(?i)proxy|proxies|прокси", f.intent.question):
+        f.limit(
+            "Адрес прокси зависит от окружения и параметров вызова. Нужны пример URL назначения, параметры запроса и настройки прокси без учётных данных.",
+            "The actual proxy depends on the destination and request environment. Provide a sample URL, request options and redacted proxy settings without credentials.",
+        )
+    elif re.search(r"(?i)тайм.?аут|timeout|time limit|время ожидания", f.intent.question):
+        f.limit(
+            "По коду библиотеки нельзя установить тайм-аут вашего вызова. Покажите пример вызова с параметром timeout и конфигурацию клиента без секретов.",
+            "The library does not establish your actual timeout. Provide the calling code with its timeout argument and redacted client configuration.",
+        )
+    elif re.search(r"(?i)терминал|terminal|столбц|columns", f.intent.question):
+        f.limit(
+            "Состояние терминала во время запуска неизвестно. Нужен обезличенный журнал с измеренным размером терминала и параметрами сеанса.",
+            "The runtime terminal settings are unknown. Provide a redacted trace with the detected terminal size and session settings.",
+        )
+    elif re.search(
+        r"(?i)сколько|вчера|запуск|логах|last run|yesterday|observed|which user|how many",
+        f.intent.question,
+    ):
+        f.limit(
+            "Исходники не содержат записи о конкретном выполнении. Укажите интервал и предоставьте обезличенный журнал событий или трассировку этого запуска.",
+            "A specific execution is not recorded in source. Specify the time window and provide a redacted event log or trace of that invocation.",
         )
     else:
         f.limit(
@@ -155,7 +186,7 @@ def _gather(f: Findings, history: list[Data], report: Data | None) -> bool:
     f.tools.invoke("search_code", query=intent.question)
     search = f.tools.queries[0]
     if f.tools.variant != "B4":
-        f.add_context(search)
+        f.add_context(search, limit=7)
         if not search.fragments:
             _empty(f)
             return False
@@ -193,7 +224,9 @@ def _gather(f: Findings, history: list[Data], report: Data | None) -> bool:
             "read_source",
             file_id=f.c.file(node.path).id,
             start_line=node.start_line,
-            end_line=min(node.end_line, node.start_line + 39),
+            end_line=min(node.end_line, node.start_line + 39)
+            if intent.mode == "ask"
+            else f.c.definition(node)["end_line"],
         )
     if intent.history:
         path = node.path if node else search.fragments[0].path if search.fragments else None
@@ -234,8 +267,12 @@ def _gather(f: Findings, history: list[Data], report: Data | None) -> bool:
         _empty(f)
         return False
     # Extra context is useful for synthesis, but never let a noisy neighbor displace a required range.
-    if intent.mode not in {"impact", "plan"} or len(f.book.blocks()) < 4:
-        f.add_context(search, limit=6)
+    if intent.mode == "ask" and node:
+        # A direct location question usually needs the implementation and one corroborating site.
+        direct = re.match(r"(?i)^(where|где)\b", f.intent.question)
+        f.add_context(search, limit=3 if direct else 6, max_bytes=3600 if direct else 5400)
+    elif f.partial or not node or len(f.book.blocks()) < 2:
+        f.add_context(search, limit=6, max_bytes=4600)
     return True
 
 
@@ -264,11 +301,25 @@ def _payload(f: Findings, history: list[Data], prior_summary: str) -> Data:
                 edge["resolution"],
             ]
             for edge in f.book.graph["edges"][:12]
+            if edge["type"] == "calls"
         ]
+        properties = [
+            [f.c.node(edge["source"]).name, edge["expression"]]
+            for edge in f.book.graph["edges"][:12]
+            if edge["type"] == "references"
+        ]
+        if properties:
+            body["property_reads"] = properties
         body["dynamic_targets"] = [row["expression"] for row in f.book.graph["unresolved"][:4]]
     if f.book.base:
         body["base"] = f.book.base.snapshot.sha
-        body["comparison"] = f.extra.get("comparison")
+        body["comparison"] = {
+            key: value
+            for key, value in f.extra.get("comparison", {}).items()
+            if key not in {"base", "target"}
+        }
+    if f.intent.architecture:
+        body["focus"] = "module boundaries, imports and their concrete uses"
     if f.tools.queries:
         body["matches"] = [
             {
@@ -309,6 +360,9 @@ def _generate(
             and not correction
             and len(tools.trail) < tools.maximum
             and tools.variant == "B4"
+            and not (f.intent.mode == "compare" and not f.partial and f.claims)
+            and not (f.intent.mode in {"impact", "plan"} and not f.partial and len(f.claims) >= 3)
+            and not (f.intent.architecture and f.book.graph and len(f.claims) >= 2)
             and not (
                 f.intent.mode == "trace" and f.book.graph and len(f.claims) >= 3 and not f.partial
             )

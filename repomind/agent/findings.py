@@ -143,7 +143,7 @@ class Findings:
             return self.c.fragment_node(search.fragments[0])
         return None
 
-    def add_context(self, search: Search, limit: int = 8) -> None:
+    def add_context(self, search: Search, limit: int = 8, *, max_bytes: int = 6200) -> None:
         intervals: dict[str, list[tuple[int, int]]] = {}
         for item in self.book.records.values():
             if item["side"] == "target" and item["id"] not in self.book.diagram_only:
@@ -151,8 +151,9 @@ class Findings:
                     (item["start_line"], item["end_line"])
                 )
         seen = set()
+        size = sum(len("\n".join(b["lines"]).encode()) for b in self.book.blocks())
         for frag in search.fragments:
-            if len(self.book.blocks()) >= limit:
+            if len(self.book.blocks()) >= limit or size >= max_bytes:
                 break
             if frag.node_id and self.selected and frag.node_id != self.selected:
                 selected = self.c.node(self.selected)
@@ -169,6 +170,9 @@ class Findings:
                 for lo, hi in intervals.get(frag.path, [])
             ):
                 continue
+            cost = len(frag.body.encode())
+            if size and size + cost > max_bytes and frag.node_id != self.selected:
+                continue
             if self.book.add(
                 self.c,
                 frag.path,
@@ -176,6 +180,7 @@ class Findings:
                 min(frag.start_line + 119, frag.end_line),
                 purpose="search",
             ):
+                size += cost
                 seen.add(frag.node_id)
                 intervals.setdefault(frag.path, []).append((frag.start_line, frag.end_line))
 
@@ -200,7 +205,9 @@ def ask(f: Findings, node: Symbol | None, search: Search) -> None:
                 partial=True,
             )
         return
-    definition = f.cite(node)
+    definition = f.cite(
+        node, end=node.start_line + 99 if node.kind in {"method", "function"} else None
+    )
     label = node.signature or node.qualname
     f.add(
         f.say(

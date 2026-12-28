@@ -122,3 +122,99 @@ def test_requested_edit_outweighs_docstring_and_unrelated_early_hunks(db):
             and e["end_line"] == 244
             for e in out.answer["evidence"]
         )
+
+
+def test_property_read_and_dynamic_call_remain_distinct(db):
+    engine = retriever(
+        db,
+        {
+            "x.py": """\
+class Cart:
+    def __bool__(self):
+        return self.available
+
+    @property
+    def available(self):
+        return self.count() > 0
+
+    def count(self):
+        return 2
+"""
+        },
+    )
+    trace = analyze(engine, "Trace Cart.__bool__", mode="trace")
+    graph = trace.answer["graph"]
+    assert [(e["expression"], e["type"]) for e in graph["edges"]] == [
+        ("self.available", "references"),
+        ("self.count", "calls"),
+    ]
+    assert "Property access" in trace.answer["claims"][0]["text"]
+    assert all(c["evidence_ids"] for c in trace.answer["claims"])
+
+
+def test_trace_through_an_annotated_argument_is_conditional(db):
+    engine = retriever(
+        db,
+        {
+            "transport.py": """\
+class Bus:
+    def submit(self):
+        return 1
+def forward(bus: Bus):
+    return bus.submit()
+"""
+        },
+    )
+    result = analyze(engine, "Trace forward", mode="trace")
+    assert result.answer["graph"]["edges"][0]["resolution"] == "candidate"
+    assert result.answer["claims"][0]["kind"] == "inference"
+
+
+def test_unknown_runtime_facts_require_specific_evidence(db):
+    engine = retriever(db, {"x.py": "def main(args): return args"})
+    pairs = [
+        ("С какими флагами запустили утилиту на нашем сервере?", "argv"),
+        ("What proxy did my deployment use?", "proxy settings"),
+        ("What terminal size was observed on my machine?", "redacted trace"),
+        ("Какой тайм-аут на проде?", "timeout"),
+    ]
+    for q, marker in pairs:
+        result = analyze(engine, q)
+        assert result.answer["status"] == "insufficient_evidence"
+        assert marker in result.answer["limitations"][0]
+        assert not result.usage["generations"]
+    assert analyze(engine, "How can I use main on my machine?").answer["status"] == "answered"
+
+
+def test_independent_nested_decorators_do_not_create_a_call_between_factories(db):
+    engine = retriever(
+        db,
+        {
+            "decorators.py": """\
+def mark(value):
+    return value
+
+def remember():
+    def apply(fn):
+        return mark(fn)
+    return apply
+
+def expose():
+    def build(fn):
+        return fn
+    return build
+"""
+        },
+    )
+    result = analyze(
+        engine, "Trace the remember decorator through the expose decorator", mode="trace"
+    )
+    graph = result.answer["graph"]
+    assert [edge["expression"] for edge in graph["edges"] if edge["type"] == "calls"] == ["mark"]
+    assert {node["label"] for node in graph["nodes"]} == {
+        "decorators.remember",
+        "decorators.remember.apply",
+        "decorators.expose",
+        "decorators.expose.build",
+        "decorators.mark",
+    }

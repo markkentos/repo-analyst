@@ -4,11 +4,12 @@ import re
 from collections import deque
 
 from repomind.agent.findings import Findings
-from repomind.analysis.linker import Edge
+from repomind.analysis.linker import Edge, Unknown
 from repomind.analysis.parser import Symbol
 from repomind.search.corpus import Corpus
 from repomind.search.graph import trace_paths
-from repomind.search.lexicon import query_terms
+from repomind.search.lexicon import lexemes, query_terms
+from repomind.search.retrieval import exact_symbols
 
 
 def _entry(c: Corpus, center: Symbol) -> Symbol:
@@ -45,14 +46,13 @@ def _entry(c: Corpus, center: Symbol) -> Symbol:
 
 def _chain(c: Corpus, center: Symbol, question: str) -> list[Edge]:
     entry = _entry(c, center)
-    words = set(re.findall(r"\w+", question))
     named = sorted(
         (
             s
-            for s in c.nodes.values()
+            for s in exact_symbols(c, question)
             if s.kind in {"function", "method"}
-            and s.name in words
             and c.file(s.path).role == "implementation"
+            and (s.id == center.id or s.name in question)
         ),
         key=lambda n: question.find(n.name),
     )
@@ -60,35 +60,169 @@ def _chain(c: Corpus, center: Symbol, question: str) -> list[Edge]:
         for first in named[:3]:
             for last in reversed(named[-3:]):
                 if first.id != last.id and (paths := trace_paths(c, first.id, last.id)[0]):
-                    return paths[0]
-    if entry.id != center.id:
-        paths, _ = trace_paths(c, entry.id, center.id)
-        if paths:
-            return paths[0]
+                    for candidate in paths:
+                        if center.id in {first.id, *(e.target for e in candidate)}:
+                            return candidate
     terms = set(query_terms(question))
     visited = {center.id}
     path: list[Edge] = []
+    if entry.id != center.id:
+        paths, _ = trace_paths(c, entry.id, center.id)
+        if paths:
+            path = paths[0]
+            visited.update(e.source for e in path)
+            if any(u.reason == "dynamic_dispatch" for u in c.unknown.get(center.id, ())):
+                return path
     node = center
     while len(path) < 6:
         edges = [
-            e for e in c.outgoing.get(node.id, ()) if e.type == "calls" and e.target not in visited
+            e
+            for e in c.outgoing.get(node.id, ())
+            if e.target not in visited
+            and (
+                e.type == "calls"
+                or (e.type == "references" and "property" in c.node(e.target).decorators)
+            )
         ]
         if not edges:
             break
 
-        def weight(e: Edge) -> tuple[int, bool, int]:
+        def weight(e: Edge, node: Symbol = node) -> tuple[int, bool, int]:
             target = c.node(e.target)
+            words = set(lexemes(target.name))
+            names = terms.intersection(words)
+            forwards = target.name == node.name or e.method.startswith(
+                ("annotation.", "context.", "async_context.")
+            )
+            in_return = any(
+                ctrl["kind"] == "return" and ctrl["line"] <= e.start_line <= ctrl["end"]
+                for ctrl in node.meta.get("control", [])
+            )
+            returned = [
+                ctrl["text"]
+                for ctrl in node.meta.get("control", [])
+                if ctrl["kind"] == "return"
+                and ctrl["text"].isidentifier()
+                and 0 < ctrl["line"] - e.end_line <= 4
+            ]
+            result_used = False
+            if returned:
+                body = c.read(e.path, e.start_line, e.start_line)["text"]
+                result_used = any(
+                    re.search(
+                        rf"^\s*{re.escape(key)}\s*=\s*(?:await\s+)?{re.escape(e.expression)}\s*\(",
+                        body,
+                    )
+                    for key in returned
+                )
+            downstream = {
+                w
+                for link in (*c.outgoing.get(target.id, ()), *c.unknown.get(target.id, ()))
+                if link.type == "calls"
+                for w in lexemes(link.expression)
+            }
             return (
-                len(terms.intersection(target.name.split("_"))),
+                5 * len(names)
+                + 3 * len(terms & downstream)
+                + 6 * forwards
+                + 7 * in_return
+                + 14 * result_used
+                + 2 * (target.kind == "method")
+                + 2 * (target.parent_id == node.parent_id)
+                - 3 * (target.kind == "class")
+                - 2 * (target.name.startswith("_"))
+                - 2 * len(e.guards),
                 e.resolution == "resolved",
-                sum(edge.type == "calls" for edge in c.outgoing.get(target.id, ())),
+                -e.start_line,
             )
 
         edge = max(edges, key=weight)
+        if path and weight(edge)[0] < 1:
+            break
         path.append(edge)
         node = c.node(edge.target)
         visited.add(node.id)
     return path
+
+
+def _surround(f: Findings, source: Symbol, line: int, end: int) -> str | None:
+    if source.end_line - source.start_line < 18:
+        return f.cite(source)
+    return f.book.add(
+        f.c,
+        source.path,
+        max(source.start_line, line - 3),
+        min(source.end_line, end + 3),
+        purpose="flow",
+    )
+
+
+def _supporting(f: Findings, path: list[Edge]) -> tuple[list[Edge], list[Unknown]]:
+    """Keep preparation, dispatch and runtime boundaries together without merging edge types."""
+    c = f.c
+    supplemental = []
+    boundary: list[Unknown] = []
+    for index, edge in enumerate(path):
+        source = c.node(edge.source)
+        lo = edge.start_line
+        neighbors = [
+            e
+            for e in c.outgoing[source.id]
+            if e.type == "calls"
+            and e.target != edge.target
+            and 0 < edge.start_line - e.start_line <= 18
+            and c.node(e.target).kind in {"method", "function"}
+            and e.expression.startswith(("self.", "cls."))
+            and not c.node(e.target).name.startswith("_")
+        ]
+        if neighbors:
+            lo = neighbors[0].start_line
+            for nearby in neighbors[:2]:
+                helper = c.node(nearby.target)
+                supplemental.append(nearby)
+                # The preceding call may itself perform a necessary setup step.
+                if edge.start_line - nearby.end_line <= 2:
+                    f.book.definition(c, helper)
+                    for child in c.outgoing[helper.id]:
+                        if child.type == "calls" and helper.end_line - child.end_line <= 4:
+                            _surround(f, helper, child.start_line, child.end_line)
+                            supplemental.append(child)
+        _surround(f, source, lo, edge.end_line)
+        if index + 1 < len(path):
+            continue
+        target = c.node(edge.target)
+        if target.end_line - target.start_line <= 30:
+            f.cite(target)
+    nodes = list(dict.fromkeys([e.source for e in path] + [path[-1].target] if path else []))
+    terms = {w for w in query_terms(f.intent.question) if len(w) >= 4}
+    ranked = []
+    for key in reversed(nodes):
+        parent = c.node(key)
+        for ref in c.unknown.get(key, ()):
+            if ref.type != "calls" or ref.reason in {
+                "builtin",
+                "undeclared",
+                "external_or_missing",
+            }:
+                continue
+            relevant = len(terms.intersection(lexemes(ref.expression)))
+            dynamic = ref.reason in {"dynamic_dispatch", "dynamic_lookup"}
+            exit_call = any(
+                ctrl["kind"] == "return" and ctrl["line"] <= ref.start_line <= ctrl["end"]
+                for ctrl in parent.meta.get("control", [])
+            )
+            if dynamic or exit_call or relevant:
+                ranked.append((6 * relevant + 4 * dynamic + 3 * exit_call, parent, ref))
+    for _, parent, ref in sorted(ranked, key=lambda item: -item[0]):
+        if any(
+            other.source == ref.source and other.start_line == ref.start_line for other in boundary
+        ):
+            continue
+        _surround(f, parent, max(parent.start_line, ref.start_line - 5), ref.end_line)
+        boundary.append(ref)
+        if len(boundary) >= 3:
+            break
+    return supplemental, boundary
 
 
 def _call(c: Corpus, owner: Symbol, name: str) -> Edge | None:
@@ -287,18 +421,97 @@ def _route_dispatch(f: Findings, node: Symbol, path: list[Edge]) -> bool:
     return True
 
 
+def _closures(f: Findings, node: Symbol) -> bool:
+    """A decorator can return a nested callable. The caller supplies its invocation order."""
+    c = f.c
+    requested = exact_symbols(c, f.intent.question)
+    if node.kind != "function" or node not in requested:
+        return False
+    factories = []
+    for fn in requested:
+        if fn.kind != "function" or fn.path != node.path or fn.parent_id != node.parent_id:
+            continue
+        returned = {ctrl["text"] for ctrl in fn.meta.get("control", []) if ctrl["kind"] == "return"}
+        closures = [
+            c.node(edge.target)
+            for edge in c.outgoing[fn.id]
+            if edge.type == "contains"
+            and c.node(edge.target).name in returned
+            and c.node(edge.target).kind == "function"
+        ]
+        if closures:
+            factories.append((fn, closures[0]))
+    if len(factories) < 2 or not any(fn == node for fn, _ in factories):
+        return False
+    graph = []
+    for factory, closure in factories[:2]:
+        f.tools.invoke("neighbors", node_id=closure.id, direction="out", depth=1, types=["calls"])
+        start = max(factory.start_line, closure.start_line - 3)
+        end = min(factory.end_line, closure.end_line + 5, start + 70)
+        site = f.book.add(c, closure.path, start, end, purpose="closure")
+        where = f.book.definition(c, factory)
+        exit_site = next(
+            (
+                ctrl
+                for ctrl in factory.meta["control"]
+                if ctrl["kind"] == "return" and ctrl["text"] == closure.name
+            ),
+            None,
+        )
+        final = (
+            f.book.add(c, closure.path, exit_site["line"], exit_site["end"], purpose="return")
+            if exit_site
+            else None
+        )
+        f.add(
+            f.say(
+                f"{factory.qualname} может вернуть вложенную функцию {closure.name}.",
+                f"{factory.qualname} can return the nested function {closure.name}.",
+            ),
+            [where, site, final],
+        )
+        for edge in c.outgoing[factory.id]:
+            if edge.type == "contains" and edge.target == closure.id:
+                graph.append(edge)
+        for edge in c.outgoing[closure.id]:
+            helper = c.node(edge.target)
+            if edge.type != "calls" or helper.kind != "function" or helper.path != factory.path:
+                continue
+            graph.append(edge)
+            f.add(
+                f"{closure.qualname} → {helper.qualname}.",
+                [f.site(edge), f.cite(helper)],
+                kind="inference",
+            )
+    f.book.diagram(graph)
+    f.limit(
+        "Порядок применения зависит от места декорирования. Между фабриками нет доказанного прямого вызова.",
+        "Application order depends on the decorated site. A direct call between the factories has not been established.",
+    )
+    return True
+
+
 def trace(f: Findings, node: Symbol) -> None:
     c = f.c
+    if _closures(f, node):
+        return
     path = _chain(c, node, f.intent.question)
     if path:
-        f.tools.invoke("trace_path", source=path[0].source, target=path[-1].target)
+        f.tools.invoke(
+            "trace_path",
+            source=path[0].source,
+            target=path[-1].target,
+            types=list(dict.fromkeys(edge.type for edge in path)),
+        )
     if _route_dispatch(f, node, path):
         return
-    unknown = [
-        ref
-        for ref in c.unknown.get(node.id, ())
-        if ref.type == "calls" and ref.reason not in {"builtin", "undeclared"}
-    ]
+    additional, unknown = _supporting(f, path)
+    if not unknown:
+        unknown = [
+            ref
+            for ref in c.unknown.get(node.id, ())
+            if ref.type == "calls" and ref.reason not in {"builtin", "undeclared"}
+        ]
     if not path:
         f.add(
             f.say(f"Начальная точка — {node.qualname}.", f"Starting point — {node.qualname}."),
@@ -313,6 +526,10 @@ def trace(f: Findings, node: Symbol) -> None:
         a, b = c.node(edge.source), c.node(edge.target)
         guards = " · ".join(mark["text"] for mark in edge.guards if mark["text"])
         text = f"{a.qualname} → {b.qualname}."
+        if edge.type == "references":
+            text += f.say(
+                " Чтение свойства через дескриптор.", " Property access through a descriptor."
+            )
         if guards:
             text += f.say(f" Условие перехода — {guards}.", f" Guard — {guards}.")
         if edge.resolution == "candidate":
@@ -374,7 +591,9 @@ def trace(f: Findings, node: Symbol) -> None:
                 kind="inference",
                 group=f.say("Неопределённость", "Unresolved"),
             )
-    f.book.diagram(path, roots=[node.id], unknown=unknown[:6], truncated=len(unknown) > 6)
+    f.book.diagram(
+        [*path, *additional], roots=[node.id], unknown=unknown[:6], truncated=len(unknown) > 6
+    )
     f.limit(
         "Цепочка описывает возможный путь по исходникам. Фактический маршрут зависит от входных данных.",
         "The static path is possible. Runtime behavior depends on input.",

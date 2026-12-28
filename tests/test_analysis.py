@@ -234,3 +234,39 @@ def test_parse_isolation_and_syntax_fallback(tmp_path):
     assert Parsed.load(asdict(parsed)) == parse(doc.path, doc.text, doc.line_count)
     assert not output.exists()
     assert isolated_parse(bad, Limits()) == "PARSE_ERROR"
+
+
+def test_annotation_can_propose_but_never_confirm_a_dynamic_target():
+    g = graph(
+        {
+            "lib.py": "class Adapter:\n    def run(self): ...",
+            "client.py": """\
+from lib import Adapter as Backend
+def typed(b: 'Backend'): return b.run()
+def loose(b): return b.run()
+def optional(b: Backend | None): return b.run()
+def ref(b: Backend): return b.missing
+""",
+        }
+    )
+    assert ("client.typed", "calls", "lib.Adapter.run", 2, "candidate") in triples(g)
+    assert any(e.method == "annotation.member" and e.start_line == 2 for e in g.edges)
+    assert {u.start_line for u in g.unresolved} == {3, 4, 5}
+    assert any(u.type == "references" and u.expression == "b.missing" for u in g.unresolved)
+
+
+def test_deep_inheritance_and_repeated_diamonds_have_finite_resolution():
+    rows = ["class Top:\n    def save(self): pass"]
+    previous = "Top"
+    for i in range(500):
+        rows.extend(
+            [
+                f"class A{i}({previous}): pass",
+                f"class B{i}({previous}): pass",
+                f"class C{i}(A{i}, B{i}): pass",
+            ]
+        )
+        previous = f"C{i}"
+    rows.append(f"class Final({previous}):\n    def run(self): return self.save()")
+    g = graph({"deep.py": "\n".join(rows)})
+    assert any(e.type == "calls" and g.nodes[e.target].qualname == "deep.Top.save" for e in g.edges)

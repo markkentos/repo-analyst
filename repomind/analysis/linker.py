@@ -131,17 +131,28 @@ class Resolver:
         name: str,
         *,
         inherited_only: bool = False,
-        seen: frozenset[str] = frozenset(),
     ) -> Match:
-        if owner.id in seen or len(seen) > 16:
-            return Match(None, "inheritance_cycle")
         if not inherited_only and (direct := self.members.get((owner.id, name))):
             return self._unique(direct, "member")
+        # A diamond-shaped hierarchy may have exponentially many paths. Visit an
+        # ancestor once, stopping at its first declaration on that branch.
         candidates: dict[str, Symbol] = {}
-        for base in self.bases.get(owner.id, []):
-            match = self._member(self.nodes[base], name, seen=seen | {owner.id})
-            if match.target:
+        seen = {owner.id}
+        pending = list(self.bases.get(owner.id, ()))
+        while pending:
+            base = pending.pop()
+            if base == owner.id:
+                return Match(None, "inheritance_cycle")
+            if base in seen:
+                continue
+            seen.add(base)
+            if declared := self.members.get((base, name)):
+                match = self._unique(declared, "member")
+                if not match.target:
+                    return match
                 candidates[match.target.id] = match.target
+            else:
+                pending.extend(self.bases.get(base, ()))
         return self._unique(list(candidates.values()), "inherited_member")
 
     def _overridden(self, owner_id: str, name: str) -> bool:
@@ -209,6 +220,23 @@ class Resolver:
             result = self._qualified(binding.value)
         elif binding.kind in {"definition", "receiver"}:
             result = Match(self.nodes[binding.value], binding.kind)
+        elif binding.kind == "parameter" and attrs:
+            # An annotation is a hypothesis, never proof of a receiver's runtime class.
+            function = self.nodes[binding.scope]
+            annotation = next(
+                (
+                    p["type"]
+                    for p in function.meta.get("parameters", ())
+                    if p["name"] == binding.name
+                ),
+                "",
+            ).strip("'\"")
+            if not function.parent_id or not all(n.isidentifier() for n in annotation.split(".")):
+                return Match(None, "parameter")
+            annotated = self._resolve(function.parent_id, annotation, binding.line, seen | {name})
+            if not annotated.target or annotated.target.kind != "class":
+                return Match(None, "parameter")
+            result = Match(annotated.target, "annotation", True)
         elif binding.kind in {"alias", "instance", "context", "async_context"}:
             target = self._resolve(binding.scope, binding.value, binding.line, seen | {name})
             if not target.target:
@@ -231,7 +259,7 @@ class Resolver:
             if not member.target:
                 return member
             virtual = binding.kind == "receiver" and self._overridden(owner.id, attr)
-            method_name = "overridable" if virtual else f"{binding.kind}.{member.method}"
+            method_name = "overridable" if virtual else f"{result.method}.{member.method}"
             result = Match(
                 member.target, method_name, result.candidate or member.candidate or virtual
             )
@@ -286,7 +314,9 @@ class Resolver:
                 self.subclasses[target.id].add(use.source)
             if source.path in self.test_paths and target.path not in self.test_paths:
                 self._edge(use, match, "tests")
-        elif use.kind != "references":
+        elif use.kind != "references" or (
+            "." in use.name and match.method not in {"builtin", "undeclared", "local_shadow"}
+        ):
             self.unresolved.append(
                 Unknown(
                     source.id,

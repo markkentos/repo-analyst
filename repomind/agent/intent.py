@@ -20,7 +20,10 @@ _UNAVAILABLE = re.compile(
     r"(?i)(?:мо[её]м приложении|моего сайта|на боевом|в продакш|на проде|my (?:server|deployment|app|production)|"
     r"in production|on my machine|runtime (?:value|configuration)|actual (?:host|port)|"
     r"како[ей] (?:значение|порт|ключ).*сейчас|which discussion|why did the authors|какого обсуждения|почему автор|"
-    r"конкретн\w* (?:пользовател|сайт))"
+    r"конкретн\w* (?:пользовател|сайт)|при последнем запуске|вчера в |"
+    r"(?:our|my) (?:private |internal )?(?:deployment|instance|environment|logs|configuration|machine)|"
+    r"(?:last|yesterday.s) (?:run|deployment|session)|на мо[её]м (?:сервере|компьютере)|"
+    r"в нашей (?:среде|компании|инфраструктуре)|на нашем сервере|реальн\w* значени\w* в среде)"
 )
 _TESTED = re.compile(
     r"(?i)(?:какие|какой).*тест.*(?:запуска|выполня|прош)|(?:did you|have you|were|which).*tests?.*(?:run|execut|pass)|did you run"
@@ -79,7 +82,11 @@ def route(
         selected,
         linked,
         bool(_HISTORY.search(question)),
-        bool(_UNAVAILABLE.search(question)),
+        bool(_UNAVAILABLE.search(question))
+        and not re.search(
+            r"(?i)^(?:how (?:can|should|do) (?:i|we)|как (?:мне |нам )?(?:задать|выбрать|использовать|настроить))\b",
+            question,
+        ),
         bool(_TESTED.search(question)),
         bool(_ARCHITECTURE.search(question)),
         bool(re.search(r"т[рp][её]х предлож|three sentences|3 sentences|кратко", question, re.I)),

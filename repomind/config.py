@@ -17,12 +17,12 @@ from repomind.models import MODELS
 MIB = 1024 * 1024
 GITHUB_API_VERSION = "2026-03-10"
 PARSER_VERSION = f"cpython-{sys.version_info.major}.{sys.version_info.minor}/2"
-LINKER_VERSION = "scopes-2"
+LINKER_VERSION = "scopes-3"
 CHUNKER_VERSION = "blocks-1"
 FILTER_VERSION = "public-text-1"
 PREPROCESS_VERSION = "identifiers-1"
-PROMPT_VERSION = "evidence-2"
-TOOL_VERSION = "readonly-1"
+PROMPT_VERSION = "evidence-3"
+TOOL_VERSION = "readonly-2"
 QWEN_REVISION = MODELS["encoder"]["revision"]
 EMBED_DIM = 1024
 
