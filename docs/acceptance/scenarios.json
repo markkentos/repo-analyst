@@ -1,0 +1,1201 @@
+{
+  "environment": {
+    "revision": "2a2dc661154674106ee58d87105ab8fa3fb5b938",
+    "started": "2026-12-28T12:29:16.697530+00:00",
+    "hardware": "Intel Core Ultra 5 125H, 32 GiB, SSD, PostgreSQL 17 in Docker Desktop, SQLite, Chrome",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.7"
+  },
+  "finished": "2026-12-28T12:50:53.171589+00:00",
+  "sha256": {
+    "browser.json": "b66bc7e5b4e5e41e85917651a9ffd0311d784b5ec9eb675501eaf0f260dd3d2f",
+    "backend.xml": "550381358930163d03935bda23c0dce0c6e18f496a95d630f063f4f7eaf34a28",
+    "runner.json": "03e9a93ca8a0c42654e30e6a77744f67301fad53377e71434dfe4ca71f7a5924"
+  },
+  "counts": {
+    "python": {
+      "passed": 339,
+      "total": 339
+    },
+    "web": {
+      "passed": 24,
+      "total": 24
+    },
+    "docker": {
+      "passed": 6,
+      "total": 6
+    }
+  },
+  "cases": {
+    "AC-01": true,
+    "AC-02": true,
+    "AC-03": true,
+    "AC-04": true,
+    "AC-05": true,
+    "AC-06": true,
+    "AC-07": true,
+    "AC-08": true,
+    "AC-09": true,
+    "AC-10": true,
+    "AC-11": true,
+    "AC-12": true,
+    "AC-13": true,
+    "AC-14": true,
+    "AC-15": true,
+    "AC-16": true,
+    "AC-17": true,
+    "AC-18": true,
+    "AC-19": true,
+    "AC-20": true,
+    "AC-21": true,
+    "AC-22": true,
+    "AC-23": true,
+    "AC-24": true,
+    "AC-25": true,
+    "AC-26": true,
+    "AC-27": true,
+    "AC-28": true,
+    "AC-29": true,
+    "AC-30": true
+  },
+  "probes": {
+    "db:access.detach_and_sweep_preserve_shared_blobs": {
+      "path": "tests/test_access.py",
+      "line": 72,
+      "required": [
+        "sqlite",
+        "postgres"
+      ],
+      "observations": [
+        {
+          "variant": "sqlite",
+          "passed": true,
+          "ms": 244
+        },
+        {
+          "variant": "postgres",
+          "passed": true,
+          "ms": 613
+        }
+      ],
+      "passed": true
+    },
+    "db:access.parallel_idempotency_and_limit": {
+      "path": "tests/test_access.py",
+      "line": 121,
+      "required": [
+        "sqlite",
+        "postgres"
+      ],
+      "observations": [
+        {
+          "variant": "sqlite",
+          "passed": true,
+          "ms": 207
+        },
+        {
+          "variant": "postgres",
+          "passed": true,
+          "ms": 458
+        }
+      ],
+      "passed": true
+    },
+    "db:access.sessions_and_public_revocation": {
+      "path": "tests/test_access.py",
+      "line": 43,
+      "required": [
+        "sqlite",
+        "postgres"
+      ],
+      "observations": [
+        {
+          "variant": "sqlite",
+          "passed": true,
+          "ms": 351
+        },
+        {
+          "variant": "postgres",
+          "passed": true,
+          "ms": 832
+        }
+      ],
+      "passed": true
+    },
+    "db:agent.dispatch_requires_matching_guards_regardless_of_project_name": {
+      "path": "tests/test_agent.py",
+      "line": 371,
+      "required": [
+        "sqlite",
+        "postgres"
+      ],
+      "observations": [
+        {
+          "variant": "sqlite",
+          "passed": true,
+          "ms": 648
+        },
+        {
+          "variant": "postgres",
+          "passed": true,
+          "ms": 1040
+        }
+      ],
+      "passed": true
+    },
+    "db:agent.model_adapter_keeps_untrusted_text_in_data": {
+      "path": "tests/test_agent.py",
+      "line": 284,
+      "required": [
+        "sqlite",
+        "postgres"
+      ],
+      "observations": [
+        {
+          "variant": "sqlite",
+          "passed": true,
+          "ms": 991
+        },
+        {
+          "variant": "postgres",
+          "passed": true,
+          "ms": 1300
+        }
+      ],
+      "passed": true
+    },
+    "db:agent.model_correction_transport_and_budget": {
+      "path": "tests/test_agent.py",
+      "line": 224,
+      "required": [
+        "sqlite",
+        "postgres"
+      ],
+      "observations": [
+        {
+          "variant": "sqlite",
+          "passed": true,
+          "ms": 981
+        },
+        {
+          "variant": "postgres",
+          "passed": true,
+          "ms": 1270
+        }
+      ],
+      "passed": true
+    },
+    "db:agent.modes_clarification_and_history": {
+      "path": "tests/test_agent.py",
+      "line": 149,
+      "required": [
+        "sqlite",
+        "postgres"
+      ],
+      "observations": [
+        {
+          "variant": "sqlite",
+          "passed": true,
+          "ms": 972
+        },
+        {
+          "variant": "postgres",
+          "passed": true,
+          "ms": 1180
+        }
+      ],
+      "passed": true
+    },
+    "db:agent.read_only_and_bounded_tools": {
+      "path": "tests/test_agent.py",
+      "line": 117,
+      "required": [
+        "sqlite",
+        "postgres"
+      ],
+      "observations": [
+        {
+          "variant": "sqlite",
+          "passed": true,
+          "ms": 1123
+        },
+        {
+          "variant": "postgres",
+          "passed": true,
+          "ms": 1364
+        }
+      ],
+      "passed": true
+    },
+    "db:agent.trace_impact_plan_and_comparison": {
+      "path": "tests/test_agent.py",
+      "line": 187,
+      "required": [
+        "sqlite",
+        "postgres"
+      ],
+      "observations": [
+        {
+          "variant": "sqlite",
+          "passed": true,
+          "ms": 1193
+        },
+        {
+          "variant": "postgres",
+          "passed": true,
+          "ms": 1513
+        }
+      ],
+      "passed": true
+    },
+    "db:changes.changes_are_directional_with_old_source": {
+      "path": "tests/test_changes.py",
+      "line": 21,
+      "required": [
+        "sqlite",
+        "postgres"
+      ],
+      "observations": [
+        {
+          "variant": "sqlite",
+          "passed": true,
+          "ms": 646
+        },
+        {
+          "variant": "postgres",
+          "passed": true,
+          "ms": 1021
+        }
+      ],
+      "passed": true
+    },
+    "db:changes.identical_disjoint_and_unverified": {
+      "path": "tests/test_changes.py",
+      "line": 58,
+      "required": [
+        "sqlite",
+        "postgres"
+      ],
+      "observations": [
+        {
+          "variant": "sqlite",
+          "passed": true,
+          "ms": 276
+        },
+        {
+          "variant": "postgres",
+          "passed": true,
+          "ms": 754
+        }
+      ],
+      "passed": true
+    },
+    "db:changes.over_three_hundred_files": {
+      "path": "tests/test_changes.py",
+      "line": 77,
+      "required": [
+        "sqlite",
+        "postgres"
+      ],
+      "observations": [
+        {
+          "variant": "sqlite",
+          "passed": true,
+          "ms": 4816
+        },
+        {
+          "variant": "postgres",
+          "passed": true,
+          "ms": 2560
+        }
+      ],
+      "passed": true
+    },
+    "db:context.handler_impact_looks_for_a_registration_in_the_same_hierarchy": {
+      "path": "tests/test_context.py",
+      "line": 334,
+      "required": [
+        "sqlite",
+        "postgres"
+      ],
+      "observations": [
+        {
+          "variant": "sqlite",
+          "passed": true,
+          "ms": 754
+        },
+        {
+          "variant": "postgres",
+          "passed": true,
+          "ms": 950
+        }
+      ],
+      "passed": true
+    },
+    "db:context.impact_cites_exception_handler_and_actual_test_expectation": {
+      "path": "tests/test_context.py",
+      "line": 355,
+      "required": [
+        "sqlite",
+        "postgres"
+      ],
+      "observations": [
+        {
+          "variant": "sqlite",
+          "passed": true,
+          "ms": 621
+        },
+        {
+          "variant": "postgres",
+          "passed": true,
+          "ms": 881
+        }
+      ],
+      "passed": true
+    },
+    "db:context.plan_keeps_positional_order_and_names_forwarded_keyword_risk": {
+      "path": "tests/test_context.py",
+      "line": 430,
+      "required": [
+        "sqlite",
+        "postgres"
+      ],
+      "observations": [
+        {
+          "variant": "sqlite",
+          "passed": true,
+          "ms": 584
+        },
+        {
+          "variant": "postgres",
+          "passed": true,
+          "ms": 832
+        }
+      ],
+      "passed": true
+    },
+    "db:context.same_method_in_two_classes_is_disambiguated_with_a_fresh_citation": {
+      "path": "tests/test_context.py",
+      "line": 9,
+      "required": [
+        "sqlite",
+        "postgres"
+      ],
+      "observations": [
+        {
+          "variant": "sqlite",
+          "passed": true,
+          "ms": 426
+        },
+        {
+          "variant": "postgres",
+          "passed": true,
+          "ms": 652
+        }
+      ],
+      "passed": true
+    },
+    "db:context.unknown_runtime_facts_require_specific_evidence": {
+      "path": "tests/test_context.py",
+      "line": 530,
+      "required": [
+        "sqlite",
+        "postgres"
+      ],
+      "observations": [
+        {
+          "variant": "sqlite",
+          "passed": true,
+          "ms": 396
+        },
+        {
+          "variant": "postgres",
+          "passed": true,
+          "ms": 663
+        }
+      ],
+      "passed": true
+    },
+    "db:grounding.route_question_only_requests_missing_information": {
+      "path": "tests/test_grounding.py",
+      "line": 112,
+      "required": [
+        "sqlite",
+        "postgres"
+      ],
+      "observations": [
+        {
+          "variant": "sqlite",
+          "passed": true,
+          "ms": 387
+        },
+        {
+          "variant": "postgres",
+          "passed": true,
+          "ms": 587
+        }
+      ],
+      "passed": true
+    },
+    "db:http.duplicate_import_and_recovery_with_new_key": {
+      "path": "tests/test_http.py",
+      "line": 163,
+      "required": [
+        "sqlite",
+        "postgres"
+      ],
+      "observations": [
+        {
+          "variant": "sqlite",
+          "passed": true,
+          "ms": 3129
+        },
+        {
+          "variant": "postgres",
+          "passed": true,
+          "ms": 4111
+        }
+      ],
+      "passed": true
+    },
+    "db:http.examples_overview_search_and_source": {
+      "path": "tests/test_http.py",
+      "line": 77,
+      "required": [
+        "sqlite",
+        "postgres"
+      ],
+      "observations": [
+        {
+          "variant": "sqlite",
+          "passed": true,
+          "ms": 2054
+        },
+        {
+          "variant": "postgres",
+          "passed": true,
+          "ms": 2847
+        }
+      ],
+      "passed": true
+    },
+    "db:http.scoped_pagination_and_revoked_cache": {
+      "path": "tests/test_http.py",
+      "line": 138,
+      "required": [
+        "sqlite",
+        "postgres"
+      ],
+      "observations": [
+        {
+          "variant": "sqlite",
+          "passed": true,
+          "ms": 1996
+        },
+        {
+          "variant": "postgres",
+          "passed": true,
+          "ms": 2777
+        }
+      ],
+      "passed": true
+    },
+    "db:http_runs.cancel_and_race": {
+      "path": "tests/test_http_runs.py",
+      "line": 159,
+      "required": [
+        "sqlite",
+        "postgres"
+      ],
+      "observations": [
+        {
+          "variant": "sqlite",
+          "passed": true,
+          "ms": 1195
+        },
+        {
+          "variant": "postgres",
+          "passed": true,
+          "ms": 1492
+        }
+      ],
+      "passed": true
+    },
+    "db:http_runs.disabled_generation_returns_search_materials_and_no_generated_answer": {
+      "path": "tests/test_http_runs.py",
+      "line": 206,
+      "required": [
+        "sqlite",
+        "postgres"
+      ],
+      "observations": [
+        {
+          "variant": "sqlite",
+          "passed": true,
+          "ms": 1156
+        },
+        {
+          "variant": "postgres",
+          "passed": true,
+          "ms": 1700
+        }
+      ],
+      "passed": true
+    },
+    "db:http_runs.run_ownership_sse_history_feedback_deletion": {
+      "path": "tests/test_http_runs.py",
+      "line": 33,
+      "required": [
+        "sqlite",
+        "postgres"
+      ],
+      "observations": [
+        {
+          "variant": "sqlite",
+          "passed": true,
+          "ms": 2682
+        },
+        {
+          "variant": "postgres",
+          "passed": true,
+          "ms": 4626
+        }
+      ],
+      "passed": true
+    },
+    "db:http_runs.two_concurrent_readers_cannot_mix_dialogs_or_evidence": {
+      "path": "tests/test_http_runs.py",
+      "line": 223,
+      "required": [
+        "sqlite",
+        "postgres"
+      ],
+      "observations": [
+        {
+          "variant": "sqlite",
+          "passed": true,
+          "ms": 1308
+        },
+        {
+          "variant": "postgres",
+          "passed": true,
+          "ms": 1618
+        }
+      ],
+      "passed": true
+    },
+    "db:jobs.lease_takeover_during_embedding_has_one_commit_point": {
+      "path": "tests/test_jobs.py",
+      "line": 162,
+      "required": [
+        "sqlite",
+        "postgres"
+      ],
+      "observations": [
+        {
+          "variant": "sqlite",
+          "passed": true,
+          "ms": 445
+        },
+        {
+          "variant": "postgres",
+          "passed": true,
+          "ms": 777
+        }
+      ],
+      "passed": true
+    },
+    "db:jobs.shared_import_cancel_one_restart_and_publish_original_sha": {
+      "path": "tests/test_jobs.py",
+      "line": 95,
+      "required": [
+        "sqlite",
+        "postgres"
+      ],
+      "observations": [
+        {
+          "variant": "sqlite",
+          "passed": true,
+          "ms": 341
+        },
+        {
+          "variant": "postgres",
+          "passed": true,
+          "ms": 652
+        }
+      ],
+      "passed": true
+    },
+    "db:planning.configurable_literal_keeps_the_outer_switch_and_the_output_type": {
+      "path": "tests/test_planning.py",
+      "line": 158,
+      "required": [
+        "sqlite",
+        "postgres"
+      ],
+      "observations": [
+        {
+          "variant": "sqlite",
+          "passed": true,
+          "ms": 563
+        },
+        {
+          "variant": "postgres",
+          "passed": true,
+          "ms": 352
+        }
+      ],
+      "passed": true
+    },
+    "db:provider_failures.investigation_stops_at_tool_limit_without_issuing_an_extra_query": {
+      "path": "tests/test_provider_failures.py",
+      "line": 171,
+      "required": [
+        "sqlite",
+        "postgres"
+      ],
+      "observations": [
+        {
+          "variant": "sqlite",
+          "passed": true,
+          "ms": 601
+        },
+        {
+          "variant": "postgres",
+          "passed": true,
+          "ms": 712
+        }
+      ],
+      "passed": true
+    },
+    "db:provider_failures.repeated_cancel_during_inference_settles_one_attempt_without_publishing": {
+      "path": "tests/test_provider_failures.py",
+      "line": 57,
+      "required": [
+        "sqlite",
+        "postgres"
+      ],
+      "observations": [
+        {
+          "variant": "sqlite",
+          "passed": true,
+          "ms": 1198
+        },
+        {
+          "variant": "postgres",
+          "passed": true,
+          "ms": 1563
+        }
+      ],
+      "passed": true
+    },
+    "db:provider_failures.tiny_budget_prevents_dispatch_of_paid_attempt": {
+      "path": "tests/test_provider_failures.py",
+      "line": 39,
+      "required": [
+        "sqlite",
+        "postgres"
+      ],
+      "observations": [
+        {
+          "variant": "sqlite",
+          "passed": true,
+          "ms": 1179
+        },
+        {
+          "variant": "postgres",
+          "passed": true,
+          "ms": 1443
+        }
+      ],
+      "passed": true
+    },
+    "db:provider_failures.untrusted_readme_cannot_introduce_a_tool_or_expand_the_run": {
+      "path": "tests/test_provider_failures.py",
+      "line": 135,
+      "required": [
+        "sqlite",
+        "postgres"
+      ],
+      "observations": [
+        {
+          "variant": "sqlite",
+          "passed": true,
+          "ms": 142
+        },
+        {
+          "variant": "postgres",
+          "passed": true,
+          "ms": 235
+        }
+      ],
+      "passed": true
+    },
+    "db:runner.guest_cannot_select_an_unprepared_source": {
+      "path": "tests/test_runner.py",
+      "line": 140,
+      "required": [
+        "sqlite",
+        "postgres"
+      ],
+      "observations": [
+        {
+          "variant": "sqlite",
+          "passed": true,
+          "ms": 1147
+        },
+        {
+          "variant": "postgres",
+          "passed": true,
+          "ms": 1419
+        }
+      ],
+      "passed": true
+    },
+    "db:runner.guest_report_is_separate_from_job_status": {
+      "path": "tests/test_runner.py",
+      "line": 168,
+      "required": [
+        "sqlite",
+        "postgres"
+      ],
+      "observations": [
+        {
+          "variant": "sqlite",
+          "passed": true,
+          "ms": 1250
+        },
+        {
+          "variant": "postgres",
+          "passed": true,
+          "ms": 1730
+        }
+      ],
+      "passed": true
+    },
+    "db:runs.atomic_answer_history_and_deletion": {
+      "path": "tests/test_runs.py",
+      "line": 69,
+      "required": [
+        "sqlite",
+        "postgres"
+      ],
+      "observations": [
+        {
+          "variant": "sqlite",
+          "passed": true,
+          "ms": 347
+        },
+        {
+          "variant": "postgres",
+          "passed": true,
+          "ms": 726
+        }
+      ],
+      "passed": true
+    },
+    "db:search.graph_paths_and_evidence": {
+      "path": "tests/test_search.py",
+      "line": 96,
+      "required": [
+        "sqlite",
+        "postgres"
+      ],
+      "observations": [
+        {
+          "variant": "sqlite",
+          "passed": true,
+          "ms": 602
+        },
+        {
+          "variant": "postgres",
+          "passed": true,
+          "ms": 692
+        }
+      ],
+      "passed": true
+    },
+    "db:store.moved_file_incremental_and_cold_publications_have_identical_links": {
+      "path": "tests/test_store.py",
+      "line": 73,
+      "required": [
+        "sqlite",
+        "postgres"
+      ],
+      "observations": [
+        {
+          "variant": "sqlite",
+          "passed": true,
+          "ms": 1055
+        },
+        {
+          "variant": "postgres",
+          "passed": true,
+          "ms": 1170
+        }
+      ],
+      "passed": true
+    },
+    "db:store.rollback_does_not_publish": {
+      "path": "tests/test_store.py",
+      "line": 122,
+      "required": [
+        "sqlite",
+        "postgres"
+      ],
+      "observations": [
+        {
+          "variant": "sqlite",
+          "passed": true,
+          "ms": 281
+        },
+        {
+          "variant": "postgres",
+          "passed": true,
+          "ms": 343
+        }
+      ],
+      "passed": true
+    },
+    "docker:cancelled": {
+      "path": "repomind/runner/acceptance.py",
+      "line": 74,
+      "required": [
+        "docker"
+      ],
+      "observations": [
+        {
+          "variant": "docker",
+          "passed": true,
+          "ms": 5171
+        }
+      ],
+      "passed": true
+    },
+    "docker:failed": {
+      "path": "repomind/runner/acceptance.py",
+      "line": 74,
+      "required": [
+        "docker"
+      ],
+      "observations": [
+        {
+          "variant": "docker",
+          "passed": true,
+          "ms": 5688
+        }
+      ],
+      "passed": true
+    },
+    "docker:infra_error": {
+      "path": "repomind/runner/acceptance.py",
+      "line": 74,
+      "required": [
+        "docker"
+      ],
+      "observations": [
+        {
+          "variant": "docker",
+          "passed": true,
+          "ms": 0
+        }
+      ],
+      "passed": true
+    },
+    "docker:no_tests": {
+      "path": "repomind/runner/acceptance.py",
+      "line": 74,
+      "required": [
+        "docker"
+      ],
+      "observations": [
+        {
+          "variant": "docker",
+          "passed": true,
+          "ms": 5375
+        }
+      ],
+      "passed": true
+    },
+    "docker:passed": {
+      "path": "repomind/runner/acceptance.py",
+      "line": 74,
+      "required": [
+        "docker"
+      ],
+      "observations": [
+        {
+          "variant": "docker",
+          "passed": true,
+          "ms": 6921
+        }
+      ],
+      "passed": true
+    },
+    "docker:timed_out": {
+      "path": "repomind/runner/acceptance.py",
+      "line": 74,
+      "required": [
+        "docker"
+      ],
+      "observations": [
+        {
+          "variant": "docker",
+          "passed": true,
+          "ms": 6938
+        }
+      ],
+      "passed": true
+    },
+    "test:analysis.definitions_and_exact_coordinates": {
+      "path": "tests/test_analysis.py",
+      "line": 77,
+      "required": [
+        "python"
+      ],
+      "observations": [
+        {
+          "variant": "python",
+          "passed": true,
+          "ms": 7
+        }
+      ],
+      "passed": true
+    },
+    "test:analysis.parse_isolation_and_syntax_fallback": {
+      "path": "tests/test_analysis.py",
+      "line": 307,
+      "required": [
+        "python"
+      ],
+      "observations": [
+        {
+          "variant": "python",
+          "passed": true,
+          "ms": 367
+        }
+      ],
+      "passed": true
+    },
+    "test:ingest.permitted_text_encoding_and_scope": {
+      "path": "tests/test_ingest.py",
+      "line": 74,
+      "required": [
+        "python"
+      ],
+      "observations": [
+        {
+          "variant": "python",
+          "passed": true,
+          "ms": 5
+        }
+      ],
+      "passed": true
+    },
+    "test:runner.only_observed_and_complete_test_reports_are_considered_successful": {
+      "path": "tests/test_runner.py",
+      "line": 38,
+      "required": [
+        "python"
+      ],
+      "observations": [
+        {
+          "variant": "python",
+          "passed": true,
+          "ms": 17
+        }
+      ],
+      "passed": true
+    },
+    "web:a broken stream": {
+      "path": "web/tests/guest.spec.ts",
+      "line": 273,
+      "required": [
+        "desktop",
+        "narrow"
+      ],
+      "observations": [
+        {
+          "variant": "desktop",
+          "passed": true,
+          "ms": 4285
+        },
+        {
+          "variant": "narrow",
+          "passed": true,
+          "ms": 4215
+        }
+      ],
+      "passed": true
+    },
+    "web:a call edge": {
+      "path": "web/tests/guest.spec.ts",
+      "line": 110,
+      "required": [
+        "desktop",
+        "narrow"
+      ],
+      "observations": [
+        {
+          "variant": "desktop",
+          "passed": true,
+          "ms": 6160
+        },
+        {
+          "variant": "narrow",
+          "passed": true,
+          "ms": 6110
+        }
+      ],
+      "passed": true
+    },
+    "web:a scoped tag": {
+      "path": "web/tests/guest.spec.ts",
+      "line": 165,
+      "required": [
+        "desktop",
+        "narrow"
+      ],
+      "observations": [
+        {
+          "variant": "desktop",
+          "passed": true,
+          "ms": 7830
+        },
+        {
+          "variant": "narrow",
+          "passed": true,
+          "ms": 7197
+        }
+      ],
+      "passed": true
+    },
+    "web:disabled generation": {
+      "path": "web/tests/guest.spec.ts",
+      "line": 383,
+      "required": [
+        "desktop",
+        "narrow"
+      ],
+      "observations": [
+        {
+          "variant": "desktop",
+          "passed": true,
+          "ms": 2332
+        },
+        {
+          "variant": "narrow",
+          "passed": true,
+          "ms": 2259
+        }
+      ],
+      "passed": true
+    },
+    "web:guest can follow": {
+      "path": "web/tests/guest.spec.ts",
+      "line": 54,
+      "required": [
+        "desktop",
+        "narrow"
+      ],
+      "observations": [
+        {
+          "variant": "desktop",
+          "passed": true,
+          "ms": 8732
+        },
+        {
+          "variant": "narrow",
+          "passed": true,
+          "ms": 8555
+        }
+      ],
+      "passed": true
+    },
+    "web:invalid roots": {
+      "path": "web/tests/guest.spec.ts",
+      "line": 363,
+      "required": [
+        "desktop",
+        "narrow"
+      ],
+      "observations": [
+        {
+          "variant": "desktop",
+          "passed": true,
+          "ms": 1208
+        },
+        {
+          "variant": "narrow",
+          "passed": true,
+          "ms": 1200
+        }
+      ],
+      "passed": true
+    },
+    "web:old lines": {
+      "path": "web/tests/guest.spec.ts",
+      "line": 206,
+      "required": [
+        "desktop",
+        "narrow"
+      ],
+      "observations": [
+        {
+          "variant": "desktop",
+          "passed": true,
+          "ms": 7058
+        },
+        {
+          "variant": "narrow",
+          "passed": true,
+          "ms": 6347
+        }
+      ],
+      "passed": true
+    },
+    "web:revoked access": {
+      "path": "web/tests/guest.spec.ts",
+      "line": 306,
+      "required": [
+        "desktop",
+        "narrow"
+      ],
+      "observations": [
+        {
+          "variant": "desktop",
+          "passed": true,
+          "ms": 5025
+        },
+        {
+          "variant": "narrow",
+          "passed": true,
+          "ms": 4962
+        }
+      ],
+      "passed": true
+    },
+    "web:unsent feedback": {
+      "path": "web/tests/guest.spec.ts",
+      "line": 245,
+      "required": [
+        "desktop",
+        "narrow"
+      ],
+      "observations": [
+        {
+          "variant": "desktop",
+          "passed": true,
+          "ms": 4897
+        },
+        {
+          "variant": "narrow",
+          "passed": true,
+          "ms": 4606
+        }
+      ],
+      "passed": true
+    }
+  },
+  "passed": true
+}

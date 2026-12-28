@@ -78,6 +78,8 @@ docker compose -f compose.yaml -f compose.model.yaml up -d --wait
 
 ### Проверки
 
+[Матрица приёмки](docs/acceptance/matrix.md) связывает 30 сценариев с результатами и тестами конкретного коммита. Доступны [повторный запуск](evaluation/acceptance/README.md), [оценка качества ответов](evaluation/README.md) и [замеры нагрузки](docs/performance.md).
+
 ```sh
 uv run ruff format --check repomind tests deploy evaluation
 uv run ruff check repomind tests deploy evaluation
