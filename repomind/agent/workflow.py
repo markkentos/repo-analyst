@@ -6,11 +6,14 @@ import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
-from repomind.agent.actions import architecture, differences, impact, plan
+from repomind.agent.comparison import differences
 from repomind.agent.evidence import EvidenceBook, verify
 from repomind.agent.findings import Findings, ask
+from repomind.agent.impact import impact
 from repomind.agent.intent import ambiguous, route
+from repomind.agent.planning import plan
 from repomind.agent.provider import Generator, default_usage
+from repomind.agent.structure import architecture
 from repomind.agent.tools import EventCallback, StopGathering, Toolbox
 from repomind.agent.trace import trace
 from repomind.analysis.conditions import guard_labels

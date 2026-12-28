@@ -10,6 +10,7 @@ from repomind.analysis.linker import Edge, Unknown
 from repomind.analysis.parser import Symbol
 from repomind.search.corpus import Corpus
 from repomind.search.lexicon import lexemes, query_terms
+from repomind.search.overview import overview
 
 
 def _import_for(c: Corpus, module: Symbol, edge: Edge) -> Edge | None:
@@ -151,3 +152,49 @@ def boundaries(f: Findings) -> bool:
         "These links cover the requested components. See Overview for the project map.",
     )
     return True
+
+
+def architecture(f: Findings) -> None:
+    if boundaries(f):
+        return
+    c = f.c
+    data = overview(c)
+    if description := data["purpose"]:
+        f.add(
+            f.say("Описание проекта в документации", "Project description from the documentation")
+            + " — "
+            + description["text"],
+            [f.book.from_location(description)],
+        )
+    modules = data["modules"]
+    if modules:
+        f.add(
+            f.say(
+                "Основные модули по числу статических связей",
+                "Central modules by static references",
+            )
+            + " — "
+            + ", ".join(m["label"] for m in modules)
+            + ".",
+            [f.book.from_location(m) for m in modules],
+        )
+    for point in data["entry_points"][:3]:
+        f.add(
+            f.say(
+                f"Точка входа — {point['label']} в {point['path']}.",
+                f"Entry point — {point['label']} in {point['path']}.",
+            ),
+            [f.book.from_location(point)],
+        )
+    edges = []
+    for group in data["graph"]["edges"][:6]:
+        edge = next((e for rows in c.outgoing.values() for e in rows if e.id == group["id"]), None)
+        if edge:
+            edges.append(edge)
+            if len(edges) <= 2:
+                f.add(
+                    f"{c.node(edge.source).qualname} → {c.node(edge.target).qualname} ({edge.type}).",
+                    [f.site(edge)],
+                )
+    if edges:
+        f.book.diagram(edges)
