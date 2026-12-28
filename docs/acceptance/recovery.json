@@ -1,0 +1,61 @@
+{
+  "age_at_start_seconds": 11.069,
+  "age_within_24h": true,
+  "backup_sha256": "06d0b76e1b1fde6c800e0a40ecf9fe3fda4036fea16956127323bddb5e92e1fb",
+  "files": 757,
+  "rebuild_seconds": 63.889,
+  "rebuild_within_4h": true,
+  "revision": "69319e9528dae6bcfd25baf72e0ec1eb61c1944b",
+  "snapshot_digests": [
+    {
+      "manifest": "fdb69fe61ecead8c30670e8f0edfae9fe8067f55836e021d95aec8c3de407b3f",
+      "sha": "2c1b30d0503cfb064f1cb252e6614a06915a362a"
+    },
+    {
+      "manifest": "fa811057068848c7241b53d11b3d4fa1877161b68338740159fa22f21c64ec97",
+      "sha": "7fff56f5172c48b6f3aedf17ee14ef5c2533dfd1"
+    },
+    {
+      "manifest": "65517dd72b7c5af60c660e7421e01f7a8b0eb47b67c3eac4687e9c4e1c0fbbe4",
+      "sha": "021dc729f0b71a3030cefdbec7fb57a0e80a6cfd"
+    },
+    {
+      "manifest": "da0f9cac533a71e7f6008d94aafc2a5bafcdc215516ac320758a1048bafdf008",
+      "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741"
+    },
+    {
+      "manifest": "398b81388454540c218f8f936b200a9a4219d89816189d321a37c4f25ffe5163",
+      "sha": "219206a18666624072fdbb803901e5eb7ce575a1"
+    },
+    {
+      "manifest": "5306615ce1526b9204a79aca419d5edd0e05c6d9187288556542beb2b4fff6aa",
+      "sha": "fd183b2ced1cb5857784fe7fb22f4982f671f098"
+    }
+  ],
+  "snapshots": 6,
+  "elapsed_with_boot_seconds": 74.75,
+  "all_six_ready": true,
+  "within_objectives": true,
+  "created_at": "2026-12-28T04:18:57.120911+00:00",
+  "images": [
+    "app=sha256:fdfe4537d471d2bb68bcce23315f75c8bf774e5468de56e5d3156dc837836472",
+    "db=sha256:5b07d56d9dff59b4dcfa6bb385f1870c9c4a2f30389bab4444e8d361e0739061",
+    "web=sha256:b7eb8fb32bba095b27e124f40f7c0422d5f6e875bc5bd87524ae509dafc8182b"
+  ],
+  "version": "1.0.0",
+  "schema": "0003",
+  "prompt": "evidence-2",
+  "tools": "readonly-1",
+  "index": "67949588a2836193fb10",
+  "components": {
+    "chunker": "blocks-1",
+    "encoder": "features-1",
+    "filter": "public-text-1",
+    "linker": "scopes-1",
+    "parser": "cpython-3.12/1",
+    "preprocess": "identifiers-1",
+    "revision": "1"
+  },
+  "generator": "extractive",
+  "environment": "Docker Desktop, linux/amd64, PostgreSQL 17 + pgvector, clean volumes"
+}

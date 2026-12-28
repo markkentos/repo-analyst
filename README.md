@@ -89,3 +89,7 @@ npm --prefix web run build
 ```
 
 Для интеграционных проверок задайте `REPOMIND_TEST_DATABASE` со строкой подключения `postgresql+psycopg://…` к отдельной базе с суффиксом `_test` и правом создавать тестовые схемы. Для изменения контракта обновите его командами `uv run python -m repomind.api.spec` и `npm --prefix web run contracts`. Условия сравнения вариантов описаны в [протоколе оценки](docs/protocol.md).
+
+Для браузерных сценариев используйте активное виртуальное окружение и команду `python -m tests.examples` из корня. В каталоге `web` выполните `npx playwright install chromium` и `npm run e2e`. Playwright сам запускает временный API и собранный клиент. На Linux для установки системных зависимостей браузера может потребоваться `npx playwright install --with-deps chromium`.
+
+[Руководство оператора](docs/operations.md) описывает резервирование, отзыв снимков, откат, тарифы, лимиты, метрики и условия внешнего запуска.

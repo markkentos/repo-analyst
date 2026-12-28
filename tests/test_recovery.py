@@ -13,10 +13,35 @@ from sqlalchemy import inspect, select, text
 from repomind import recovery
 from repomind.access import issue
 from repomind.ingest.github import Project
+from repomind.maintenance import cleanup, withdraw
 from repomind.runner.profiles import canonical, checksum
 from repomind.store.db import ROOT
 from repomind.store.schema import Conversation, Job, Snapshot, now
 from tests.conftest import seed
+from tests.test_http import RUNS
+from tests.test_http_runs import start
+
+
+def test_withdraw_cancels_active_comparisons_and_closes_cached_sources(site, db):
+    with site.client() as client:
+        info = start(
+            client, site, "Compare revisions", mode="compare", base_snapshot_id=site.base.id
+        )
+        url = RUNS + "/" + info["run_id"]
+        base = site.url.replace(site.snap, site.base.id)
+        assert client.get(base + "/overview").status_code == 200
+        assert client.get(url).json()["status"] == "queued"
+        with db.transaction(write=True) as session:
+            withdraw(session, site.base.id)
+            withdraw(session, site.base.id)
+        with db.transaction() as session:
+            assert session.get(Job, info["run_id"]).status == "cancelled"
+        assert not site.worker.step()
+        for endpoint in (base + "/overview", url, url + "/events", url + "/export"):
+            assert client.get(endpoint).status_code == 404
+        assert cleanup(db, site.runtime.store)["snapshots"] == 1
+        assert client.get(site.url + "/overview").status_code == 200
+        assert cleanup(db, site.runtime.store)["snapshots"] == 0
 
 
 def test_rebuild_contract_and_no_guest_data(site, db, monkeypatch):

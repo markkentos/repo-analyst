@@ -16,12 +16,12 @@ from repomind.errors import Problem, integrity_error, not_found
 from repomind.ingest.content import archive_entries
 from repomind.ingest.github import GitHub, Project, Revision
 from repomind.ingest.service import prepare
-from repomind.maintenance import cleanup
+from repomind.maintenance import cleanup, withdraw
 from repomind.search.encoders import make_encoder
 from repomind.store.blobs import storage
 from repomind.store.db import Database
 from repomind.store.index import PUBLISHED
-from repomind.store.schema import Repository, Snapshot
+from repomind.store.schema import Repository, Reservation, Snapshot
 
 log = logging.getLogger("repomind.cli")
 
@@ -102,7 +102,8 @@ def main() -> None:
     )
     commands.add_parser("cleanup", help="Run one retention and orphan cleanup pass")
     commands.add_parser("list", help="Show snapshots and their pinning status")
-    for command in ("pin", "unpin"):
+    commands.add_parser("reservations", help="List outstanding holds for invoice reconciliation")
+    for command in ("pin", "unpin", "withdraw"):
         commands.add_parser(command).add_argument("snapshot_id")
     reconcile = commands.add_parser(
         "settle", help="Reconcile a provider reservation after checking the invoice"
@@ -136,6 +137,23 @@ def main() -> None:
                     )
         elif args.action in {"pin", "unpin"}:
             pin(db, args.snapshot_id, args.action == "pin")
+        elif args.action == "withdraw":
+            with db.transaction(write=True) as session:
+                withdraw(session, args.snapshot_id)
+        elif args.action == "reservations":
+            with db.transaction() as session:
+                for hold in session.scalars(
+                    select(Reservation)
+                    .where(Reservation.status != "settled")
+                    .order_by(Reservation.created_at)
+                ):
+                    log.info(
+                        "%s %s %s %d",
+                        hold.id,
+                        hold.status,
+                        hold.created_at.isoformat(),
+                        hold.amount,
+                    )
         elif args.action == "settle":
             settle(db, args.reservation_id, args.microdollars)
     except Problem as exc:

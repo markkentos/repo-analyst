@@ -48,6 +48,30 @@ def delete_conversation(session: Session, owner: str, conversation_id: str) -> N
     session.delete(dialog)
 
 
+def withdraw(session: Session, snapshot_id: str) -> None:
+    """Immediately close an operator-selected publication, including its active comparisons."""
+    snapshot = session.get(Snapshot, snapshot_id, with_for_update=True)
+    if not snapshot:
+        raise not_found()
+    snapshot.pinned = False
+    snapshot.status = "deleting"
+    session.flush()
+    references = select(Run.id).where(Run.base_snapshot_id == snapshot.id)
+    active = session.scalars(
+        select(Job)
+        .where(
+            or_(Job.snapshot_id == snapshot.id, Job.id.in_(references)),
+            Job.status.in_(ACTIVE),
+        )
+        .order_by(Job.id)
+        .with_for_update()
+    )
+    for job in active:
+        if job.status in ACTIVE:
+            cancel(session, job)
+            session.flush()
+
+
 def detach(session: Session, owner: str, snapshot_id: str) -> None:
     guest(session, owner, lock=True)
     snap, _ = authorized(session, owner, snapshot_id, lock=True)
