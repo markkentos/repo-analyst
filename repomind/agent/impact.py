@@ -3,6 +3,8 @@ from __future__ import annotations
 import re
 
 from repomind.agent.findings import Findings
+from repomind.agent.observations import describe_use, handlers, test_checks
+from repomind.analysis.linker import Edge
 from repomind.analysis.parser import Symbol
 from repomind.search.corpus import Data
 from repomind.search.graph import IMPACT, walk
@@ -10,59 +12,91 @@ from repomind.search.lexicon import lexemes
 
 
 def _handler_change(f: Findings) -> bool:
+    """Find a registration and dynamic lookup on the same class or a known base."""
     if not re.search(
-        r"(?i)(?:замен|поменя|смен|измен|replace|change).*?(?:обработчик|view|handler|endpoint)",
+        r"(?i)(?:замен|поменя|смен|измен|replace|change).*?(?:обработчик|view|handler|endpoint|callback)",
         f.intent.question,
     ):
         return False
     c = f.c
-    for symbol in c.resolve("dispatch_request"):
-        for ref in c.unknown.get(symbol.id, []):
-            if (
-                ref.reason != "dynamic_dispatch"
-                or "view_functions[rule.endpoint]" not in ref.expression
-            ):
+    choices = []
+    for key, refs in c.unknown.items():
+        symbol = c.node(key)
+        if symbol.kind != "method" or c.file(symbol.path).role != "implementation":
+            continue
+        if f.intent.selected and c.node(f.intent.selected).parent_id != symbol.parent_id:
+            continue
+        for ref in refs:
+            if ref.reason != "dynamic_dispatch":
                 continue
-            registration = None
-            for candidate in c.resolve("add_url_rule"):
-                if c.file(candidate.path).role != "implementation":
+            lookup = re.search(r"\bself\.(\w+)\[([\w.]+)\]", ref.expression)
+            if lookup and symbol.parent_id:
+                choices.append((symbol, ref, lookup[1], lookup[2], symbol.parent_id))
+    if len(choices) > 16:
+        return False
+    pairs = []
+    for symbol, ref, table, selector, owner in choices:
+        types = {owner}
+        for _ in range(3):
+            types |= {
+                e.target
+                for source in types
+                for e in c.outgoing[source]
+                if e.type == "inherits" and e.resolution == "resolved"
+            }
+        for parent in sorted(types):
+            for member in c.outgoing[parent]:
+                if member.type != "contains":
                     continue
-                start = candidate.start_line
-                code = c.read(candidate.path, start, min(candidate.end_line, start + 119))["text"]
-                for offset, line in enumerate(code.splitlines()):
-                    if re.search(r"self\.view_functions\[endpoint\]\s*=\s*view_func\b", line):
-                        registration = f.book.add(
-                            c, candidate.path, start + offset - 1, start + offset
-                        )
-                        break
-                if registration:
-                    break
-            if not registration:
-                continue
-            site = f.book.from_location(c.site(ref), purpose="dynamic_lookup")
-            f.selected = symbol.id
-            f.add(
-                f.say(
-                    "При регистрации add_url_rule сохраняет функцию в view_functions. При обработке запроса dispatch_request выбирает её по rule.endpoint.",
-                    "add_url_rule stores the function in view_functions. dispatch_request uses rule.endpoint to look it up at runtime.",
-                ),
-                [registration, site],
-            )
-            f.add(
-                f.say(
-                    "Если сохранить контракт аргументов маршрута и результата, достаточно заменить функцию при регистрации в приложении. Обязательных правок в самом фреймворке из этого не следует.",
-                    "With the same route arguments and result contract, replacing the registered application function should suffice. No framework change follows from that alone.",
-                ),
-                [registration, site],
-                kind="inference",
-            )
-            f.limit(
-                "Без кода приложения нельзя перечислить его зависимые маршруты и тесты.",
-                "The application's code is needed to identify dependent routes and tests.",
-            )
-            f.book.diagram([], roots=[candidate.id, symbol.id], unknown=[ref])
-            return True
-    return False
+                method = c.node(member.target)
+                if method.kind != "method":
+                    continue
+                params = {p["name"] for p in method.meta.get("parameters", ())}
+                for action in method.meta.get("actions", ()):
+                    if action["kind"] != "assign":
+                        continue
+                    binding = re.fullmatch(
+                        rf"self\.{re.escape(table)}\[[\w.]+\] = (\w+)", action["text"]
+                    )
+                    if binding and binding[1] in params:
+                        pairs.append((symbol, ref, table, selector, method, action))
+    if len(pairs) != 1:
+        return False
+    symbol, ref, table, selector, method, action = pairs[0]
+    registration = f.book.add(
+        c,
+        method.path,
+        max(method.start_line, action["line"] - 2),
+        action["end"],
+        purpose="registration",
+    )
+    site = f.book.from_location(c.site(ref), purpose="dynamic_lookup")
+    if not registration or not site:
+        return False
+    f.selected = symbol.id
+    ids = [registration, site]
+    f.hint(f"{method.qualname}: {action['text']} | {symbol.qualname}: {ref.expression}", ids)
+    f.add(
+        f.say(
+            f"При регистрации {method.name} сохраняет аргумент в {table}. В {symbol.name} выбор зависит от {selector}.",
+            f"{method.name} registers its argument in {table}. In {symbol.name}, selection depends on {selector}.",
+        ),
+        ids,
+    )
+    f.add(
+        f.say(
+            "Если сохранить контракт аргументов и результата, может быть достаточно заменить функцию при регистрации в приложении. Необходимость менять сам механизм выбора из кода не следует.",
+            "Keeping the argument and result contracts may let the application replace the registered function without changing the lookup mechanism.",
+        ),
+        ids,
+        kind="inference",
+    )
+    f.limit(
+        "Без кода конкретной регистрации в приложении нельзя перечислить все зависимые обработчики и тесты.",
+        "The application's actual registrations are needed to identify all dependent handlers and tests.",
+    )
+    f.book.diagram([], roots=[method.id, symbol.id], unknown=[ref])
+    return True
 
 
 def read_tests(f: Findings, node: Symbol) -> list[Data]:
@@ -135,6 +169,53 @@ def _use_context(f: Findings, source: Symbol, line: int, end: int) -> str | None
     )
 
 
+def _call_note(f: Findings, edge: Edge, key: str) -> tuple[str, str]:
+    """Return a grounded observation and the contract a caller may need to revisit."""
+    actor = f.c.node(edge.source)
+    record = f.book.records[key]
+    detail = describe_use(actor, edge, record)
+    if edge.type == "imports" and actor.path.rsplit("/", 1)[-1] == "__init__.py":
+        return detail, f.say(
+            "Импорт на уровне пакета может быть публичной точкой входа. Сверьте вызовы через пакет, даже если сам импорт не меняется.",
+            "This package import may be a public re-export. Check consumers of the package API even if the import stays valid.",
+        )
+    if edge.type == "imports":
+        return detail, f.say(
+            "При переносе или переименовании проверьте путь импорта.",
+            "A move or rename may require updating this import.",
+        )
+    if edge.type == "references":
+        return detail, f.say(
+            "Проверьте совместимость типа и значения, которые здесь читаются.",
+            "Review the type and value expected by this read.",
+        )
+    if edge.type != "calls":
+        return detail, f.say(
+            f"Проверьте совместимость связи {edge.type}.",
+            f"Check the {edge.type} dependency for compatibility.",
+        )
+    if re.search(r"исключени|ошиб|exception|error|raise", f.intent.question, re.I):
+        branches = handlers(actor, edge, record)
+        if branches:
+            return detail + " · " + " · ".join(branches), f.say(
+                "Если новый тип исключения не попадёт в эту ветку, ошибка может уйти вызывающему коду.",
+                "If the new exception is outside this handler's scope, it may propagate to the caller.",
+            )
+        return detail, f.say(
+            "Проверьте, где вызывающий код перехватывает ошибку.",
+            "Check how callers handle the changed error.",
+        )
+    if re.search(r"return|result|output|возвращ|результат", f.intent.question, re.I):
+        return detail, f.say(
+            "Сверьте использование результата с новым типом или форматом.",
+            "Check the expected return type and format.",
+        )
+    return detail, f.say(
+        "При смене сигнатуры сверьте порядок и имена аргументов с новым объявлением.",
+        "Check positional and named arguments against the changed signature.",
+    )
+
+
 def impact(f: Findings, node: Symbol) -> None:
     c = f.c
     if _handler_change(f):
@@ -171,6 +252,14 @@ def impact(f: Findings, node: Symbol) -> None:
         )
         if len(groups[group]) > 3 or (group == "tests" and tests):
             continue
+        edge = path[-1]
+        detail = ""
+        key_at_use = None
+        if group in {"direct", "transitive"} and edge.type in {"calls", "references", "imports"}:
+            key_at_use = _use_context(f, actor, edge.start_line, edge.end_line)
+        reason = ""
+        if key_at_use:
+            detail, reason = _call_note(f, edge, key_at_use)
         if group == "tests":
             reason = f.say(
                 "Проверьте ожидания теста и передаваемые аргументы.",
@@ -186,36 +275,36 @@ def impact(f: Findings, node: Symbol) -> None:
                 "Возможна другая реализация при выполнении.",
                 "A different implementation may be selected at runtime.",
             )
-        elif path[0].type == "calls":
-            reason = f.say(
-                "При смене сигнатуры сверьте аргументы в месте вызова.",
-                "Check call arguments against the changed signature.",
-            )
-        else:
+        elif not reason:
             reason = f.say(
                 f"Проверьте совместимость связи {path[0].type}.",
                 f"Check the {path[0].type} dependency for compatibility.",
             )
-        if group in {"direct", "transitive"} and path[-1].type in {
-            "calls",
-            "references",
-            "imports",
-        }:
-            _use_context(f, actor, path[-1].start_line, path[-1].end_line)
+        ids = [f.site(item) for item in path[:-1]]
+        ids.append(key_at_use or f.site(edge))
+        if detail and len(detail) < 400:
+            f.hint(f"{group} {route} | {detail}", ids)
+            detail += ". "
+        else:
+            detail = ""
         f.add(
-            f"{route}. {reason}",
-            [f.site(edge) for edge in path],
+            f"{route}. {detail}{reason}",
+            ids,
             group=labels[group],
             kind="inference",
         )
     if tests:
         for test in tests[:3]:
+            anchor = f.book.from_location(test["site"])
+            checks = " · ".join(test_checks(c, test))
+            example = f" {checks}." if checks else ""
+            f.hint(f"{test['label']} | {checks}", [anchor])
             f.add(
                 f.say(
-                    f"При изменении {node.name} проверьте ожидания {test['label']}. Это кандидат для проверки, покрытие требует подтверждения.",
-                    f"Check the expectations in {test['label']} when changing {node.name}. This is a candidate for review, coverage is unverified.",
+                    f"При изменении {node.name} проверьте ожидания {test['label']}.{example}",
+                    f"Check the expectations in {test['label']} when changing {node.name}.{example}",
                 ),
-                [f.book.from_location(test["site"])],
+                [anchor],
                 group=labels["tests"],
                 kind="inference",
             )
@@ -243,6 +332,6 @@ def impact(f: Findings, node: Symbol) -> None:
             "Only part of the dependency graph is shown. Expand a node to inspect more.",
         )
     f.limit(
-        "За пределами снимка возможны другие потребители. Динамические цели требуют проверки при выполнении.",
-        "External consumers may exist. Dynamic targets need runtime verification.",
+        "За пределами снимка возможны другие потребители. Динамические цели и покрытие тестами требуют проверки при выполнении.",
+        "External consumers may exist. Dynamic targets and test coverage need runtime verification.",
     )

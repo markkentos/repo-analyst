@@ -143,6 +143,84 @@ def test_concrete_module_relationship_has_import_usage_and_definition(db):
         ("src/pkg/api.py", 3),
         ("src/pkg/transport.py", 1),
     }
+    assert "return Adapter()" in out.answer["claims"][0]["text"]
+
+
+def test_architecture_tracks_conditional_default_and_attribute_use(db):
+    engine = retriever(
+        db,
+        {
+            "src/pkg/transport.py": "class Adapter: pass",
+            "src/pkg/api.py": """\
+from .transport import Adapter
+
+class Client:
+    backend: type = Adapter
+
+    def connect(self):
+        return self.backend()
+""",
+        },
+    )
+    out = analyze(engine, "Explain the Client architecture and transport")
+    assert "backend: type = Adapter" in out.answer["claims"][0]["text"]
+    use = out.answer["claims"][1]
+    assert "connect" in use["text"] and "self.backend" in use["text"]
+    assert use["kind"] == "inference"
+    assert len(use["evidence_ids"]) == 2
+
+
+def test_handler_impact_looks_for_a_registration_in_the_same_hierarchy(db):
+    base = """\
+class Registry:
+    def register(self, key, fn):
+        self.handlers[key] = fn
+
+class Router(Registry):
+    def deliver(self, name):
+        return self.handlers[name]()
+"""
+    question = "What would change if I replace the handler in Router.deliver?"
+    for i, body in enumerate((base, base.replace("Router(Registry)", "Router"))):
+        engine = retriever(db, {"m.py": body}, str(i + 1) * 40)
+        out = analyze(engine, question, mode="impact")
+        message = out.answer["claims"][0]
+        assert ("registers its argument in handlers" in message["text"]) == (i == 0)
+        if not i:
+            assert len(message["evidence_ids"]) == 2
+            assert out.answer["unresolved"][0]["reason"] == "dynamic_dispatch"
+
+
+def test_impact_cites_exception_handler_and_actual_test_expectation(db):
+    engine = retriever(
+        db,
+        {
+            "app.py": """\
+def pay(item):
+    raise ValueError(item)
+def confirm(item):
+    try:
+        pay(item)
+    except ValueError:
+        return False
+    return True
+""",
+            "tests/test_payment.py": """\
+from app import pay
+import pytest
+def test_pay():
+    with pytest.raises(ValueError):
+        pay('x')
+""",
+        },
+    )
+    out = analyze(engine, "What will changing the exception in pay affect?", mode="impact")
+    uses = out.answer["claims"]
+    item = next(x for x in uses if "except ValueError" in x["text"])
+    assert "return False" in item["text"]
+    refs = {e["id"]: e for e in out.answer["evidence"]}
+    assert any(refs[k]["end_line"] >= 7 for k in item["evidence_ids"])
+    assert any("test_pay" in x["text"] and "raises(ValueError)" in x["text"] for x in uses)
 
 
 def test_diagram_evidence_does_not_displace_generation_context(db):

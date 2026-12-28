@@ -262,7 +262,7 @@ class EvidenceBook:
         return result
 
 
-_LINK = re.compile(r"https?://|javascript:|data:text/|\]\(", re.I)
+_LINK = re.compile(r"""https?://(?!['"])|javascript:|data:text/|\]\(""", re.I)
 _CALL = re.compile(
     r"\b(?:calls|invokes|вызыва(?:ет|ют)|переда[её]т управление)\s+"
     r"(?:(?:the )?(?:function|method|метод|функцию)\s+)?[\"'«\x60]*([\w.]+)",
