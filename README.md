@@ -21,6 +21,8 @@ python deploy/start.py
 
 ## Как устроен проект
 
+[Архитектура и схемы процессов](docs/architecture.md) · [Нагрузочные испытания](docs/performance.md) · [Оценка ответов и поиска](evaluation/README.md)
+
 | Часть | Назначение |
 | --- | --- |
 | [web](web/) | React, TypeScript, CodeMirror и интерактивный граф. В сборке nginx раздаёт клиент и передаёт поток событий |
