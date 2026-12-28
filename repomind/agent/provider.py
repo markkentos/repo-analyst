@@ -195,7 +195,7 @@ class ChatGenerator:
             {"role": "system", "content": instructions},
             {"role": "user", "content": _encode(data_for_model)},
         ]
-        request = {
+        request: Data = {
             "model": config.model_name,
             "messages": messages,
             "temperature": 0,
@@ -206,6 +206,8 @@ class ChatGenerator:
                 "json_schema": {"name": "answer", "strict": True, "schema": schema},
             },
         }
+        if config.generator == "local" and config.model_seed is not None:
+            request["seed"] = config.model_seed
         # The public adapter accepts byte-level BPE models. Account for framing and schema overhead.
         upper_in = len(_encode(request).encode("utf-8")) + 512
         if upper_in + usage["input_tokens"] > limits.input_tokens:

@@ -50,9 +50,9 @@ jobs:
       - name: Types, style and HTTP contract
         run: |
           . .venv/bin/activate
-          ruff format --check repomind tests deploy
-          ruff check repomind tests deploy
-          mypy repomind deploy
+          ruff format --check repomind tests deploy evaluation
+          ruff check repomind tests deploy evaluation
+          mypy repomind deploy evaluation
           python -m repomind.api.spec --check
       - name: Migration, recovery, isolation, API and analysis tests on both databases
         run: |

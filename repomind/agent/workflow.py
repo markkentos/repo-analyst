@@ -143,6 +143,8 @@ def _test_report(f: Findings, report: Data | None) -> None:
 def _gather(f: Findings, history: list[Data], report: Data | None) -> bool:
     intent = f.intent
     if intent.mode == "compare":
+        if f.book.base and f.tools.maximum >= 2:
+            f.tools.invoke("search_code", query=intent.question)
         return _comparison(f)
     if intent.tested:
         _test_report(f, report)
@@ -433,6 +435,7 @@ def analyze(
     check: Callable[[], None] | None = None,
     github: GitHub | None = None,
     report: Data | None = None,
+    diagnostics: Data | None = None,
 ) -> Result:
     start = time.monotonic()
     c = retriever.corpus
@@ -455,6 +458,9 @@ def analyze(
         on_event=on_event,
         check=check,
     )
+    if diagnostics is not None:
+        # The offline evaluator must keep the original trajectory even on provider timeout.
+        diagnostics["tools"] = tools.trail
     f = Findings(intent, tools)
     if on_event:
         on_event("progress", "search", {})
@@ -468,6 +474,9 @@ def analyze(
             partial=True,
         )
         use_generator = bool(book.records)
+    if diagnostics is not None and tools.queries:
+        diagnostics["first"] = _first(c, tools.queries[0])
+        diagnostics["retrieval"] = [query.audit for query in tools.queries]
     if check:
         check()
     notes = []

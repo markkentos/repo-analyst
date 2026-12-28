@@ -1,0 +1,1465 @@
+[
+  {
+    "id": "flask-01",
+    "repo": "pallets/flask",
+    "sha": "2c1b30d0503cfb064f1cb252e6614a06915a362a",
+    "language": "ru",
+    "scenario": "implementation",
+    "question": "Где находится публичная функция, которая превращает именованные аргументы в JSON-ответ средствами текущего приложения?",
+    "answerable": true,
+    "facts": [
+      {
+        "claim": "jsonify принимает аргументы запроса к помощнику и делегирует создание ответа провайдеру current_app.json.",
+        "any_of": [
+          [
+            {
+              "path": "src/flask/json/__init__.py",
+              "start": 138,
+              "end": 138,
+              "sha": "2c1b30d0503cfb064f1cb252e6614a06915a362a"
+            },
+            {
+              "path": "src/flask/json/__init__.py",
+              "start": 170,
+              "end": 170,
+              "sha": "2c1b30d0503cfb064f1cb252e6614a06915a362a"
+            }
+          ]
+        ]
+      }
+    ],
+    "target": "flask.json.jsonify",
+    "behavior_only": true,
+    "distractors": [
+      {
+        "path": "tests/test_json.py",
+        "start": 93,
+        "end": 93,
+        "sha": "2c1b30d0503cfb064f1cb252e6614a06915a362a",
+        "reason": "Это вызов помощника из теста, не его реализация."
+      }
+    ]
+  },
+  {
+    "id": "flask-02",
+    "repo": "pallets/flask",
+    "sha": "2c1b30d0503cfb064f1cb252e6614a06915a362a",
+    "language": "en",
+    "scenario": "implementation",
+    "question": "Where does add_url_rule reject a different view mapped to an existing endpoint?",
+    "answerable": true,
+    "facts": [
+      {
+        "claim": "App.add_url_rule checks for a different existing view function and raises AssertionError.",
+        "any_of": [
+          [
+            {
+              "path": "src/flask/sansio/app.py",
+              "start": 605,
+              "end": 605,
+              "sha": "2c1b30d0503cfb064f1cb252e6614a06915a362a"
+            },
+            {
+              "path": "src/flask/sansio/app.py",
+              "start": 654,
+              "end": 659,
+              "sha": "2c1b30d0503cfb064f1cb252e6614a06915a362a"
+            }
+          ]
+        ]
+      }
+    ],
+    "target": "flask.sansio.app.App.add_url_rule",
+    "distractors": [
+      {
+        "path": "src/flask/sansio/scaffold.py",
+        "start": 362,
+        "end": 362,
+        "sha": "2c1b30d0503cfb064f1cb252e6614a06915a362a",
+        "reason": "The decorator calls the registration API without performing the conflict check here."
+      }
+    ]
+  },
+  {
+    "id": "flask-03",
+    "repo": "pallets/flask",
+    "sha": "2c1b30d0503cfb064f1cb252e6614a06915a362a",
+    "language": "ru",
+    "scenario": "call_path",
+    "question": "Как HTTP-запрос проходит от WSGI-входа до функции маршрута во Flask? Когда этот вызов пропускается и как собирается ответ?",
+    "answerable": true,
+    "facts": [
+      {
+        "claim": "Вызов приложения уходит в wsgi_app, где открывается контекст и вызывается full_dispatch_request.",
+        "any_of": [
+          [
+            {
+              "path": "src/flask/app.py",
+              "start": 1536,
+              "end": 1536,
+              "sha": "2c1b30d0503cfb064f1cb252e6614a06915a362a"
+            },
+            {
+              "path": "src/flask/app.py",
+              "start": 1506,
+              "end": 1511,
+              "sha": "2c1b30d0503cfb064f1cb252e6614a06915a362a"
+            }
+          ]
+        ]
+      },
+      {
+        "claim": "Если предварительная обработка вернула значение, отличное от None, вызов dispatch_request пропускается.",
+        "any_of": [
+          [
+            {
+              "path": "src/flask/app.py",
+              "start": 915,
+              "end": 917,
+              "sha": "2c1b30d0503cfb064f1cb252e6614a06915a362a"
+            },
+            {
+              "path": "src/flask/app.py",
+              "start": 1291,
+              "end": 1294,
+              "sha": "2c1b30d0503cfb064f1cb252e6614a06915a362a"
+            }
+          ]
+        ]
+      },
+      {
+        "claim": "При автоматической поддержке OPTIONS возвращается готовый ответ. В остальных подходящих случаях функция выбирается динамически по endpoint.",
+        "any_of": [
+          [
+            {
+              "path": "src/flask/app.py",
+              "start": 895,
+              "end": 902,
+              "sha": "2c1b30d0503cfb064f1cb252e6614a06915a362a"
+            }
+          ]
+        ]
+      },
+      {
+        "claim": "Итог поступает в finalize_request, где создаётся и обрабатывается Response.",
+        "any_of": [
+          [
+            {
+              "path": "src/flask/app.py",
+              "start": 920,
+              "end": 920,
+              "sha": "2c1b30d0503cfb064f1cb252e6614a06915a362a"
+            },
+            {
+              "path": "src/flask/app.py",
+              "start": 939,
+              "end": 941,
+              "sha": "2c1b30d0503cfb064f1cb252e6614a06915a362a"
+            }
+          ]
+        ]
+      }
+    ],
+    "behavior_only": true,
+    "edges": [
+      [
+        "Flask.__call__",
+        "calls",
+        "Flask.wsgi_app"
+      ],
+      [
+        "Flask.wsgi_app",
+        "calls",
+        "Flask.full_dispatch_request"
+      ],
+      [
+        "Flask.full_dispatch_request",
+        "calls",
+        "Flask.dispatch_request"
+      ]
+    ],
+    "alternatives": [
+      "Исключение при сопоставлении маршрута также может прервать путь."
+    ],
+    "unknown": "Точное зарегистрированное представление задаётся прикладным кодом и правилом маршрутизации."
+  },
+  {
+    "id": "flask-04",
+    "repo": "pallets/flask",
+    "sha": "2c1b30d0503cfb064f1cb252e6614a06915a362a",
+    "language": "en",
+    "scenario": "call_path",
+    "question": "How does render_template select a template, update its context and pass control to the renderer?",
+    "answerable": true,
+    "facts": [
+      {
+        "claim": "The active app's Jinja environment selects the template, then render_template delegates to _render.",
+        "any_of": [
+          [
+            {
+              "path": "src/flask/templating.py",
+              "start": 148,
+              "end": 150,
+              "sha": "2c1b30d0503cfb064f1cb252e6614a06915a362a"
+            }
+          ]
+        ]
+      },
+      {
+        "claim": "_render updates the template context before calling the template's render method.",
+        "any_of": [
+          [
+            {
+              "path": "src/flask/templating.py",
+              "start": 126,
+              "end": 131,
+              "sha": "2c1b30d0503cfb064f1cb252e6614a06915a362a"
+            }
+          ]
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "render_template",
+        "calls",
+        "_render"
+      ],
+      [
+        "_render",
+        "calls",
+        "Flask.update_template_context"
+      ]
+    ],
+    "alternatives": [
+      "String templates enter the same helper through a different entry point."
+    ],
+    "unknown": "Which loader and template are actually selected depends on the application's Jinja environment."
+  },
+  {
+    "id": "flask-05",
+    "repo": "pallets/flask",
+    "sha": "2c1b30d0503cfb064f1cb252e6614a06915a362a",
+    "language": "ru",
+    "scenario": "architecture",
+    "question": "Как устроена архитектура класса Flask? Где отделена независимая от ввода-вывода основа и из какого модуля берётся класс ответа?",
+    "answerable": true,
+    "facts": [
+      {
+        "claim": "Класс Flask наследует App из sansio.app.",
+        "any_of": [
+          [
+            {
+              "path": "src/flask/app.py",
+              "start": 44,
+              "end": 44,
+              "sha": "2c1b30d0503cfb064f1cb252e6614a06915a362a"
+            },
+            {
+              "path": "src/flask/app.py",
+              "start": 81,
+              "end": 81,
+              "sha": "2c1b30d0503cfb064f1cb252e6614a06915a362a"
+            },
+            {
+              "path": "src/flask/sansio/app.py",
+              "start": 59,
+              "end": 59,
+              "sha": "2c1b30d0503cfb064f1cb252e6614a06915a362a"
+            }
+          ]
+        ]
+      },
+      {
+        "claim": "В качестве response_class в приложении выбран Response из wrappers.",
+        "any_of": [
+          [
+            {
+              "path": "src/flask/app.py",
+              "start": 55,
+              "end": 55,
+              "sha": "2c1b30d0503cfb064f1cb252e6614a06915a362a"
+            },
+            {
+              "path": "src/flask/app.py",
+              "start": 218,
+              "end": 218,
+              "sha": "2c1b30d0503cfb064f1cb252e6614a06915a362a"
+            },
+            {
+              "path": "src/flask/wrappers.py",
+              "start": 222,
+              "end": 222,
+              "sha": "2c1b30d0503cfb064f1cb252e6614a06915a362a"
+            }
+          ]
+        ]
+      }
+    ],
+    "behavior_only": true,
+    "edges": [
+      [
+        "flask.app.Flask",
+        "inherits",
+        "flask.sansio.app.App"
+      ],
+      [
+        "flask.app",
+        "imports",
+        "flask.wrappers"
+      ]
+    ]
+  },
+  {
+    "id": "flask-06",
+    "repo": "pallets/flask",
+    "sha": "2c1b30d0503cfb064f1cb252e6614a06915a362a",
+    "language": "en",
+    "scenario": "impact",
+    "question": "What would changing the signature of stream_with_context affect in template streaming, public imports and tests?",
+    "answerable": true,
+    "facts": [
+      {
+        "claim": "The package re-exports the helper, so changing the public call can affect external consumers.",
+        "any_of": [
+          [
+            {
+              "path": "src/flask/__init__.py",
+              "start": 25,
+              "end": 25,
+              "sha": "2c1b30d0503cfb064f1cb252e6614a06915a362a"
+            }
+          ]
+        ]
+      },
+      {
+        "claim": "The streaming helper passes its iterator to stream_with_context only with an active request. stream_template delegates to that helper.",
+        "any_of": [
+          [
+            {
+              "path": "src/flask/templating.py",
+              "start": 182,
+              "end": 183,
+              "sha": "2c1b30d0503cfb064f1cb252e6614a06915a362a"
+            },
+            {
+              "path": "src/flask/templating.py",
+              "start": 204,
+              "end": 204,
+              "sha": "2c1b30d0503cfb064f1cb252e6614a06915a362a"
+            }
+          ]
+        ]
+      },
+      {
+        "claim": "Helper tests cover a streaming iterator and use as a decorator.",
+        "any_of": [
+          [
+            {
+              "path": "tests/test_helpers.py",
+              "start": 237,
+              "end": 245,
+              "sha": "2c1b30d0503cfb064f1cb252e6614a06915a362a"
+            },
+            {
+              "path": "tests/test_helpers.py",
+              "start": 250,
+              "end": 257,
+              "sha": "2c1b30d0503cfb064f1cb252e6614a06915a362a"
+            }
+          ]
+        ]
+      }
+    ],
+    "unknown": "Callers outside this repository require a separate compatibility check."
+  },
+  {
+    "id": "flask-07",
+    "repo": "pallets/flask",
+    "sha": "2c1b30d0503cfb064f1cb252e6614a06915a362a",
+    "language": "ru",
+    "scenario": "plan",
+    "question": "Предложи план добавления необязательного флага подавления повторных сообщений в flash. Как сохранить старое поведение и проверить изменение?",
+    "answerable": true,
+    "facts": [
+      {
+        "claim": "Можно добавить необязательный параметр с выключенным по умолчанию подавлением. Проверка пары категории и сообщения должна предшествовать добавлению в список сессии.",
+        "any_of": [
+          [
+            {
+              "path": "src/flask/helpers.py",
+              "start": 318,
+              "end": 318,
+              "sha": "2c1b30d0503cfb064f1cb252e6614a06915a362a"
+            },
+            {
+              "path": "src/flask/helpers.py",
+              "start": 340,
+              "end": 342,
+              "sha": "2c1b30d0503cfb064f1cb252e6614a06915a362a"
+            }
+          ]
+        ]
+      },
+      {
+        "claim": "Проверить два одинаковых сообщения с новым режимом и без него, а также одинаковый текст с разными категориями. За основу взять проверку накопления и чтения сообщений.",
+        "any_of": [
+          [
+            {
+              "path": "tests/test_basic.py",
+              "start": 598,
+              "end": 604,
+              "sha": "2c1b30d0503cfb064f1cb252e6614a06915a362a"
+            }
+          ],
+          [
+            {
+              "path": "tests/test_basic.py",
+              "start": 614,
+              "end": 618,
+              "sha": "2c1b30d0503cfb064f1cb252e6614a06915a362a"
+            },
+            {
+              "path": "src/flask/helpers.py",
+              "start": 385,
+              "end": 390,
+              "sha": "2c1b30d0503cfb064f1cb252e6614a06915a362a"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "flask-08",
+    "repo": "pallets/flask",
+    "sha": "2c1b30d0503cfb064f1cb252e6614a06915a362a",
+    "language": "en",
+    "scenario": "compare",
+    "question": "Compare stream_with_context in Flask 3.1.1 and 3.1.2. Which contexts are pushed before and after the sentinel yield?",
+    "answerable": true,
+    "facts": [
+      {
+        "claim": "The old implementation enters the request context before yielding the sentinel.",
+        "any_of": [
+          [
+            {
+              "path": "src/flask/helpers.py",
+              "start": 109,
+              "end": 110,
+              "sha": "7fff56f5172c48b6f3aedf17ee14ef5c2533dfd1"
+            },
+            {
+              "path": "src/flask/helpers.py",
+              "start": 115,
+              "end": 118,
+              "sha": "7fff56f5172c48b6f3aedf17ee14ef5c2533dfd1"
+            }
+          ]
+        ]
+      },
+      {
+        "claim": "The new implementation captures both contexts, yields the sentinel and only then enters the app context before the request context.",
+        "any_of": [
+          [
+            {
+              "path": "src/flask/helpers.py",
+              "start": 115,
+              "end": 115,
+              "sha": "2c1b30d0503cfb064f1cb252e6614a06915a362a"
+            },
+            {
+              "path": "src/flask/helpers.py",
+              "start": 121,
+              "end": 126,
+              "sha": "2c1b30d0503cfb064f1cb252e6614a06915a362a"
+            },
+            {
+              "path": "src/flask/helpers.py",
+              "start": 130,
+              "end": 132,
+              "sha": "2c1b30d0503cfb064f1cb252e6614a06915a362a"
+            }
+          ]
+        ]
+      }
+    ],
+    "base_sha": "7fff56f5172c48b6f3aedf17ee14ef5c2533dfd1"
+  },
+  {
+    "id": "flask-09",
+    "repo": "pallets/flask",
+    "sha": "2c1b30d0503cfb064f1cb252e6614a06915a362a",
+    "language": "ru",
+    "scenario": "insufficient",
+    "question": "Какой обработчик сейчас отвечает за POST /pay в моём приложении на Flask?",
+    "answerable": false,
+    "facts": [],
+    "missing": "Таблица маршрутов и код именно этого приложения.",
+    "request": "Запросить публичный пример регистрации маршрута и его методов."
+  },
+  {
+    "id": "flask-10",
+    "repo": "pallets/flask",
+    "sha": "2c1b30d0503cfb064f1cb252e6614a06915a362a",
+    "language": "en",
+    "scenario": "insufficient",
+    "question": "Which discussion convinced the authors of Flask to keep our internal team’s error response format?",
+    "answerable": false,
+    "facts": [],
+    "missing": "No internal decision record or app-specific error format.",
+    "request": "Ask for a public decision record, issue or commit documenting the motivation."
+  },
+  {
+    "id": "requests-01",
+    "repo": "psf/requests",
+    "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741",
+    "language": "en",
+    "scenario": "implementation",
+    "question": "Where does a session select a transport by matching a URL prefix, and what happens if none matches?",
+    "answerable": true,
+    "facts": [
+      {
+        "claim": "Session.get_adapter returns the first matching adapter, comparing the URL and prefix in lower case. If none matches it raises InvalidSchema.",
+        "any_of": [
+          [
+            {
+              "path": "src/requests/sessions.py",
+              "start": 781,
+              "end": 781,
+              "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741"
+            },
+            {
+              "path": "src/requests/sessions.py",
+              "start": 787,
+              "end": 792,
+              "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741"
+            }
+          ]
+        ]
+      }
+    ],
+    "behavior_only": true,
+    "target": "requests.sessions.Session.get_adapter",
+    "distractors": [
+      {
+        "path": "src/requests/sessions.py",
+        "start": 697,
+        "end": 697,
+        "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741",
+        "reason": "The send path consumes the selected adapter instead of choosing a prefix."
+      }
+    ]
+  },
+  {
+    "id": "requests-02",
+    "repo": "psf/requests",
+    "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741",
+    "language": "ru",
+    "scenario": "implementation",
+    "question": "Где при перенаправлении POST после ответа 301 заменяется на GET?",
+    "answerable": true,
+    "facts": [
+      {
+        "claim": "В SessionRedirectMixin.rebuild_method при коде moved и методе POST выбирается GET и перезаписывается метод подготовленного запроса.",
+        "any_of": [
+          [
+            {
+              "path": "src/requests/sessions.py",
+              "start": 333,
+              "end": 333,
+              "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741"
+            },
+            {
+              "path": "src/requests/sessions.py",
+              "start": 348,
+              "end": 353,
+              "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741"
+            }
+          ]
+        ]
+      }
+    ],
+    "behavior_only": true,
+    "target": "requests.sessions.SessionRedirectMixin.rebuild_method",
+    "distractors": [
+      {
+        "path": "src/requests/sessions.py",
+        "start": 221,
+        "end": 221,
+        "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741",
+        "reason": "Вызов внутри resolve_redirects не содержит правила для кода 301."
+      }
+    ]
+  },
+  {
+    "id": "requests-03",
+    "repo": "psf/requests",
+    "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741",
+    "language": "en",
+    "scenario": "call_path",
+    "question": "Trace requests.get through the convenience API and the session up to the transport adapter.",
+    "answerable": true,
+    "facts": [
+      {
+        "claim": "api.get calls the generic request entry, which opens a Session and delegates to it.",
+        "any_of": [
+          [
+            {
+              "path": "src/requests/api.py",
+              "start": 73,
+              "end": 73,
+              "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741"
+            },
+            {
+              "path": "src/requests/api.py",
+              "start": 58,
+              "end": 59,
+              "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741"
+            }
+          ]
+        ]
+      },
+      {
+        "claim": "Session.request prepares the request and hands the prepared object to send.",
+        "any_of": [
+          [
+            {
+              "path": "src/requests/sessions.py",
+              "start": 575,
+              "end": 575,
+              "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741"
+            },
+            {
+              "path": "src/requests/sessions.py",
+              "start": 589,
+              "end": 589,
+              "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741"
+            }
+          ]
+        ]
+      },
+      {
+        "claim": "Session.send selects the adapter for the URL and calls its send method.",
+        "any_of": [
+          [
+            {
+              "path": "src/requests/sessions.py",
+              "start": 697,
+              "end": 697,
+              "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741"
+            },
+            {
+              "path": "src/requests/sessions.py",
+              "start": 703,
+              "end": 703,
+              "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741"
+            }
+          ]
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "requests.api.get",
+        "calls",
+        "requests.api.request"
+      ],
+      [
+        "Session.request",
+        "calls",
+        "Session.prepare_request"
+      ],
+      [
+        "Session.request",
+        "calls",
+        "Session.send"
+      ]
+    ],
+    "alternatives": [
+      "A registered third-party adapter may replace the default HTTPAdapter."
+    ],
+    "unknown": "The exact implementation and I/O outcome depend on mounted adapters and runtime input."
+  },
+  {
+    "id": "requests-04",
+    "repo": "psf/requests",
+    "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741",
+    "language": "ru",
+    "scenario": "call_path",
+    "question": "Проследи, как проверка истинности объекта ответа связана с обработкой кодов ошибок 404 и 500.",
+    "answerable": true,
+    "facts": [
+      {
+        "claim": "Response.__bool__ возвращает ok, которое перехватывает HTTPError от raise_for_status и возвращает False.",
+        "any_of": [
+          [
+            {
+              "path": "src/requests/models.py",
+              "start": 730,
+              "end": 730,
+              "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741"
+            },
+            {
+              "path": "src/requests/models.py",
+              "start": 738,
+              "end": 738,
+              "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741"
+            },
+            {
+              "path": "src/requests/models.py",
+              "start": 755,
+              "end": 755,
+              "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741"
+            },
+            {
+              "path": "src/requests/models.py",
+              "start": 763,
+              "end": 767,
+              "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741"
+            }
+          ]
+        ]
+      },
+      {
+        "claim": "Коды класса 4xx и 5xx формируют разные тексты, но оба пути приводят к HTTPError.",
+        "any_of": [
+          [
+            {
+              "path": "src/requests/models.py",
+              "start": 1015,
+              "end": 1026,
+              "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741"
+            }
+          ]
+        ]
+      }
+    ],
+    "behavior_only": true,
+    "edges": [
+      [
+        "Response.__bool__",
+        "references",
+        "Response.ok"
+      ],
+      [
+        "Response.ok",
+        "calls",
+        "Response.raise_for_status"
+      ]
+    ],
+    "alternatives": [
+      "Без исключения ok возвращает True."
+    ],
+    "unknown": "Код конкретного ответа требует фактического запроса."
+  },
+  {
+    "id": "requests-05",
+    "repo": "psf/requests",
+    "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741",
+    "language": "en",
+    "scenario": "architecture",
+    "question": "Explain the architecture of the API, sessions and adapters modules. Which layer creates the session and where is the default transport installed?",
+    "answerable": true,
+    "facts": [
+      {
+        "claim": "api.request creates a Session inside a context manager and delegates the request to it.",
+        "any_of": [
+          [
+            {
+              "path": "src/requests/api.py",
+              "start": 11,
+              "end": 11,
+              "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741"
+            },
+            {
+              "path": "src/requests/api.py",
+              "start": 58,
+              "end": 59,
+              "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741"
+            }
+          ]
+        ]
+      },
+      {
+        "claim": "The session module imports HTTPAdapter from adapters and mounts it for both HTTP and HTTPS.",
+        "any_of": [
+          [
+            {
+              "path": "src/requests/sessions.py",
+              "start": 15,
+              "end": 15,
+              "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741"
+            },
+            {
+              "path": "src/requests/sessions.py",
+              "start": 447,
+              "end": 449,
+              "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741"
+            }
+          ]
+        ]
+      }
+    ],
+    "behavior_only": true,
+    "edges": [
+      [
+        "requests.api",
+        "imports",
+        "requests.sessions"
+      ],
+      [
+        "requests.sessions",
+        "imports",
+        "requests.adapters"
+      ]
+    ]
+  },
+  {
+    "id": "requests-06",
+    "repo": "psf/requests",
+    "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741",
+    "language": "ru",
+    "scenario": "impact",
+    "question": "Что затронет изменение исключения, которое выдаёт Response.raise_for_status? Покажи зависимые проверки и тест.",
+    "answerable": true,
+    "facts": [
+      {
+        "claim": "Свойство ok перехватывает конкретно HTTPError, а __bool__ зависит от ok.",
+        "any_of": [
+          [
+            {
+              "path": "src/requests/models.py",
+              "start": 763,
+              "end": 767,
+              "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741"
+            },
+            {
+              "path": "src/requests/models.py",
+              "start": 730,
+              "end": 730,
+              "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741"
+            },
+            {
+              "path": "src/requests/models.py",
+              "start": 738,
+              "end": 738,
+              "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741"
+            }
+          ]
+        ]
+      },
+      {
+        "claim": "test_status_raising ожидает HTTPError для 404 и ложный ok для 500.",
+        "any_of": [
+          [
+            {
+              "path": "tests/test_requests.py",
+              "start": 924,
+              "end": 930,
+              "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741"
+            }
+          ]
+        ]
+      }
+    ],
+    "unknown": "Сторонние вызовы, которые обрабатывают HTTPError, в снимке не перечислены."
+  },
+  {
+    "id": "requests-07",
+    "repo": "psf/requests",
+    "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741",
+    "language": "en",
+    "scenario": "plan",
+    "question": "Propose an optional way for dispatch_hook to stop after the first replacement value. Preserve the current default and give a test.",
+    "answerable": true,
+    "facts": [
+      {
+        "claim": "The extension belongs in the hook loop after checking for a non-None return value. The default must keep processing later hooks and preserve the value on None.",
+        "any_of": [
+          [
+            {
+              "path": "src/requests/hooks.py",
+              "start": 22,
+              "end": 22,
+              "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741"
+            },
+            {
+              "path": "src/requests/hooks.py",
+              "start": 29,
+              "end": 33,
+              "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741"
+            }
+          ]
+        ]
+      },
+      {
+        "claim": "Extend the chained hook test to contrast the first replacement with the current chained result.",
+        "any_of": [
+          [
+            {
+              "path": "tests/test_hooks.py",
+              "start": 10,
+              "end": 18,
+              "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "requests-08",
+    "repo": "psf/requests",
+    "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741",
+    "language": "ru",
+    "scenario": "compare",
+    "question": "Сравни HTTPAdapter.cert_verify в v2.32.4 и v2.32.5. Как изменился выбор пути к сертификатам по умолчанию при verify=True?",
+    "answerable": true,
+    "facts": [
+      {
+        "claim": "В исходной версии cert_verify присваивал расположение на этом участке только при verify, отличном от True.",
+        "any_of": [
+          [
+            {
+              "path": "src/requests/adapters.py",
+              "start": 316,
+              "end": 325,
+              "sha": "021dc729f0b71a3030cefdbec7fb57a0e80a6cfd"
+            }
+          ]
+        ]
+      },
+      {
+        "claim": "В целевой версии при отсутствии явного пути извлекается DEFAULT_CA_BUNDLE_PATH, затем проверяется существование и выбирается файл либо каталог.",
+        "any_of": [
+          [
+            {
+              "path": "src/requests/adapters.py",
+              "start": 292,
+              "end": 303,
+              "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741"
+            },
+            {
+              "path": "src/requests/adapters.py",
+              "start": 310,
+              "end": 313,
+              "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741"
+            }
+          ]
+        ]
+      }
+    ],
+    "base_sha": "021dc729f0b71a3030cefdbec7fb57a0e80a6cfd"
+  },
+  {
+    "id": "requests-09",
+    "repo": "psf/requests",
+    "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741",
+    "language": "en",
+    "scenario": "insufficient",
+    "question": "What exact proxy address will my server use for tomorrow's production requests?",
+    "answerable": false,
+    "facts": [],
+    "missing": "No deployment environment, session configuration or request URL.",
+    "request": "Ask for a redacted environment and a sample URL with explicit proxy settings."
+  },
+  {
+    "id": "requests-10",
+    "repo": "psf/requests",
+    "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741",
+    "language": "ru",
+    "scenario": "insufficient",
+    "question": "Какой тайм-аут настроен на проде нашей компании для интеграции с банком?",
+    "answerable": false,
+    "facts": [],
+    "missing": "Параметры вызова и конфигурация конкретного клиента.",
+    "request": "Запросить публичный пример вызова с настройками timeout без ключей."
+  },
+  {
+    "id": "click-01",
+    "repo": "pallets/click",
+    "sha": "fd183b2ced1cb5857784fe7fb22f4982f671f098",
+    "language": "ru",
+    "scenario": "implementation",
+    "question": "Где в консольном подтверждении нормализуется ввод yes или no и что происходит при пустом вводе без значения по умолчанию?",
+    "answerable": true,
+    "facts": [
+      {
+        "claim": "Функция confirm переводит ответ в нижний регистр, убирает пробелы, обрабатывает yes/no и повторяет запрос при пустом вводе без значения по умолчанию.",
+        "any_of": [
+          [
+            {
+              "path": "src/click/termui.py",
+              "start": 194,
+              "end": 194,
+              "sha": "fd183b2ced1cb5857784fe7fb22f4982f671f098"
+            },
+            {
+              "path": "src/click/termui.py",
+              "start": 230,
+              "end": 230,
+              "sha": "fd183b2ced1cb5857784fe7fb22f4982f671f098"
+            },
+            {
+              "path": "src/click/termui.py",
+              "start": 237,
+              "end": 248,
+              "sha": "fd183b2ced1cb5857784fe7fb22f4982f671f098"
+            }
+          ]
+        ]
+      }
+    ],
+    "behavior_only": true,
+    "target": "click.termui.confirm",
+    "distractors": [
+      {
+        "path": "src/click/core.py",
+        "start": 2941,
+        "end": 2942,
+        "sha": "fd183b2ced1cb5857784fe7fb22f4982f671f098",
+        "reason": "Параметр передаёт управление в confirm, но сам не нормализует строку."
+      }
+    ]
+  },
+  {
+    "id": "click-02",
+    "repo": "pallets/click",
+    "sha": "fd183b2ced1cb5857784fe7fb22f4982f671f098",
+    "language": "en",
+    "scenario": "implementation",
+    "question": "Where does echo select standard error when a caller has not passed a file?",
+    "answerable": true,
+    "facts": [
+      {
+        "claim": "click.utils.echo checks for a missing file and selects the default stderr stream when err is true.",
+        "any_of": [
+          [
+            {
+              "path": "src/click/utils.py",
+              "start": 222,
+              "end": 222,
+              "sha": "fd183b2ced1cb5857784fe7fb22f4982f671f098"
+            },
+            {
+              "path": "src/click/utils.py",
+              "start": 267,
+              "end": 271,
+              "sha": "fd183b2ced1cb5857784fe7fb22f4982f671f098"
+            }
+          ]
+        ]
+      }
+    ],
+    "target": "click.utils.echo",
+    "distractors": [
+      {
+        "path": "src/click/__init__.py",
+        "start": 66,
+        "end": 66,
+        "sha": "fd183b2ced1cb5857784fe7fb22f4982f671f098",
+        "reason": "This is the public re-export. It has no stream selection logic."
+      }
+    ]
+  },
+  {
+    "id": "click-03",
+    "repo": "pallets/click",
+    "sha": "fd183b2ced1cb5857784fe7fb22f4982f671f098",
+    "language": "ru",
+    "scenario": "call_path",
+    "question": "Проследи путь вызова обычной консольной команды от входа до передачи разобранных аргументов пользовательской функции.",
+    "answerable": true,
+    "facts": [
+      {
+        "claim": "Command.__call__ вызывает main. Основной путь проходит через make_context и затем invoke.",
+        "any_of": [
+          [
+            {
+              "path": "src/click/core.py",
+              "start": 1440,
+              "end": 1442,
+              "sha": "fd183b2ced1cb5857784fe7fb22f4982f671f098"
+            },
+            {
+              "path": "src/click/core.py",
+              "start": 1362,
+              "end": 1363,
+              "sha": "fd183b2ced1cb5857784fe7fb22f4982f671f098"
+            }
+          ]
+        ]
+      },
+      {
+        "claim": "Перед возвратом контекста make_context вызывает parse_args.",
+        "any_of": [
+          [
+            {
+              "path": "src/click/core.py",
+              "start": 1152,
+              "end": 1152,
+              "sha": "fd183b2ced1cb5857784fe7fb22f4982f671f098"
+            },
+            {
+              "path": "src/click/core.py",
+              "start": 1185,
+              "end": 1187,
+              "sha": "fd183b2ced1cb5857784fe7fb22f4982f671f098"
+            }
+          ]
+        ]
+      },
+      {
+        "claim": "Если callback задан, Command.invoke передаёт его и параметры в Context.invoke, где вызывается функция.",
+        "any_of": [
+          [
+            {
+              "path": "src/click/core.py",
+              "start": 1225,
+              "end": 1226,
+              "sha": "fd183b2ced1cb5857784fe7fb22f4982f671f098"
+            },
+            {
+              "path": "src/click/core.py",
+              "start": 792,
+              "end": 794,
+              "sha": "fd183b2ced1cb5857784fe7fb22f4982f671f098"
+            }
+          ]
+        ]
+      }
+    ],
+    "behavior_only": true,
+    "edges": [
+      [
+        "Command.__call__",
+        "calls",
+        "Command.main"
+      ],
+      [
+        "Command.main",
+        "calls",
+        "Command.make_context"
+      ],
+      [
+        "Command.invoke",
+        "calls",
+        "Context.invoke"
+      ]
+    ],
+    "alternatives": [
+      "Справка или ошибка разбора могут закончить выполнение до callback."
+    ],
+    "unknown": "Точное тело callback и полученные аргументы зависят от команды пользователя."
+  },
+  {
+    "id": "click-04",
+    "repo": "pallets/click",
+    "sha": "fd183b2ced1cb5857784fe7fb22f4982f671f098",
+    "language": "en",
+    "scenario": "call_path",
+    "question": "Trace the path from the option decorator on a plain function to the parameters passed by the command decorator. How is declaration order restored?",
+    "answerable": true,
+    "facts": [
+      {
+        "claim": "option defaults to Option and passes the instance to _param_memo, which appends it to __click_params__ on a plain callback.",
+        "any_of": [
+          [
+            {
+              "path": "src/click/decorators.py",
+              "start": 370,
+              "end": 374,
+              "sha": "fd183b2ced1cb5857784fe7fb22f4982f671f098"
+            },
+            {
+              "path": "src/click/decorators.py",
+              "start": 314,
+              "end": 321,
+              "sha": "fd183b2ced1cb5857784fe7fb22f4982f671f098"
+            }
+          ]
+        ]
+      },
+      {
+        "claim": "The command decorator removes that temporary attribute and adds the accumulated parameters in reverse order before constructing the command.",
+        "any_of": [
+          [
+            {
+              "path": "src/click/decorators.py",
+              "start": 224,
+              "end": 230,
+              "sha": "fd183b2ced1cb5857784fe7fb22f4982f671f098"
+            },
+            {
+              "path": "src/click/decorators.py",
+              "start": 248,
+              "end": 248,
+              "sha": "fd183b2ced1cb5857784fe7fb22f4982f671f098"
+            }
+          ]
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "option.decorator",
+        "calls",
+        "_param_memo"
+      ]
+    ],
+    "alternatives": [
+      "A Command instance already has a params list."
+    ],
+    "unknown": "The actual option class may be supplied by a caller."
+  },
+  {
+    "id": "click-05",
+    "repo": "pallets/click",
+    "sha": "fd183b2ced1cb5857784fe7fb22f4982f671f098",
+    "language": "ru",
+    "scenario": "architecture",
+    "question": "Как связаны модули ядра, форматирования и декораторов в архитектуре Click? Кто выбирает класс команды и откуда берётся форматировщик справки?",
+    "answerable": true,
+    "facts": [
+      {
+        "claim": "Декораторы импортируют Command из core и выбирают его как класс по умолчанию.",
+        "any_of": [
+          [
+            {
+              "path": "src/click/decorators.py",
+              "start": 9,
+              "end": 9,
+              "sha": "fd183b2ced1cb5857784fe7fb22f4982f671f098"
+            },
+            {
+              "path": "src/click/decorators.py",
+              "start": 214,
+              "end": 215,
+              "sha": "fd183b2ced1cb5857784fe7fb22f4982f671f098"
+            },
+            {
+              "path": "src/click/core.py",
+              "start": 843,
+              "end": 843,
+              "sha": "fd183b2ced1cb5857784fe7fb22f4982f671f098"
+            }
+          ]
+        ]
+      },
+      {
+        "claim": "В core для контекста задан HelpFormatter из formatting. Создание идёт через formatter_class.",
+        "any_of": [
+          [
+            {
+              "path": "src/click/core.py",
+              "start": 29,
+              "end": 29,
+              "sha": "fd183b2ced1cb5857784fe7fb22f4982f671f098"
+            },
+            {
+              "path": "src/click/core.py",
+              "start": 270,
+              "end": 270,
+              "sha": "fd183b2ced1cb5857784fe7fb22f4982f671f098"
+            },
+            {
+              "path": "src/click/core.py",
+              "start": 567,
+              "end": 567,
+              "sha": "fd183b2ced1cb5857784fe7fb22f4982f671f098"
+            },
+            {
+              "path": "src/click/formatting.py",
+              "start": 104,
+              "end": 104,
+              "sha": "fd183b2ced1cb5857784fe7fb22f4982f671f098"
+            }
+          ]
+        ]
+      }
+    ],
+    "behavior_only": true,
+    "edges": [
+      [
+        "click.decorators",
+        "imports",
+        "click.core"
+      ],
+      [
+        "click.core",
+        "imports",
+        "click.formatting"
+      ]
+    ]
+  },
+  {
+    "id": "click-06",
+    "repo": "pallets/click",
+    "sha": "fd183b2ced1cb5857784fe7fb22f4982f671f098",
+    "language": "en",
+    "scenario": "impact",
+    "question": "What would a change to confirm's parameter order affect in boolean options, the top-level API and tests?",
+    "answerable": true,
+    "facts": [
+      {
+        "claim": "Option.prompt_for_value calls confirm positionally for a boolean flag, passing prompt and default.",
+        "any_of": [
+          [
+            {
+              "path": "src/click/core.py",
+              "start": 2928,
+              "end": 2928,
+              "sha": "fd183b2ced1cb5857784fe7fb22f4982f671f098"
+            },
+            {
+              "path": "src/click/core.py",
+              "start": 2937,
+              "end": 2942,
+              "sha": "fd183b2ced1cb5857784fe7fb22f4982f671f098"
+            }
+          ]
+        ]
+      },
+      {
+        "claim": "The package re-exports confirm and test_confirm_repeat exercises a flag prompt with no default.",
+        "any_of": [
+          [
+            {
+              "path": "src/click/__init__.py",
+              "start": 41,
+              "end": 41,
+              "sha": "fd183b2ced1cb5857784fe7fb22f4982f671f098"
+            },
+            {
+              "path": "tests/test_utils.py",
+              "start": 158,
+              "end": 163,
+              "sha": "fd183b2ced1cb5857784fe7fb22f4982f671f098"
+            }
+          ]
+        ]
+      }
+    ],
+    "unknown": "Additional user callbacks may supply arguments positionally."
+  },
+  {
+    "id": "click-07",
+    "repo": "pallets/click",
+    "sha": "fd183b2ced1cb5857784fe7fb22f4982f671f098",
+    "language": "ru",
+    "scenario": "plan",
+    "question": "Предложи план для echo с необязательным окончанием строки вместо перевода строки. Как сохранить смысл nl=False и проверить текст и байты?",
+    "answerable": true,
+    "facts": [
+      {
+        "claim": "Добавить необязательный параметр без сдвига существующих аргументов, сохранить стандартное окончание и пропуск при nl=False, учесть разницу str и bytes.",
+        "any_of": [
+          [
+            {
+              "path": "src/click/utils.py",
+              "start": 222,
+              "end": 228,
+              "sha": "fd183b2ced1cb5857784fe7fb22f4982f671f098"
+            },
+            {
+              "path": "src/click/utils.py",
+              "start": 284,
+              "end": 289,
+              "sha": "fd183b2ced1cb5857784fe7fb22f4982f671f098"
+            }
+          ]
+        ]
+      },
+      {
+        "claim": "Расширить тест echo проверкой собственного окончания в выводе, сохранить проверку nl=False и байтов.",
+        "any_of": [
+          [
+            {
+              "path": "tests/test_utils.py",
+              "start": 21,
+              "end": 29,
+              "sha": "fd183b2ced1cb5857784fe7fb22f4982f671f098"
+            }
+          ],
+          [
+            {
+              "path": "tests/test_utils.py",
+              "start": 32,
+              "end": 37,
+              "sha": "fd183b2ced1cb5857784fe7fb22f4982f671f098"
+            },
+            {
+              "path": "src/click/utils.py",
+              "start": 284,
+              "end": 289,
+              "sha": "fd183b2ced1cb5857784fe7fb22f4982f671f098"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "click-08",
+    "repo": "pallets/click",
+    "sha": "fd183b2ced1cb5857784fe7fb22f4982f671f098",
+    "language": "en",
+    "scenario": "compare",
+    "question": "Compare how CliRunner.invoke captures unflushed stderr in Click 8.2.0 and 8.2.1.",
+    "answerable": true,
+    "facts": [
+      {
+        "claim": "Previously the finally block explicitly flushed stdout only before reading the streams.",
+        "any_of": [
+          [
+            {
+              "path": "src/click/testing.py",
+              "start": 511,
+              "end": 515,
+              "sha": "219206a18666624072fdbb803901e5eb7ce575a1"
+            }
+          ]
+        ]
+      },
+      {
+        "claim": "The new version also flushes stderr before capturing its value.",
+        "any_of": [
+          [
+            {
+              "path": "src/click/testing.py",
+              "start": 518,
+              "end": 522,
+              "sha": "fd183b2ced1cb5857784fe7fb22f4982f671f098"
+            }
+          ]
+        ]
+      }
+    ],
+    "base_sha": "219206a18666624072fdbb803901e5eb7ce575a1"
+  },
+  {
+    "id": "click-09",
+    "repo": "pallets/click",
+    "sha": "fd183b2ced1cb5857784fe7fb22f4982f671f098",
+    "language": "ru",
+    "scenario": "insufficient",
+    "question": "Какой флаг передал конкретный пользователь вчера при запуске нашей внутренней утилиты на проде?",
+    "answerable": false,
+    "facts": [],
+    "missing": "Фактические аргументы запуска пользовательской утилиты.",
+    "request": "Попросить обезличенный пример argv или запись запуска без секретов."
+  },
+  {
+    "id": "click-10",
+    "repo": "pallets/click",
+    "sha": "fd183b2ced1cb5857784fe7fb22f4982f671f098",
+    "language": "en",
+    "scenario": "insufficient",
+    "question": "Which terminal width did the CLI detect on my machine during the last run?",
+    "answerable": false,
+    "facts": [],
+    "missing": "The terminal state and CLI settings at execution time.",
+    "request": "Ask for a redacted runtime trace including detected terminal size."
+  }
+]

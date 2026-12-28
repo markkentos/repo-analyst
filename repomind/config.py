@@ -86,6 +86,7 @@ class Settings(BaseSettings):
     reranker_dir: Path | None = None
     generator: Literal["extractive", "local", "remote", "disabled"] = "extractive"
     model_name: str = ""
+    model_seed: int | None = Field(default=None, ge=0, lt=2**31)
     model_url: str = "http://127.0.0.1:8081/v1"
     model_key: SecretStr | None = None
     # Operator quotes in USD per million tokens. Accumulated costs use integer microdollars.

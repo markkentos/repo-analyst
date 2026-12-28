@@ -1,0 +1,6153 @@
+{
+  "dataset_sha256": "34d7b58b06e82e69135b807acb2106ddd19547284e6ec539fe6cafa917bbc570",
+  "facts": 47,
+  "file_fields": [
+    "path",
+    "lines",
+    "sha256",
+    "status"
+  ],
+  "fingerprint": "027484e633339a94df19",
+  "index": {
+    "chunker": "blocks-1",
+    "encoder": "qwen3-0.6b/c25a394dd583836952667c12f008335071b3f43d",
+    "filter": "public-text-1",
+    "linker": "scopes-1",
+    "parser": "cpython-3.12/1",
+    "preprocess": "identifiers-1",
+    "revision": "1"
+  },
+  "policy": "repomind/ingest/content.py",
+  "scope": "",
+  "selected": "2026-12-28",
+  "snapshots": [
+    {
+      "channels": [
+        "exact",
+        "lexical",
+        "graph",
+        "vector"
+      ],
+      "chunks": 2214,
+      "coverage": {
+        "admitted": 117,
+        "counts": {
+          "EMPTY": 2,
+          "UNSUPPORTED_TYPE": 31
+        },
+        "entries": 175,
+        "errors": 0,
+        "excluded": 33,
+        "outside": 0,
+        "parsed": 59,
+        "skips": [
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": ".devcontainer/on-create-command.sh",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": ".editorconfig",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": ".gitignore",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "artwork/logo.svg",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "docs/Makefile",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "docs/_static/click-icon.png",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "docs/_static/click-logo-sidebar.png",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "docs/_static/click-logo.png",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "docs/make.bat",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "examples/README",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "examples/aliases/README",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "examples/aliases/aliases.ini",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "examples/colors/README",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "examples/completion/README",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "examples/complex/README",
+            "stage": "filter"
+          },
+          {
+            "code": "EMPTY",
+            "path": "examples/complex/complex/__init__.py",
+            "stage": "filter"
+          },
+          {
+            "code": "EMPTY",
+            "path": "examples/complex/complex/commands/__init__.py",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "examples/imagepipe/.gitignore",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "examples/imagepipe/README",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "examples/imagepipe/example01.jpg",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "examples/imagepipe/example02.jpg",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "examples/inout/README",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "examples/naval/README",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "examples/repo/README",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "examples/termui/README",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "examples/validation/README",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "requirements/build.in",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "requirements/dev.in",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "requirements/docs.in",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "requirements/tests.in",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "requirements/typing.in",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "src/click/py.typed",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "tox.ini",
+            "stage": "filter"
+          }
+        ],
+        "text_only": 58,
+        "tree_complete": true
+      },
+      "edges": 5750,
+      "files": [
+        [
+          ".devcontainer/devcontainer.json",
+          17,
+          "bcd781152fe5729c83a612f3186c011f217082bb68d07f73fc4d49f53c6c369f",
+          "text_only"
+        ],
+        [
+          ".github/ISSUE_TEMPLATE/bug-report.md",
+          27,
+          "b21efd841c0f91179caf8366d97ee897bd4322ee948329fc5bd9a937b17b543a",
+          "text_only"
+        ],
+        [
+          ".github/ISSUE_TEMPLATE/config.yml",
+          8,
+          "ec732b9892bea1fe1b9b00dfda018e219ab9d256120205ba8c0ad5591f6bd126",
+          "text_only"
+        ],
+        [
+          ".github/ISSUE_TEMPLATE/feature-request.md",
+          15,
+          "fbfa2d2287f86d437e8a4f2ad8a5fbd69c58b6adc27f053da7757e943fb6bf3c",
+          "text_only"
+        ],
+        [
+          ".github/pull_request_template.md",
+          25,
+          "f92d7fa6366d19dfed8f7b49e753c506c39bb17e23f0908da9dea408f0f07800",
+          "text_only"
+        ],
+        [
+          ".github/workflows/lock.yaml",
+          23,
+          "2353b6c6228552382f5588d0335a122d59056db069dc09d5a7c6e6fe0a18f92a",
+          "text_only"
+        ],
+        [
+          ".github/workflows/pre-commit.yaml",
+          16,
+          "ce2bf525a2efe39eef8ad3370b122d0154b1c84b65f662fc075dcb163636f8ea",
+          "text_only"
+        ],
+        [
+          ".github/workflows/publish.yaml",
+          69,
+          "0926bc878f007519692b691098b74402ef4884859cb25ec4edd19a3c4529f75d",
+          "text_only"
+        ],
+        [
+          ".github/workflows/tests.yaml",
+          48,
+          "ee8c2f45ba6156a2013c3b655ecdfd0ff5a673622899fbc17488b60ba096f94c",
+          "text_only"
+        ],
+        [
+          ".pre-commit-config.yaml",
+          14,
+          "b0b9a9b0290a15bc1d94e1ab22b5849d16135bc0aa1e3300c078f40a85ccc5d4",
+          "text_only"
+        ],
+        [
+          ".readthedocs.yaml",
+          14,
+          "425ae732ce12729eb2296fac0b8506f250a4eec2325de19497a868124ed8a9d7",
+          "text_only"
+        ],
+        [
+          "CHANGES.rst",
+          1236,
+          "f5cd0f1973051766501355b81c8125ecc3b6bca5d24cf4db48e06970ad9e0355",
+          "text_only"
+        ],
+        [
+          "LICENSE.txt",
+          28,
+          "9a8ad106a394e853bfe21f42f4e72d592819a22805d991b5f3275029292b658d",
+          "text_only"
+        ],
+        [
+          "README.md",
+          60,
+          "77bff7a207361670c50e60403b2a17875a8bdb89e1243992605151d0c9fe9dc6",
+          "text_only"
+        ],
+        [
+          "docs/advanced.rst",
+          663,
+          "b78f28ecdc3339a0f0b7d56afc85193a8dbe76bec13485032a2f242ce957e81a",
+          "text_only"
+        ],
+        [
+          "docs/api.rst",
+          217,
+          "9b51a18e0078f6e02444cdd29016496203c5165ce83de84d4db546f9f57f7509",
+          "text_only"
+        ],
+        [
+          "docs/arguments.rst",
+          158,
+          "72a82703cda3bd83d8a4f72d394cae9b2eac897d68ba13ee292fee32f95754bd",
+          "text_only"
+        ],
+        [
+          "docs/changes.rst",
+          4,
+          "94c7e3657f8795af8f66d20fb6208f83df46bce9cab9b82d2c16ad961a87f7e0",
+          "text_only"
+        ],
+        [
+          "docs/commands-and-groups.rst",
+          269,
+          "dfeea8e02cfa135f1d0f7898ad7e764ad68459f59dc67f5770ec0e3e5ab6889f",
+          "text_only"
+        ],
+        [
+          "docs/commands.rst",
+          428,
+          "0ee02e90b2c4f03d32eb9dccb114115fa609147207004d6357b76c2b35f3a185",
+          "text_only"
+        ],
+        [
+          "docs/complex.rst",
+          389,
+          "cf0f3dec20f06336a4cf10ab2e7c5be2e6b5d8831ae2ebfa49175e0ea1dea97a",
+          "text_only"
+        ],
+        [
+          "docs/conf.py",
+          56,
+          "92f70dff8dfdf03d9987528876884d69ac590bb0b405d6329ce96f5e9d0a1288",
+          "parsed"
+        ],
+        [
+          "docs/contrib.rst",
+          58,
+          "e60c25667c74808c6790783e81da11b640ef249fd334077ae222f7b5026ec3d9",
+          "text_only"
+        ],
+        [
+          "docs/documentation.rst",
+          267,
+          "0b2a0024b4335787f8c02e24f5ed7f45974d7eff0d4ca5c21c21096ed6e0c998",
+          "text_only"
+        ],
+        [
+          "docs/entry-points.rst",
+          86,
+          "0bd1cabab9416247891de545c891ddadbf7dfe5385709069701356618f1e3cb0",
+          "text_only"
+        ],
+        [
+          "docs/exceptions.rst",
+          73,
+          "fe08e6431f7f59c7591506a2dd51c01c431bd14b7a19d5af7d0fa803c35e2079",
+          "text_only"
+        ],
+        [
+          "docs/handling-files.rst",
+          90,
+          "bd2c6cbeca781a9d7b7285a1243e08411d66750d3a825751023e24a86c11c998",
+          "text_only"
+        ],
+        [
+          "docs/index.rst",
+          112,
+          "cb8b0ed715a6fc2a22bae61a14d53edd12c3168af6c97471d371017425c0978a",
+          "text_only"
+        ],
+        [
+          "docs/license.rst",
+          5,
+          "1e07e9c25f2618a040560b70e63f42259eab24e558d0f3532e6163d751cb4eea",
+          "text_only"
+        ],
+        [
+          "docs/option-decorators.rst",
+          84,
+          "5f16ba90230a9708a51ef6a6b9a529837f381e9f124b0b2da874e321b656860d",
+          "text_only"
+        ],
+        [
+          "docs/options.rst",
+          411,
+          "766e930888db75403c29b3aadadcfc3d80944bda081a59608cbd7980b0035125",
+          "text_only"
+        ],
+        [
+          "docs/parameter-types.rst",
+          182,
+          "7fb7c0ff58b72afe099c9f1a03a1e15ebe9781e8a87af205ee1f6c4dd479809e",
+          "text_only"
+        ],
+        [
+          "docs/parameters.rst",
+          58,
+          "6386ffcd5036b8adba7206f8f224e8a875831898bbf01d118ffb3b945014e736",
+          "text_only"
+        ],
+        [
+          "docs/prompts.rst",
+          162,
+          "f857abf7d2ccf47bddc8ba6c318c7203c748b11314006ad7069eb824fd4e3bb0",
+          "text_only"
+        ],
+        [
+          "docs/quickstart.rst",
+          206,
+          "c7139c37587147b99bd0b249a1d4cf0087f909670e3fda0cdb7db67bff3bf00b",
+          "text_only"
+        ],
+        [
+          "docs/setuptools.rst",
+          6,
+          "cffd5bf7e252b6bab83e8dad83dda8a7fd3154c78d69b2fb42db1d960c0e5d9b",
+          "text_only"
+        ],
+        [
+          "docs/shell-completion.rst",
+          291,
+          "ada250e5e819b32b5ab4214ea6321fa728c3759e68d04f2a4ffdc08c7e6e7a5b",
+          "text_only"
+        ],
+        [
+          "docs/testing.md",
+          198,
+          "a9242b5bdac18255775951ec18e0850c96633c0fc4cae20a81d502ae6aa687e8",
+          "text_only"
+        ],
+        [
+          "docs/unicode-support.rst",
+          112,
+          "907f5113d4a81e5ec0af89c29bbe28c6218d81826d97830aa6ed666302846c20",
+          "text_only"
+        ],
+        [
+          "docs/utils.rst",
+          408,
+          "2db115bb4a4991092ae41b021f57528e5a02a9873031318d5e252f2a3001f497",
+          "text_only"
+        ],
+        [
+          "docs/virtualenv.rst",
+          54,
+          "271589ec59c12d62a89621bc3b61fdc60b02780c673a8fc81c5ceabe9603c0de",
+          "text_only"
+        ],
+        [
+          "docs/why.rst",
+          146,
+          "b973afe60617cc63428e60551e157b2371939d9b206691b836ea113aec28dae3",
+          "text_only"
+        ],
+        [
+          "docs/wincmd.rst",
+          64,
+          "1426e9252c36a9e58f5a32050ef2a4cd3be15cc9aa503be1295ed25537de345e",
+          "text_only"
+        ],
+        [
+          "examples/aliases/aliases.py",
+          143,
+          "12afe07e2ce986b4b08f348598b1ab0e65f965a38c0a5547b60f2cf13a5f3cd4",
+          "parsed"
+        ],
+        [
+          "examples/aliases/pyproject.toml",
+          18,
+          "413ab0bd185393b340373afd839d19c1c0bf85123ed241946d311fb5eeb60331",
+          "text_only"
+        ],
+        [
+          "examples/colors/colors.py",
+          39,
+          "674b6442b8cd39319a9448fe67c9badbcbe512da7280985065aa51b8839e9614",
+          "parsed"
+        ],
+        [
+          "examples/colors/pyproject.toml",
+          18,
+          "7d5aa5c4ba2c8223beead363223a54688a01093b4771ac50fd329e5bf1fa66c3",
+          "text_only"
+        ],
+        [
+          "examples/completion/completion.py",
+          56,
+          "ceeb4f35fa92d4abcc537e0759624cb404e5b1600690467a099c8552a4b7bff2",
+          "parsed"
+        ],
+        [
+          "examples/completion/pyproject.toml",
+          18,
+          "80aefd652ee7df03457208eae0fef567c9423d014fc1e60adb1c6d666950cc1d",
+          "text_only"
+        ],
+        [
+          "examples/complex/complex/cli.py",
+          60,
+          "2042ffdb1e77f0f937036f3f0a33c67bacbad90477873d7576cc297674a55de7",
+          "parsed"
+        ],
+        [
+          "examples/complex/complex/commands/cmd_init.py",
+          13,
+          "6068f21b5874685d6e4d467f24bc45ddf2cc28457cd27b1b2dc2aadef24ddde4",
+          "parsed"
+        ],
+        [
+          "examples/complex/complex/commands/cmd_status.py",
+          11,
+          "22bbe1f58b41c89b12ce6b74a3b95932bf607c73cdec9d0ef82e9f948a06803d",
+          "parsed"
+        ],
+        [
+          "examples/complex/pyproject.toml",
+          18,
+          "d7e12fcc656a46f56fa68874987d355c09c0c3a43d7ded4404d0f34bd3715841",
+          "text_only"
+        ],
+        [
+          "examples/imagepipe/imagepipe.py",
+          288,
+          "eaf679fc90b988c938b2a32ff4d716d25127fe63a8c3804222628ffe8ec46dc2",
+          "parsed"
+        ],
+        [
+          "examples/imagepipe/pyproject.toml",
+          19,
+          "437435a60f616da84629bf838f43d999830246276e327cb4856c7229244dcd01",
+          "text_only"
+        ],
+        [
+          "examples/inout/inout.py",
+          30,
+          "f0a15c4c3d331111841605298951dd281f5b8df116119e331094880704159e35",
+          "parsed"
+        ],
+        [
+          "examples/inout/pyproject.toml",
+          18,
+          "198672121cdb99f76ba2cd3fdc7cf2466b4b99cfe3fb6723ffd19ef668cd8e2e",
+          "text_only"
+        ],
+        [
+          "examples/naval/naval.py",
+          72,
+          "a8d3748eeaa204012b1794ea77be6dd23dfdb141c2d5940332c06c73b266a0c1",
+          "parsed"
+        ],
+        [
+          "examples/naval/pyproject.toml",
+          18,
+          "04fbd3515c198fea621d8e0ab25c0d2cbc75d6a725b8f09801c92487664bac05",
+          "text_only"
+        ],
+        [
+          "examples/repo/pyproject.toml",
+          18,
+          "5c749725e190dc0de9237f79df37519551036105e365edefbfd3be673b1458b1",
+          "text_only"
+        ],
+        [
+          "examples/repo/repo.py",
+          166,
+          "f71e14c39b440c36d006e6152f06942932ac60359e2a8b987099ab464bf176eb",
+          "parsed"
+        ],
+        [
+          "examples/termui/pyproject.toml",
+          18,
+          "6fd8cb6be9bd49cace3f9216861993da62aa6a7f513f3762cede7bc66828807e",
+          "text_only"
+        ],
+        [
+          "examples/termui/termui.py",
+          169,
+          "cc79721d0e7250c9aa23cfafb4f897cd1fd25711371ae58aab616760be47381d",
+          "parsed"
+        ],
+        [
+          "examples/validation/pyproject.toml",
+          18,
+          "1961631b9fbf0d82f1c66f86b3abf66251577626a59b01e7aec60ef9c521d4c4",
+          "text_only"
+        ],
+        [
+          "examples/validation/validation.py",
+          48,
+          "52dc6ffa606e4d4d93d7ff40977797e77d5124a5190b5f76287319dacb946711",
+          "parsed"
+        ],
+        [
+          "pyproject.toml",
+          105,
+          "bb747b14df21284c9ab08301b24d3a53c14c8a3a907e1eb35ef895e63de028bb",
+          "text_only"
+        ],
+        [
+          "requirements/build.txt",
+          12,
+          "0795bf20407e21db45f34730698f61681288073a24c745218b5fb92225f57713",
+          "text_only"
+        ],
+        [
+          "requirements/dev.txt",
+          225,
+          "689cb62d0751bbc0bd47fdd8cf0bb1f77eb413748d539162f37bd0cf80ecbb27",
+          "text_only"
+        ],
+        [
+          "requirements/docs.txt",
+          85,
+          "bc1b88951a2a0e48d3ad0cf027ba11250a76403f6947afed590fb53d88a1946f",
+          "text_only"
+        ],
+        [
+          "requirements/tests.txt",
+          14,
+          "656146795b0faec4325e2e01b64a8c718ece77b65be008f85b41dedde62eca13",
+          "text_only"
+        ],
+        [
+          "requirements/typing.txt",
+          26,
+          "1dc6e862703d28909137e8c504016870cbe0f02c26f14f1d0f2b9a4ba23ae48b",
+          "text_only"
+        ],
+        [
+          "src/click/__init__.py",
+          123,
+          "e98c92d5a7b29276742d8c1e5a8ccd672d00f6767fd75c2660886fddc6d0ad8a",
+          "parsed"
+        ],
+        [
+          "src/click/_compat.py",
+          622,
+          "bf7c4166415bbc0d415cf46415f04973afa92303c8ef7e399be910127a5502ce",
+          "parsed"
+        ],
+        [
+          "src/click/_termui_impl.py",
+          839,
+          "0125e12e2f4840873426cf4a4124bedfe48b65c3deb7756acac05ff5681b6e92",
+          "parsed"
+        ],
+        [
+          "src/click/_textwrap.py",
+          51,
+          "04e69ed1143abe0dc590d8122723a81b31b599e18cc49fee9165592b1feffb4a",
+          "parsed"
+        ],
+        [
+          "src/click/_winconsole.py",
+          295,
+          "ea1cca5a93d35d1bfebfd4ae1f7f92c01a6e325dd6f43828c794073c915cedee",
+          "parsed"
+        ],
+        [
+          "src/click/core.py",
+          3134,
+          "c88fe42b3d9ec2bda11479e8bdd5d45d9e6516bf3cbc55244a10a8eeaac72d9a",
+          "parsed"
+        ],
+        [
+          "src/click/decorators.py",
+          551,
+          "e4feda6e126d010629fca1e08d4be132fe3ae044703b3aefd9e9cd9279701f24",
+          "parsed"
+        ],
+        [
+          "src/click/exceptions.py",
+          308,
+          "d6b76d5e01c9d5bdce8c690df94a5707db7f1c2062849be1fc3b6998b9b09fdb",
+          "parsed"
+        ],
+        [
+          "src/click/formatting.py",
+          301,
+          "061ab1e105dd290f56e162a49c8c23e4a3ca166b5db863ae1aad72c3f4c72d9f",
+          "parsed"
+        ],
+        [
+          "src/click/globals.py",
+          67,
+          "80cf8d87a0383341c1fd2824685e4ce2770618c0c773f7e51d7bbdfe88781845",
+          "parsed"
+        ],
+        [
+          "src/click/parser.py",
+          532,
+          "9d4d40876a75d6adbdba5d6f35d53db303e8fcf52e2abc54e985d3a22ef5ab57",
+          "parsed"
+        ],
+        [
+          "src/click/shell_completion.py",
+          644,
+          "f9606ef525d8a3ce6135d3b5b3232ee0e818d6003d17fca1634884f5e4a880cb",
+          "parsed"
+        ],
+        [
+          "src/click/termui.py",
+          877,
+          "bc062b282d9aedffcd7c42210138445587dafff89be5741b4d2086b499400510",
+          "parsed"
+        ],
+        [
+          "src/click/testing.py",
+          557,
+          "76a0bb17f11827ecfce1b708545e4d4cde5f3f7740b85eddaba85869c7ba3dc4",
+          "parsed"
+        ],
+        [
+          "src/click/types.py",
+          1165,
+          "2814d1c4ddbc711d5567999bf62257f7c3104b0fe9f521b3963a9f108f33e53c",
+          "parsed"
+        ],
+        [
+          "src/click/utils.py",
+          627,
+          "6f5326faeb040c11ed13070f96d3c89f7cd22b89f0d8a4e9e460bbfe849394ba",
+          "parsed"
+        ],
+        [
+          "tests/conftest.py",
+          8,
+          "192be82444d6048fd222e2d73cd5c3bec768d65c6e10c0ffc230f307f363590b",
+          "parsed"
+        ],
+        [
+          "tests/test_arguments.py",
+          474,
+          "8be07123a48b4e33e53187bc45cdd03b7c78ed3c4f3ddbd713c3f48886f524e2",
+          "parsed"
+        ],
+        [
+          "tests/test_basic.py",
+          654,
+          "44bbbbf8eb708cf11ead3717d22a2bf910dd65624a4b35d9f326e1a937aee329",
+          "parsed"
+        ],
+        [
+          "tests/test_chain.py",
+          245,
+          "32247d8a208c84e571a89e87cbce389cc9aac08e98ece741c7d53fca0c63d881",
+          "parsed"
+        ],
+        [
+          "tests/test_command_decorators.py",
+          92,
+          "234ede359da2839923af2436056680bab68bdba622bf596452bbfbe1e1cfd6fa",
+          "parsed"
+        ],
+        [
+          "tests/test_commands.py",
+          547,
+          "368de90aa3a0e074a03aca59e871c2c1aad5c0d691f9c074a0e79fb952158f8c",
+          "parsed"
+        ],
+        [
+          "tests/test_compat.py",
+          10,
+          "5373454ca4b0718b079d1f49f1d153b0535686d6cf1f25291253b2dff1b5e748",
+          "parsed"
+        ],
+        [
+          "tests/test_context.py",
+          545,
+          "e7ab67acb6d3d413b8ecc1ad6d1ef64ac4ce49173b805b2f7d5851c81d680e54",
+          "parsed"
+        ],
+        [
+          "tests/test_custom_classes.py",
+          112,
+          "9d403c3b960ca927170645dcb144db33eb42c705208b6fa3b235c54889eee8e0",
+          "parsed"
+        ],
+        [
+          "tests/test_defaults.py",
+          86,
+          "1f835d0531beaaaa0fe99dcfa57635fa5e2cc9edd85d279a3f854a85551c8e45",
+          "parsed"
+        ],
+        [
+          "tests/test_formatting.py",
+          368,
+          "4bc87ae6e4e646f74489623c70a2cbb43da2e6588747a33e1f2924903cd32e34",
+          "parsed"
+        ],
+        [
+          "tests/test_imports.py",
+          70,
+          "7853832ab452f5b47259d2da14eec7b7d77f32ff57676b4242cba3a0077d7499",
+          "parsed"
+        ],
+        [
+          "tests/test_info_dict.py",
+          275,
+          "b6ccfd8b3ea640d3e9016dcf0a4d3718a8e80090f4a890d7ed94ebdc8213dc84",
+          "parsed"
+        ],
+        [
+          "tests/test_normalization.py",
+          63,
+          "5619fb315c33b79976693893dde41e84cd5e806e0c3e5bea15346f0fafa934e0",
+          "parsed"
+        ],
+        [
+          "tests/test_options.py",
+          1102,
+          "44d9431c1b239d73ad5855c31aa2145e638f1426686fad59de490413de192ca1",
+          "parsed"
+        ],
+        [
+          "tests/test_parser.py",
+          32,
+          "9e3a95fb896166e23bb8070de55a7d81a72a95c0b4909da659e54274b1615069",
+          "parsed"
+        ],
+        [
+          "tests/test_shell_completion.py",
+          442,
+          "faec10970de514a4a78abafb81573876f4ff383754969ef75954a6b850bf0f9e",
+          "parsed"
+        ],
+        [
+          "tests/test_termui.py",
+          487,
+          "14788f5acdeb49f9d3f8fefe2144bfad501a4519a2b42eec246c95746256fcf6",
+          "parsed"
+        ],
+        [
+          "tests/test_testing.py",
+          452,
+          "cefa2d3b37520dc4d94d69d91f5a58af2c0306e0bb3f3050e340a7b18c89f876",
+          "parsed"
+        ],
+        [
+          "tests/test_types.py",
+          252,
+          "c37171e61e430d42bf9c15dc0ebb8deef51abaaee1524a3afb67a0545cfde6d5",
+          "parsed"
+        ],
+        [
+          "tests/test_utils.py",
+          658,
+          "929b705411dcddde88bff3a520a07d4b2ecb5b765b32e6975f9dcafb37799225",
+          "parsed"
+        ],
+        [
+          "tests/typing/typing_aliased_group.py",
+          46,
+          "ca86e8ac186216908648a53b971ba5f0baa0d532b9cba10640c12ff8a332ccd5",
+          "parsed"
+        ],
+        [
+          "tests/typing/typing_confirmation_option.py",
+          14,
+          "cbeb42b982a93992b7529a54820ac09ff8b35f053da334490b7fe85b96b7e66c",
+          "parsed"
+        ],
+        [
+          "tests/typing/typing_group_kw_options.py",
+          11,
+          "53cb7ef7d78a9bbb1cd82e2e841a2b43efd1bf6b235ae002398eaf3272ecc87e",
+          "parsed"
+        ],
+        [
+          "tests/typing/typing_help_option.py",
+          13,
+          "5dc1e21f7d8f4328f9c050294e1fc5964dd6b5ec01964b0f371fc2750721e545",
+          "parsed"
+        ],
+        [
+          "tests/typing/typing_options.py",
+          16,
+          "a6e0f3a662f55b059a179fb2d2d2e6e7011bf705cfcf546070f621103b08149a",
+          "parsed"
+        ],
+        [
+          "tests/typing/typing_password_option.py",
+          14,
+          "71b7ae0e53bdde145628cbcb5f7a06a21e88ae58b438abfe99a8f0685549f4b6",
+          "parsed"
+        ],
+        [
+          "tests/typing/typing_progressbar.py",
+          24,
+          "ba0529f20aa25016ffe36176db14437030b1fc7805a083b11742c5e03b3ba59c",
+          "parsed"
+        ],
+        [
+          "tests/typing/typing_simple_example.py",
+          17,
+          "82c6a9d71dad51af7ce9f3c3cba5a9f9fc89184592d17d9385c14f330b81c64f",
+          "parsed"
+        ],
+        [
+          "tests/typing/typing_version_option.py",
+          16,
+          "f02ed457b05868b4639fe7cb70546e0141d3d60c915c5955a53b3abe5137b719",
+          "parsed"
+        ]
+      ],
+      "github_id": 19103692,
+      "manifest_sha256": "079e95dad95ed7a3c9b399bbdf1fa0f6d107e088a3d42e5dd2dc465cb6835bbf",
+      "nodes": 1834,
+      "repo": "pallets/click",
+      "sha": "219206a18666624072fdbb803901e5eb7ce575a1",
+      "side": "base",
+      "status": "ready",
+      "tag": "8.2.0",
+      "tokens": 270760,
+      "unresolved": 3219,
+      "url": "https://github.com/pallets/click",
+      "warnings": []
+    },
+    {
+      "channels": [
+        "exact",
+        "lexical",
+        "graph",
+        "vector"
+      ],
+      "chunks": 2219,
+      "coverage": {
+        "admitted": 115,
+        "counts": {
+          "EMPTY": 2,
+          "UNSUPPORTED_TYPE": 26
+        },
+        "entries": 167,
+        "errors": 0,
+        "excluded": 28,
+        "outside": 0,
+        "parsed": 59,
+        "skips": [
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": ".devcontainer/on-create-command.sh",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": ".editorconfig",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": ".gitignore",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "artwork/logo.svg",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "docs/Makefile",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "docs/_static/click-icon.png",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "docs/_static/click-logo-sidebar.png",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "docs/_static/click-logo.png",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "docs/make.bat",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "examples/README",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "examples/aliases/README",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "examples/aliases/aliases.ini",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "examples/colors/README",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "examples/completion/README",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "examples/complex/README",
+            "stage": "filter"
+          },
+          {
+            "code": "EMPTY",
+            "path": "examples/complex/complex/__init__.py",
+            "stage": "filter"
+          },
+          {
+            "code": "EMPTY",
+            "path": "examples/complex/complex/commands/__init__.py",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "examples/imagepipe/.gitignore",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "examples/imagepipe/README",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "examples/imagepipe/example01.jpg",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "examples/imagepipe/example02.jpg",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "examples/inout/README",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "examples/naval/README",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "examples/repo/README",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "examples/termui/README",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "examples/validation/README",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "src/click/py.typed",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "uv.lock",
+            "stage": "filter"
+          }
+        ],
+        "text_only": 56,
+        "tree_complete": true
+      },
+      "edges": 5807,
+      "files": [
+        [
+          ".devcontainer/devcontainer.json",
+          17,
+          "bcd781152fe5729c83a612f3186c011f217082bb68d07f73fc4d49f53c6c369f",
+          "text_only"
+        ],
+        [
+          ".github/ISSUE_TEMPLATE/bug-report.md",
+          27,
+          "b21efd841c0f91179caf8366d97ee897bd4322ee948329fc5bd9a937b17b543a",
+          "text_only"
+        ],
+        [
+          ".github/ISSUE_TEMPLATE/config.yml",
+          8,
+          "ec732b9892bea1fe1b9b00dfda018e219ab9d256120205ba8c0ad5591f6bd126",
+          "text_only"
+        ],
+        [
+          ".github/ISSUE_TEMPLATE/feature-request.md",
+          15,
+          "fbfa2d2287f86d437e8a4f2ad8a5fbd69c58b6adc27f053da7757e943fb6bf3c",
+          "text_only"
+        ],
+        [
+          ".github/pull_request_template.md",
+          25,
+          "f92d7fa6366d19dfed8f7b49e753c506c39bb17e23f0908da9dea408f0f07800",
+          "text_only"
+        ],
+        [
+          ".github/workflows/lock.yaml",
+          24,
+          "1539cb23c54fc10e2b49a3a69c9df9d30ecd768351e9f24193e2d32213f78618",
+          "text_only"
+        ],
+        [
+          ".github/workflows/pre-commit.yaml",
+          25,
+          "35d6b1f4c197e49406987db8028610e0f2802f30cd7c12b2a31a03d6034d6fca",
+          "text_only"
+        ],
+        [
+          ".github/workflows/publish.yaml",
+          63,
+          "4140ab63e95b21ddffa0b3dc038040490991b11dac6bb9be951b37abb4f3bab9",
+          "text_only"
+        ],
+        [
+          ".github/workflows/tests.yaml",
+          49,
+          "c88986cf126d1252000545cb686fceb051af5a6143815cfa9cc4c2c0d54d5b8d",
+          "text_only"
+        ],
+        [
+          ".pre-commit-config.yaml",
+          18,
+          "88861bfb6708949a6ff41e7dfe00377772d4989da713a5c4734d1e02e9c62566",
+          "text_only"
+        ],
+        [
+          ".readthedocs.yaml",
+          10,
+          "86214302cbc2ec1e25b78876a17947b130c43e08185cae6c67f0c9eb1d9eb9c4",
+          "text_only"
+        ],
+        [
+          "CHANGES.rst",
+          1247,
+          "ee3157166cac1cfff808b1fe0d4152a6d29b1de9b3a77e0709190c690e6a54e5",
+          "text_only"
+        ],
+        [
+          "LICENSE.txt",
+          28,
+          "9a8ad106a394e853bfe21f42f4e72d592819a22805d991b5f3275029292b658d",
+          "text_only"
+        ],
+        [
+          "README.md",
+          60,
+          "77bff7a207361670c50e60403b2a17875a8bdb89e1243992605151d0c9fe9dc6",
+          "text_only"
+        ],
+        [
+          "docs/advanced.rst",
+          408,
+          "9144dcb58018844af5e44fe41caab5d1c16fdba517609b65082620b0cda1164a",
+          "text_only"
+        ],
+        [
+          "docs/api.rst",
+          217,
+          "9b51a18e0078f6e02444cdd29016496203c5165ce83de84d4db546f9f57f7509",
+          "text_only"
+        ],
+        [
+          "docs/arguments.rst",
+          158,
+          "72a82703cda3bd83d8a4f72d394cae9b2eac897d68ba13ee292fee32f95754bd",
+          "text_only"
+        ],
+        [
+          "docs/changes.rst",
+          4,
+          "94c7e3657f8795af8f66d20fb6208f83df46bce9cab9b82d2c16ad961a87f7e0",
+          "text_only"
+        ],
+        [
+          "docs/click-concepts.rst",
+          67,
+          "f463c57d1bc2906b7119d5f1a7ddedca979b37349b126101af586c68968fd58f",
+          "text_only"
+        ],
+        [
+          "docs/commands-and-groups.rst",
+          342,
+          "7e3f09ceb33448209fdc28aa63a65ff3ca6875807c09135651b08e55d6278e7d",
+          "text_only"
+        ],
+        [
+          "docs/commands.rst",
+          428,
+          "0ee02e90b2c4f03d32eb9dccb114115fa609147207004d6357b76c2b35f3a185",
+          "text_only"
+        ],
+        [
+          "docs/complex.rst",
+          393,
+          "de6d4383e66516aa6253bf2f512e0ad5bbc29f74ab512c0bc09c6a65ba0e9508",
+          "text_only"
+        ],
+        [
+          "docs/conf.py",
+          57,
+          "7f0a298c266de9383588e9baad508d6da62b093d512fdf111f8e77b360923c49",
+          "parsed"
+        ],
+        [
+          "docs/contrib.rst",
+          58,
+          "e60c25667c74808c6790783e81da11b640ef249fd334077ae222f7b5026ec3d9",
+          "text_only"
+        ],
+        [
+          "docs/documentation.rst",
+          267,
+          "ab81453bc36a17330b4f03df186674e0ddc609353952920380d86c2a2a14babc",
+          "text_only"
+        ],
+        [
+          "docs/entry-points.rst",
+          87,
+          "b2c27ab071411b6264adf933b332d16e9fde864ea6292b3f7abc31f0eb4c1330",
+          "text_only"
+        ],
+        [
+          "docs/exceptions.rst",
+          73,
+          "fe08e6431f7f59c7591506a2dd51c01c431bd14b7a19d5af7d0fa803c35e2079",
+          "text_only"
+        ],
+        [
+          "docs/extending-click.rst",
+          138,
+          "655af4e20370797496360a456722de4e9876add10eb4e3d29dda4390605042f9",
+          "text_only"
+        ],
+        [
+          "docs/faqs.md",
+          39,
+          "e7f604c033964f97ebe129779b7516079b3c927a8d0feca6457cee2f1cdf43f5",
+          "text_only"
+        ],
+        [
+          "docs/handling-files.rst",
+          90,
+          "bd2c6cbeca781a9d7b7285a1243e08411d66750d3a825751023e24a86c11c998",
+          "text_only"
+        ],
+        [
+          "docs/index.rst",
+          142,
+          "f4d221409b465e87dead05ec8345f809aaa03faf1b4048b607876824470145b0",
+          "text_only"
+        ],
+        [
+          "docs/license.rst",
+          5,
+          "1e07e9c25f2618a040560b70e63f42259eab24e558d0f3532e6163d751cb4eea",
+          "text_only"
+        ],
+        [
+          "docs/option-decorators.rst",
+          84,
+          "5f16ba90230a9708a51ef6a6b9a529837f381e9f124b0b2da874e321b656860d",
+          "text_only"
+        ],
+        [
+          "docs/options.md",
+          451,
+          "d9d94ddb6593b558d2f0bdd6190da3c2520faecb44f61cef9d67b2f9e50d9652",
+          "text_only"
+        ],
+        [
+          "docs/parameter-types.rst",
+          181,
+          "ac06a074af4e04521ce04ce6bb55705504e318cb50e7277ed6dbccf6ad73cca0",
+          "text_only"
+        ],
+        [
+          "docs/parameters.rst",
+          58,
+          "6386ffcd5036b8adba7206f8f224e8a875831898bbf01d118ffb3b945014e736",
+          "text_only"
+        ],
+        [
+          "docs/prompts.rst",
+          162,
+          "f857abf7d2ccf47bddc8ba6c318c7203c748b11314006ad7069eb824fd4e3bb0",
+          "text_only"
+        ],
+        [
+          "docs/quickstart.rst",
+          206,
+          "c7139c37587147b99bd0b249a1d4cf0087f909670e3fda0cdb7db67bff3bf00b",
+          "text_only"
+        ],
+        [
+          "docs/setuptools.rst",
+          6,
+          "cffd5bf7e252b6bab83e8dad83dda8a7fd3154c78d69b2fb42db1d960c0e5d9b",
+          "text_only"
+        ],
+        [
+          "docs/shell-completion.rst",
+          291,
+          "ada250e5e819b32b5ab4214ea6321fa728c3759e68d04f2a4ffdc08c7e6e7a5b",
+          "text_only"
+        ],
+        [
+          "docs/testing.md",
+          198,
+          "a9242b5bdac18255775951ec18e0850c96633c0fc4cae20a81d502ae6aa687e8",
+          "text_only"
+        ],
+        [
+          "docs/unicode-support.rst",
+          112,
+          "907f5113d4a81e5ec0af89c29bbe28c6218d81826d97830aa6ed666302846c20",
+          "text_only"
+        ],
+        [
+          "docs/utils.rst",
+          408,
+          "2db115bb4a4991092ae41b021f57528e5a02a9873031318d5e252f2a3001f497",
+          "text_only"
+        ],
+        [
+          "docs/virtualenv.rst",
+          54,
+          "271589ec59c12d62a89621bc3b61fdc60b02780c673a8fc81c5ceabe9603c0de",
+          "text_only"
+        ],
+        [
+          "docs/why.rst",
+          146,
+          "b973afe60617cc63428e60551e157b2371939d9b206691b836ea113aec28dae3",
+          "text_only"
+        ],
+        [
+          "docs/wincmd.rst",
+          64,
+          "1426e9252c36a9e58f5a32050ef2a4cd3be15cc9aa503be1295ed25537de345e",
+          "text_only"
+        ],
+        [
+          "examples/aliases/aliases.py",
+          143,
+          "12afe07e2ce986b4b08f348598b1ab0e65f965a38c0a5547b60f2cf13a5f3cd4",
+          "parsed"
+        ],
+        [
+          "examples/aliases/pyproject.toml",
+          18,
+          "413ab0bd185393b340373afd839d19c1c0bf85123ed241946d311fb5eeb60331",
+          "text_only"
+        ],
+        [
+          "examples/colors/colors.py",
+          39,
+          "674b6442b8cd39319a9448fe67c9badbcbe512da7280985065aa51b8839e9614",
+          "parsed"
+        ],
+        [
+          "examples/colors/pyproject.toml",
+          18,
+          "7d5aa5c4ba2c8223beead363223a54688a01093b4771ac50fd329e5bf1fa66c3",
+          "text_only"
+        ],
+        [
+          "examples/completion/completion.py",
+          56,
+          "ceeb4f35fa92d4abcc537e0759624cb404e5b1600690467a099c8552a4b7bff2",
+          "parsed"
+        ],
+        [
+          "examples/completion/pyproject.toml",
+          18,
+          "80aefd652ee7df03457208eae0fef567c9423d014fc1e60adb1c6d666950cc1d",
+          "text_only"
+        ],
+        [
+          "examples/complex/complex/cli.py",
+          60,
+          "2042ffdb1e77f0f937036f3f0a33c67bacbad90477873d7576cc297674a55de7",
+          "parsed"
+        ],
+        [
+          "examples/complex/complex/commands/cmd_init.py",
+          13,
+          "6068f21b5874685d6e4d467f24bc45ddf2cc28457cd27b1b2dc2aadef24ddde4",
+          "parsed"
+        ],
+        [
+          "examples/complex/complex/commands/cmd_status.py",
+          11,
+          "22bbe1f58b41c89b12ce6b74a3b95932bf607c73cdec9d0ef82e9f948a06803d",
+          "parsed"
+        ],
+        [
+          "examples/complex/pyproject.toml",
+          18,
+          "d7e12fcc656a46f56fa68874987d355c09c0c3a43d7ded4404d0f34bd3715841",
+          "text_only"
+        ],
+        [
+          "examples/imagepipe/imagepipe.py",
+          288,
+          "eaf679fc90b988c938b2a32ff4d716d25127fe63a8c3804222628ffe8ec46dc2",
+          "parsed"
+        ],
+        [
+          "examples/imagepipe/pyproject.toml",
+          19,
+          "437435a60f616da84629bf838f43d999830246276e327cb4856c7229244dcd01",
+          "text_only"
+        ],
+        [
+          "examples/inout/inout.py",
+          30,
+          "f0a15c4c3d331111841605298951dd281f5b8df116119e331094880704159e35",
+          "parsed"
+        ],
+        [
+          "examples/inout/pyproject.toml",
+          18,
+          "198672121cdb99f76ba2cd3fdc7cf2466b4b99cfe3fb6723ffd19ef668cd8e2e",
+          "text_only"
+        ],
+        [
+          "examples/naval/naval.py",
+          72,
+          "a8d3748eeaa204012b1794ea77be6dd23dfdb141c2d5940332c06c73b266a0c1",
+          "parsed"
+        ],
+        [
+          "examples/naval/pyproject.toml",
+          18,
+          "04fbd3515c198fea621d8e0ab25c0d2cbc75d6a725b8f09801c92487664bac05",
+          "text_only"
+        ],
+        [
+          "examples/repo/pyproject.toml",
+          18,
+          "5c749725e190dc0de9237f79df37519551036105e365edefbfd3be673b1458b1",
+          "text_only"
+        ],
+        [
+          "examples/repo/repo.py",
+          166,
+          "f71e14c39b440c36d006e6152f06942932ac60359e2a8b987099ab464bf176eb",
+          "parsed"
+        ],
+        [
+          "examples/termui/pyproject.toml",
+          18,
+          "6fd8cb6be9bd49cace3f9216861993da62aa6a7f513f3762cede7bc66828807e",
+          "text_only"
+        ],
+        [
+          "examples/termui/termui.py",
+          169,
+          "cc79721d0e7250c9aa23cfafb4f897cd1fd25711371ae58aab616760be47381d",
+          "parsed"
+        ],
+        [
+          "examples/validation/pyproject.toml",
+          18,
+          "1961631b9fbf0d82f1c66f86b3abf66251577626a59b01e7aec60ef9c521d4c4",
+          "text_only"
+        ],
+        [
+          "examples/validation/validation.py",
+          48,
+          "52dc6ffa606e4d4d93d7ff40977797e77d5124a5190b5f76287319dacb946711",
+          "parsed"
+        ],
+        [
+          "pyproject.toml",
+          213,
+          "45ed0b68cf314c5092b6460bff9a776427e26175353667f20a1c90709df6aff7",
+          "text_only"
+        ],
+        [
+          "src/click/__init__.py",
+          123,
+          "e98c92d5a7b29276742d8c1e5a8ccd672d00f6767fd75c2660886fddc6d0ad8a",
+          "parsed"
+        ],
+        [
+          "src/click/_compat.py",
+          622,
+          "bf7c4166415bbc0d415cf46415f04973afa92303c8ef7e399be910127a5502ce",
+          "parsed"
+        ],
+        [
+          "src/click/_termui_impl.py",
+          839,
+          "0125e12e2f4840873426cf4a4124bedfe48b65c3deb7756acac05ff5681b6e92",
+          "parsed"
+        ],
+        [
+          "src/click/_textwrap.py",
+          51,
+          "04e69ed1143abe0dc590d8122723a81b31b599e18cc49fee9165592b1feffb4a",
+          "parsed"
+        ],
+        [
+          "src/click/_winconsole.py",
+          296,
+          "fefc54b946b1c01868474bd458236e1d8f1551e7e231d088c94d925cfaa817e0",
+          "parsed"
+        ],
+        [
+          "src/click/core.py",
+          3135,
+          "814869352f5c14119d1175dd8ac1951be791bc67f8f514f215a831ba5ab0745c",
+          "parsed"
+        ],
+        [
+          "src/click/decorators.py",
+          551,
+          "e4feda6e126d010629fca1e08d4be132fe3ae044703b3aefd9e9cd9279701f24",
+          "parsed"
+        ],
+        [
+          "src/click/exceptions.py",
+          308,
+          "d6b76d5e01c9d5bdce8c690df94a5707db7f1c2062849be1fc3b6998b9b09fdb",
+          "parsed"
+        ],
+        [
+          "src/click/formatting.py",
+          301,
+          "061ab1e105dd290f56e162a49c8c23e4a3ca166b5db863ae1aad72c3f4c72d9f",
+          "parsed"
+        ],
+        [
+          "src/click/globals.py",
+          67,
+          "80cf8d87a0383341c1fd2824685e4ce2770618c0c773f7e51d7bbdfe88781845",
+          "parsed"
+        ],
+        [
+          "src/click/parser.py",
+          532,
+          "9d4d40876a75d6adbdba5d6f35d53db303e8fcf52e2abc54e985d3a22ef5ab57",
+          "parsed"
+        ],
+        [
+          "src/click/shell_completion.py",
+          644,
+          "09048676382e9f83916ce66b5cfd0256112d3f1e249ecb9f3a446c0e22bae1c3",
+          "parsed"
+        ],
+        [
+          "src/click/termui.py",
+          877,
+          "bc062b282d9aedffcd7c42210138445587dafff89be5741b4d2086b499400510",
+          "parsed"
+        ],
+        [
+          "src/click/testing.py",
+          565,
+          "d9e2dd01a0890864e83f94f0f9737c263ac36f7c1b2487c047183777472b5b93",
+          "parsed"
+        ],
+        [
+          "src/click/types.py",
+          1165,
+          "2814d1c4ddbc711d5567999bf62257f7c3104b0fe9f521b3963a9f108f33e53c",
+          "parsed"
+        ],
+        [
+          "src/click/utils.py",
+          627,
+          "6f5326faeb040c11ed13070f96d3c89f7cd22b89f0d8a4e9e460bbfe849394ba",
+          "parsed"
+        ],
+        [
+          "tests/conftest.py",
+          8,
+          "192be82444d6048fd222e2d73cd5c3bec768d65c6e10c0ffc230f307f363590b",
+          "parsed"
+        ],
+        [
+          "tests/test_arguments.py",
+          474,
+          "8be07123a48b4e33e53187bc45cdd03b7c78ed3c4f3ddbd713c3f48886f524e2",
+          "parsed"
+        ],
+        [
+          "tests/test_basic.py",
+          654,
+          "44bbbbf8eb708cf11ead3717d22a2bf910dd65624a4b35d9f326e1a937aee329",
+          "parsed"
+        ],
+        [
+          "tests/test_chain.py",
+          245,
+          "a4de4fa69b5561430b594064e0f7bd5e9a3b8cda25c73333fcc7c5ef1ad8a2c5",
+          "parsed"
+        ],
+        [
+          "tests/test_command_decorators.py",
+          92,
+          "234ede359da2839923af2436056680bab68bdba622bf596452bbfbe1e1cfd6fa",
+          "parsed"
+        ],
+        [
+          "tests/test_commands.py",
+          547,
+          "368de90aa3a0e074a03aca59e871c2c1aad5c0d691f9c074a0e79fb952158f8c",
+          "parsed"
+        ],
+        [
+          "tests/test_compat.py",
+          10,
+          "5373454ca4b0718b079d1f49f1d153b0535686d6cf1f25291253b2dff1b5e748",
+          "parsed"
+        ],
+        [
+          "tests/test_context.py",
+          545,
+          "e7ab67acb6d3d413b8ecc1ad6d1ef64ac4ce49173b805b2f7d5851c81d680e54",
+          "parsed"
+        ],
+        [
+          "tests/test_custom_classes.py",
+          112,
+          "9d403c3b960ca927170645dcb144db33eb42c705208b6fa3b235c54889eee8e0",
+          "parsed"
+        ],
+        [
+          "tests/test_defaults.py",
+          86,
+          "1f835d0531beaaaa0fe99dcfa57635fa5e2cc9edd85d279a3f854a85551c8e45",
+          "parsed"
+        ],
+        [
+          "tests/test_formatting.py",
+          368,
+          "4bc87ae6e4e646f74489623c70a2cbb43da2e6588747a33e1f2924903cd32e34",
+          "parsed"
+        ],
+        [
+          "tests/test_imports.py",
+          70,
+          "7853832ab452f5b47259d2da14eec7b7d77f32ff57676b4242cba3a0077d7499",
+          "parsed"
+        ],
+        [
+          "tests/test_info_dict.py",
+          275,
+          "b6ccfd8b3ea640d3e9016dcf0a4d3718a8e80090f4a890d7ed94ebdc8213dc84",
+          "parsed"
+        ],
+        [
+          "tests/test_normalization.py",
+          63,
+          "5619fb315c33b79976693893dde41e84cd5e806e0c3e5bea15346f0fafa934e0",
+          "parsed"
+        ],
+        [
+          "tests/test_options.py",
+          1141,
+          "07871d3866aca26f40d9b2369bec708e864682b7d49f4202b569bb83a5505cd1",
+          "parsed"
+        ],
+        [
+          "tests/test_parser.py",
+          32,
+          "9e3a95fb896166e23bb8070de55a7d81a72a95c0b4909da659e54274b1615069",
+          "parsed"
+        ],
+        [
+          "tests/test_shell_completion.py",
+          472,
+          "349dc43f6973dd3e0b3e88e3713d30b18a71d555637818d60fae149b7bd45c5b",
+          "parsed"
+        ],
+        [
+          "tests/test_termui.py",
+          487,
+          "ecf61aba96548d643fe37373a45969d7c8345fe3ab57b9059505760678b21de2",
+          "parsed"
+        ],
+        [
+          "tests/test_testing.py",
+          473,
+          "6cb1a4faeba5b4f0ad4cd4f0ab8d517c3170aa762e96f5c64ab9e3bfaa3283e9",
+          "parsed"
+        ],
+        [
+          "tests/test_types.py",
+          252,
+          "c37171e61e430d42bf9c15dc0ebb8deef51abaaee1524a3afb67a0545cfde6d5",
+          "parsed"
+        ],
+        [
+          "tests/test_utils.py",
+          671,
+          "bbeb3db1a9b38c9c20182df8101bad48acb5e20f7e85a57911496accd067dc5d",
+          "parsed"
+        ],
+        [
+          "tests/typing/typing_aliased_group.py",
+          46,
+          "ca86e8ac186216908648a53b971ba5f0baa0d532b9cba10640c12ff8a332ccd5",
+          "parsed"
+        ],
+        [
+          "tests/typing/typing_confirmation_option.py",
+          14,
+          "cbeb42b982a93992b7529a54820ac09ff8b35f053da334490b7fe85b96b7e66c",
+          "parsed"
+        ],
+        [
+          "tests/typing/typing_group_kw_options.py",
+          11,
+          "53cb7ef7d78a9bbb1cd82e2e841a2b43efd1bf6b235ae002398eaf3272ecc87e",
+          "parsed"
+        ],
+        [
+          "tests/typing/typing_help_option.py",
+          13,
+          "5dc1e21f7d8f4328f9c050294e1fc5964dd6b5ec01964b0f371fc2750721e545",
+          "parsed"
+        ],
+        [
+          "tests/typing/typing_options.py",
+          16,
+          "a6e0f3a662f55b059a179fb2d2d2e6e7011bf705cfcf546070f621103b08149a",
+          "parsed"
+        ],
+        [
+          "tests/typing/typing_password_option.py",
+          14,
+          "71b7ae0e53bdde145628cbcb5f7a06a21e88ae58b438abfe99a8f0685549f4b6",
+          "parsed"
+        ],
+        [
+          "tests/typing/typing_progressbar.py",
+          24,
+          "ba0529f20aa25016ffe36176db14437030b1fc7805a083b11742c5e03b3ba59c",
+          "parsed"
+        ],
+        [
+          "tests/typing/typing_simple_example.py",
+          17,
+          "82c6a9d71dad51af7ce9f3c3cba5a9f9fc89184592d17d9385c14f330b81c64f",
+          "parsed"
+        ],
+        [
+          "tests/typing/typing_version_option.py",
+          16,
+          "f02ed457b05868b4639fe7cb70546e0141d3d60c915c5955a53b3abe5137b719",
+          "parsed"
+        ]
+      ],
+      "github_id": 19103692,
+      "manifest_sha256": "c41089dc5bd346f347ff4d7978c09a0e7c1a07ce998f2d29e647fc29ac3b1478",
+      "nodes": 1845,
+      "repo": "pallets/click",
+      "sha": "fd183b2ced1cb5857784fe7fb22f4982f671f098",
+      "side": "target",
+      "status": "ready",
+      "tag": "8.2.1",
+      "tokens": 270265,
+      "unresolved": 3245,
+      "url": "https://github.com/pallets/click",
+      "warnings": []
+    },
+    {
+      "channels": [
+        "exact",
+        "lexical",
+        "graph",
+        "vector"
+      ],
+      "chunks": 2606,
+      "coverage": {
+        "admitted": 184,
+        "counts": {
+          "EMPTY": 3,
+          "POSSIBLE_SECRET": 3,
+          "SENSITIVE_PATH": 1,
+          "UNSUPPORTED_TYPE": 43
+        },
+        "entries": 285,
+        "errors": 0,
+        "excluded": 50,
+        "outside": 0,
+        "parsed": 79,
+        "skips": [
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": ".devcontainer/on-create-command.sh",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": ".editorconfig",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": ".gitignore",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "docs/Makefile",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "docs/_static/debugger.png",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "docs/_static/flask-icon.svg",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "docs/_static/flask-logo.svg",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "docs/_static/flask-name.svg",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "docs/_static/pycharm-run-config.png",
+            "stage": "filter"
+          },
+          {
+            "code": "POSSIBLE_SECRET",
+            "path": "docs/config.rst",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "docs/make.bat",
+            "stage": "filter"
+          },
+          {
+            "code": "POSSIBLE_SECRET",
+            "path": "docs/tutorial/deploy.rst",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "docs/tutorial/flaskr_edit.png",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "docs/tutorial/flaskr_index.png",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "docs/tutorial/flaskr_login.png",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "examples/celery/src/task_app/templates/index.html",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "examples/javascript/.gitignore",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "examples/javascript/js_example/templates/base.html",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "examples/javascript/js_example/templates/fetch.html",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "examples/javascript/js_example/templates/jquery.html",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "examples/javascript/js_example/templates/xhr.html",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "examples/tutorial/.gitignore",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "examples/tutorial/flaskr/schema.sql",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "examples/tutorial/flaskr/static/style.css",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "examples/tutorial/flaskr/templates/auth/login.html",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "examples/tutorial/flaskr/templates/auth/register.html",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "examples/tutorial/flaskr/templates/base.html",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "examples/tutorial/flaskr/templates/blog/create.html",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "examples/tutorial/flaskr/templates/blog/index.html",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "examples/tutorial/flaskr/templates/blog/update.html",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "examples/tutorial/tests/data.sql",
+            "stage": "filter"
+          },
+          {
+            "code": "POSSIBLE_SECRET",
+            "path": "src/flask/config.py",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "src/flask/py.typed",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "tests/static/config.toml",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "tests/static/index.html",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "tests/templates/_macro.html",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "tests/templates/context_template.html",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "tests/templates/escaping_template.html",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "tests/templates/simple_template.html",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "tests/templates/template_filter.html",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "tests/templates/template_test.html",
+            "stage": "filter"
+          },
+          {
+            "code": "SENSITIVE_PATH",
+            "path": "tests/test_apps/.env",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "tests/test_apps/.flaskenv",
+            "stage": "filter"
+          },
+          {
+            "code": "EMPTY",
+            "path": "tests/test_apps/blueprintapp/apps/__init__.py",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "tests/test_apps/blueprintapp/apps/admin/static/css/test.css",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "tests/test_apps/blueprintapp/apps/admin/templates/admin/index.html",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "tests/test_apps/blueprintapp/apps/frontend/templates/frontend/index.html",
+            "stage": "filter"
+          },
+          {
+            "code": "EMPTY",
+            "path": "tests/test_apps/cliapp/__init__.py",
+            "stage": "filter"
+          },
+          {
+            "code": "EMPTY",
+            "path": "tests/test_apps/cliapp/inner1/inner2/__init__.py",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "uv.lock",
+            "stage": "filter"
+          }
+        ],
+        "text_only": 105,
+        "tree_complete": true
+      },
+      "edges": 4833,
+      "files": [
+        [
+          ".devcontainer/devcontainer.json",
+          17,
+          "b8fdd479fae20d10e0563d343d4a8e3fa728a88288ef8b24e9e9c761f1e00dc6",
+          "text_only"
+        ],
+        [
+          ".github/ISSUE_TEMPLATE/bug-report.md",
+          27,
+          "d4828e11051d02342734b905c78ae9dfc2f611f7a373d9fd3c4cdf8895849388",
+          "text_only"
+        ],
+        [
+          ".github/ISSUE_TEMPLATE/config.yml",
+          11,
+          "93fe05b934a1bc6f1537b211af1695401926b01e239b152449ed623f2258fe51",
+          "text_only"
+        ],
+        [
+          ".github/ISSUE_TEMPLATE/feature-request.md",
+          15,
+          "09f7166294a022f7926f32a0c3a785706b3e777f53586dd2cfdf07ee172410b6",
+          "text_only"
+        ],
+        [
+          ".github/pull_request_template.md",
+          25,
+          "f92d7fa6366d19dfed8f7b49e753c506c39bb17e23f0908da9dea408f0f07800",
+          "text_only"
+        ],
+        [
+          ".github/workflows/lock.yaml",
+          24,
+          "1539cb23c54fc10e2b49a3a69c9df9d30ecd768351e9f24193e2d32213f78618",
+          "text_only"
+        ],
+        [
+          ".github/workflows/pre-commit.yaml",
+          25,
+          "43312d3b066890017f7ceecf46098c0bf841b1a9b8bf028231736a7afe46d7bb",
+          "text_only"
+        ],
+        [
+          ".github/workflows/publish.yaml",
+          58,
+          "1591dce0b0b353deed5908511daa41424356866c2b5cf869e6a42311d32f294e",
+          "text_only"
+        ],
+        [
+          ".github/workflows/tests.yaml",
+          52,
+          "eec391131b087010c365426c22579848fbca054a1bd18908034777cffb2dd085",
+          "text_only"
+        ],
+        [
+          ".pre-commit-config.yaml",
+          18,
+          "e7e7ef2341f53466b193fac0ce7f51bc7ed76b72375cd4348c795f4c00ef32eb",
+          "text_only"
+        ],
+        [
+          ".readthedocs.yaml",
+          10,
+          "86214302cbc2ec1e25b78876a17947b130c43e08185cae6c67f0c9eb1d9eb9c4",
+          "text_only"
+        ],
+        [
+          "CHANGES.rst",
+          1624,
+          "792e2506b6fd603fba8fcbacbfa61153249cd16eee3a22edfc27911709ee4b42",
+          "text_only"
+        ],
+        [
+          "LICENSE.txt",
+          28,
+          "489a8e1108509ed98a37bb983e11e0f7e1d31f0bd8f99a79c8448e7ff37d07ea",
+          "text_only"
+        ],
+        [
+          "README.md",
+          53,
+          "1f2de14735b1ee9d3a342fa7c5d5e87b95727276c0a56c8a9d77221f37880602",
+          "text_only"
+        ],
+        [
+          "docs/api.rst",
+          717,
+          "08650a7a23f8b2f0ca46f52f66c79ae578fe105b33a6ee541c20bc6aa70e52c9",
+          "text_only"
+        ],
+        [
+          "docs/appcontext.rst",
+          147,
+          "6ed25a4ff0d4de95f09173e675117daa1012b3fc8776a94799ff5e60ef5725a7",
+          "text_only"
+        ],
+        [
+          "docs/async-await.rst",
+          125,
+          "d8ccc9c865191b6465eb45e421af4a4c89372fcf9f7251ba5b0b99f54fe55a5e",
+          "text_only"
+        ],
+        [
+          "docs/blueprints.rst",
+          315,
+          "0efbff2912d81e24df4e1d9400657a153cbbfe93c9d3035a6e51ae6ba2d34734",
+          "text_only"
+        ],
+        [
+          "docs/changes.rst",
+          4,
+          "94c7e3657f8795af8f66d20fb6208f83df46bce9cab9b82d2c16ad961a87f7e0",
+          "text_only"
+        ],
+        [
+          "docs/cli.rst",
+          556,
+          "e8e5e9b220a5159e9c9c8b413de499aa5a51cd0ca487681e2352bbdf6f9b0cda",
+          "text_only"
+        ],
+        [
+          "docs/conf.py",
+          101,
+          "a9732cff1ca5ee0420bc5f656df105c32cea32389033742c8f46dffab3b435cd",
+          "parsed"
+        ],
+        [
+          "docs/contributing.rst",
+          8,
+          "cdc14281501dd108702e0c779c2ea2a7f2635e66a19738bc4ff93d5149fd9da6",
+          "text_only"
+        ],
+        [
+          "docs/debugging.rst",
+          99,
+          "09bf141a35b5dd6ee45531bb77d9af7bfb94b46c8c8c11f36c26317de07e7b0c",
+          "text_only"
+        ],
+        [
+          "docs/deploying/apache-httpd.rst",
+          66,
+          "676271e9f5f3b317eb282a8b3888d502813e58e8247791d7a56210e6194d4728",
+          "text_only"
+        ],
+        [
+          "docs/deploying/asgi.rst",
+          27,
+          "794272b10a80d1ff9e700b19c365ae969c94043d0aff2c0555c8fb78c9e837fe",
+          "text_only"
+        ],
+        [
+          "docs/deploying/eventlet.rst",
+          80,
+          "21f5d3c174c8a99672f97830b6dc5b9c84aada11873598d11f4f98de822ea9c2",
+          "text_only"
+        ],
+        [
+          "docs/deploying/gevent.rst",
+          80,
+          "e542fb5acda27dda113082a4caaaf3bc6b029c3e6f7671611a35905a9740c077",
+          "text_only"
+        ],
+        [
+          "docs/deploying/gunicorn.rst",
+          130,
+          "653799579fa07e492b14c8549f9be00b82be817d0b22a65b1f6fd3b74a8ec484",
+          "text_only"
+        ],
+        [
+          "docs/deploying/index.rst",
+          79,
+          "2608f551ae1583260af8248c963db3e78cc71d736c17beb57239aa4e6920d63c",
+          "text_only"
+        ],
+        [
+          "docs/deploying/mod_wsgi.rst",
+          94,
+          "852707fa7eac584cc0715d1bd5dca3d531b4a2688a2c30241db7b7aff27a652d",
+          "text_only"
+        ],
+        [
+          "docs/deploying/nginx.rst",
+          69,
+          "baae442b157057d9f331ef8c2de16065cf3de2e5d6f9b0448e8f74912612e666",
+          "text_only"
+        ],
+        [
+          "docs/deploying/proxy_fix.rst",
+          33,
+          "d7da21c812c72a8a8b3d8c74240df3593f626c3b285f64488d4dc81365a4b855",
+          "text_only"
+        ],
+        [
+          "docs/deploying/uwsgi.rst",
+          145,
+          "82668e3aa6927b0a88bd5b6e5da06ea6852877e5cd7fe4c02520eb33f61494d0",
+          "text_only"
+        ],
+        [
+          "docs/deploying/waitress.rst",
+          75,
+          "7b8969c54e098fba0166cff4b0942f8d1b97764f7a9a55c6b56415137bb9bdbe",
+          "text_only"
+        ],
+        [
+          "docs/design.rst",
+          228,
+          "f30b92ea13bf767cb087559763489431635015bb6dd13937174f76b9121685e0",
+          "text_only"
+        ],
+        [
+          "docs/errorhandling.rst",
+          523,
+          "c70de929b0db0e71713336d6bc112519934488543c245afc8c387a340f48d32a",
+          "text_only"
+        ],
+        [
+          "docs/extensiondev.rst",
+          304,
+          "f430c2d64bd2e6e6bc3a45ba165ec6ea66f7f29e17d3cda82eff77d3679a99cf",
+          "text_only"
+        ],
+        [
+          "docs/extensions.rst",
+          48,
+          "ccf9b1eb72261ba34b9dd76a483ee3979091916bab0d3b79f7fe4667f418d42d",
+          "text_only"
+        ],
+        [
+          "docs/index.rst",
+          89,
+          "65e5eb6737b10c569c6caa6ada73737bc36e6bf0017da5fbc625d1415db5ebda",
+          "text_only"
+        ],
+        [
+          "docs/installation.rst",
+          144,
+          "e64eca82360fb0fcae6d818918fd80ee679e09bea3c5c21901e69ca6f0306265",
+          "text_only"
+        ],
+        [
+          "docs/license.rst",
+          5,
+          "1e07e9c25f2618a040560b70e63f42259eab24e558d0f3532e6163d751cb4eea",
+          "text_only"
+        ],
+        [
+          "docs/lifecycle.rst",
+          168,
+          "e056e80bc5cbe46cf616c335b08fc0fd6aad513f3fb1f8fe2d02807dfe0c504c",
+          "text_only"
+        ],
+        [
+          "docs/logging.rst",
+          183,
+          "97296444d10794b4a8329f7ce662f46d7d2f221a870b1419ffb065bbf2c2cddc",
+          "text_only"
+        ],
+        [
+          "docs/patterns/appdispatch.rst",
+          189,
+          "4667bfc0b00ef6cc5a45f6e5ec2f55a585dbe611bea9a4041928b5d6ad7f7935",
+          "text_only"
+        ],
+        [
+          "docs/patterns/appfactories.rst",
+          118,
+          "af73c96a28f1343bafb20832691088ab5600b67e4af51d79a23dfaabddfa293a",
+          "text_only"
+        ],
+        [
+          "docs/patterns/caching.rst",
+          16,
+          "69f3d64582f923c04eb89dfd4112bef1173d0a5352b94832c891cb36633bafe1",
+          "text_only"
+        ],
+        [
+          "docs/patterns/celery.rst",
+          242,
+          "d38d301a9a97ffba6fbc3d10269c0c07afb9e9974fdc04115abfafb3a3dbd9de",
+          "text_only"
+        ],
+        [
+          "docs/patterns/deferredcallbacks.rst",
+          44,
+          "b9d44479bb2af5827b5ee0a953ab3138db11dda8d1cd7ada68963b55b5031adf",
+          "text_only"
+        ],
+        [
+          "docs/patterns/favicon.rst",
+          56,
+          "e05bec2581b68fb72e992de5fbde3203bfc75e4a71611eb1fab8eb1cdda5f69b",
+          "text_only"
+        ],
+        [
+          "docs/patterns/fileuploads.rst",
+          182,
+          "1db4e08f5a4435abb41946314bb35d5d0b3e86723db02961ba5bd8f9f9f9a556",
+          "text_only"
+        ],
+        [
+          "docs/patterns/flashing.rst",
+          148,
+          "5802f174e23a0392bee1e52bdc90ea6c6d658cc74a6f6401e174661aa2a7c01f",
+          "text_only"
+        ],
+        [
+          "docs/patterns/index.rst",
+          40,
+          "e41c5117727b09d67aac1f6917e810484c82ae467f2c9c77bc19e300ed948c9d",
+          "text_only"
+        ],
+        [
+          "docs/patterns/javascript.rst",
+          259,
+          "c6939c32456acd057ebbf036de40d2d75cba7904d39f18a772270795a7fa41be",
+          "text_only"
+        ],
+        [
+          "docs/patterns/jquery.rst",
+          6,
+          "3bf6ce863472c428f9c3ce23f542b3e8b95ddc7bce64d6a60bd8ca2b93293656",
+          "text_only"
+        ],
+        [
+          "docs/patterns/lazyloading.rst",
+          109,
+          "cddcdbf43a1c32ff59d890672cf568770e837f53ff8879f62a5796f3e34c5087",
+          "text_only"
+        ],
+        [
+          "docs/patterns/methodoverrides.rst",
+          42,
+          "d5a7d8b280a4e61016ee4be39e8c15e5b209076720e9235b357e48473fa07a56",
+          "text_only"
+        ],
+        [
+          "docs/patterns/mongoengine.rst",
+          103,
+          "b6498afc2e8264b89baae93b49d308bfa868d1ea61019ea14fa07f744c7244a7",
+          "text_only"
+        ],
+        [
+          "docs/patterns/packages.rst",
+          133,
+          "230814a0edf6512b81e94442924fbadc7299d4b3a09d9ae70e95bfbd6f352f8c",
+          "text_only"
+        ],
+        [
+          "docs/patterns/requestchecksum.rst",
+          55,
+          "de35760b81ceb3a402fba66ff4d899aa1efcfdf4f240ce3a075ea3b123aa4a3e",
+          "text_only"
+        ],
+        [
+          "docs/patterns/singlepageapplications.rst",
+          24,
+          "363abbdf6ee25f665e6e4ed86da02ba3d79b730f623be082647789123fd2d208",
+          "text_only"
+        ],
+        [
+          "docs/patterns/sqlalchemy.rst",
+          214,
+          "5bfb2f4d3899caee383b8f39b06689dc3d124808ad99b539a2fc73601508613c",
+          "text_only"
+        ],
+        [
+          "docs/patterns/sqlite3.rst",
+          147,
+          "6ee6fcaa12dcf1ce11b3883d1e4d1a0f1a413958679649da5ac0ce9d3b06b533",
+          "text_only"
+        ],
+        [
+          "docs/patterns/streaming.rst",
+          85,
+          "8c647dcfaee32f938d8d58fcc23e67a9c1fdb9b56c07ac714c49018696ae799b",
+          "text_only"
+        ],
+        [
+          "docs/patterns/subclassing.rst",
+          17,
+          "5f7e400c7970951eb104df5a2d9613c8986a3b05c16bf622d7d1a6ddc69d720b",
+          "text_only"
+        ],
+        [
+          "docs/patterns/templateinheritance.rst",
+          68,
+          "f41b40dea855682d9435edf0ff3a27b5f4267492325b8ba447c419e649373e70",
+          "text_only"
+        ],
+        [
+          "docs/patterns/urlprocessors.rst",
+          126,
+          "816aa72b588023fbed0f46986cd413132040b8d0a144596781cd3c2fd2a865e5",
+          "text_only"
+        ],
+        [
+          "docs/patterns/viewdecorators.rst",
+          171,
+          "2e461ba65df1ba86c01b49f20b5c118d75544796ba637c8bebe8c4789c761144",
+          "text_only"
+        ],
+        [
+          "docs/patterns/wtforms.rst",
+          126,
+          "a76dc636a5c9adbc57f587c6060645aa01ac5ac89c4ff793a5ad340f2fe5cbb0",
+          "text_only"
+        ],
+        [
+          "docs/quickstart.rst",
+          905,
+          "7edf2b08a926b08149ba13d9d8124431244568b9de06791aeefff44d39491071",
+          "text_only"
+        ],
+        [
+          "docs/reqcontext.rst",
+          243,
+          "af99d77d335c3dc83603634ff14405e277d562df4e0f28f1f18073b40c9e533a",
+          "text_only"
+        ],
+        [
+          "docs/server.rst",
+          115,
+          "597030d2b5189314f3998d74de85c369f6f0bf4b5bcd2923f5d0c925f66951e9",
+          "text_only"
+        ],
+        [
+          "docs/shell.rst",
+          100,
+          "10a86c0b756ee35d77620867255ecc658e05525aba9b987be153dccc607a4dab",
+          "text_only"
+        ],
+        [
+          "docs/signals.rst",
+          167,
+          "b5c0e6bb0ec158aa9cf2bcbca49ed0090c5c0942bb4da7a7578af27d01262f84",
+          "text_only"
+        ],
+        [
+          "docs/templating.rst",
+          229,
+          "6b4812ce69bebba715fe7e0b3da4ecb7c2ea2e41bbe622d54ed192c5bc5a730d",
+          "text_only"
+        ],
+        [
+          "docs/testing.rst",
+          319,
+          "b7b2c4780508802da18543ec8d1f9fe8a155d26144995ed38b13d39d568c0818",
+          "text_only"
+        ],
+        [
+          "docs/tutorial/blog.rst",
+          336,
+          "e38d7c41b6cfc3a20ade1f8318ba2a48e6e658ea0be93f5ff4523868e7e83ee4",
+          "text_only"
+        ],
+        [
+          "docs/tutorial/database.rst",
+          219,
+          "1bf708854ef39ef20e7854f484c134855a6ff2f2d120d954db9f7e17def54e7f",
+          "text_only"
+        ],
+        [
+          "docs/tutorial/factory.rst",
+          162,
+          "47d67dbd5278da36613b7c045a35fc5744563d222d9c4b871c0c07901a844f45",
+          "text_only"
+        ],
+        [
+          "docs/tutorial/index.rst",
+          64,
+          "c97b064670686bbb002a720174cbf5feaaa5c615fa317c1cbb901bb214eb81ac",
+          "text_only"
+        ],
+        [
+          "docs/tutorial/install.rst",
+          89,
+          "452b569b3673147eb0af5d1e187a5bfa083d6a90fcb25163611c9a90f437d9f1",
+          "text_only"
+        ],
+        [
+          "docs/tutorial/layout.rst",
+          110,
+          "6b1c0b4e5c08d296703c26dd642dbed4097e0745b44d6d175e2a5debd0eed3fd",
+          "text_only"
+        ],
+        [
+          "docs/tutorial/next.rst",
+          38,
+          "035d30c638eb8e2596738efd8033d370bc6642e357d43b24c104b9cba4761ad5",
+          "text_only"
+        ],
+        [
+          "docs/tutorial/static.rst",
+          72,
+          "233079012d511e3640b35abfe69014e2cab668027e3ade0e31deb03350f6157b",
+          "text_only"
+        ],
+        [
+          "docs/tutorial/templates.rst",
+          187,
+          "3d06b3eeb8bc02a6e30ed95fd579dc4e0fcf59986ecac7f3181648f5611a5f7f",
+          "text_only"
+        ],
+        [
+          "docs/tutorial/tests.rst",
+          559,
+          "2fd6e84543d49346d504d87e17e99e0969b5848e9932f6f2118445cfdb08a374",
+          "text_only"
+        ],
+        [
+          "docs/tutorial/views.rst",
+          305,
+          "7f1856b2432fb9ae865063d1b441fb1f41cabc09f09296ca755ee9152ed2d9af",
+          "text_only"
+        ],
+        [
+          "docs/views.rst",
+          324,
+          "225deb1feed5e285a23c151c1ffd9ae7be3106b436f94d2f3f179c2b438b01d6",
+          "text_only"
+        ],
+        [
+          "docs/web-security.rst",
+          316,
+          "75044a9c1f605be3b1914094c019fd4e89316e56fa60f7fcd11929d9b5da3acc",
+          "text_only"
+        ],
+        [
+          "examples/celery/README.md",
+          27,
+          "c31bd98ee22d28e11f183815dfe5727342260d0582a3a5e89ab552c5611d34c8",
+          "text_only"
+        ],
+        [
+          "examples/celery/make_celery.py",
+          4,
+          "ff32ebf85ef8791fc07177ffe2dad6020fad34a4a57831d37a8bd8531f6e6707",
+          "parsed"
+        ],
+        [
+          "examples/celery/pyproject.toml",
+          17,
+          "00d27458e466294e03bd3be48bfb8c436be5f9bd49cee885e2fb2d88f2b684b5",
+          "text_only"
+        ],
+        [
+          "examples/celery/requirements.txt",
+          58,
+          "96eaefbbd532b79f687e17d0418807257cddf6f9c1d15aad0b11683ebf23a382",
+          "text_only"
+        ],
+        [
+          "examples/celery/src/task_app/__init__.py",
+          39,
+          "172de995eb076d7ea1911f20bf4c2fcb72dbc3d7eee3e5796c4cdfa2dfd486ab",
+          "parsed"
+        ],
+        [
+          "examples/celery/src/task_app/tasks.py",
+          23,
+          "d2c365c8ed2f5abf0b5b109361ebe58941559b7d67e57f96d6a6b7bd69970364",
+          "parsed"
+        ],
+        [
+          "examples/celery/src/task_app/views.py",
+          38,
+          "cb9f3c9ebbb359bae6d49f55fd717700062691d2be60f1700e2abf7060082704",
+          "parsed"
+        ],
+        [
+          "examples/javascript/LICENSE.txt",
+          28,
+          "489a8e1108509ed98a37bb983e11e0f7e1d31f0bd8f99a79c8448e7ff37d07ea",
+          "text_only"
+        ],
+        [
+          "examples/javascript/README.rst",
+          48,
+          "a420f6bb103403a97f5568e92082263827618b639ae62aaefdb5076f9377bff0",
+          "text_only"
+        ],
+        [
+          "examples/javascript/js_example/__init__.py",
+          5,
+          "ea2307cfd406f1b66de1537bc11eecc7d9ff2bf098b65befbe52e99a52ca2b09",
+          "parsed"
+        ],
+        [
+          "examples/javascript/js_example/views.py",
+          18,
+          "221cbb10e105b7463f25e0f296da6efc4db0346f49c6127f07168f283b3e70ca",
+          "parsed"
+        ],
+        [
+          "examples/javascript/pyproject.toml",
+          33,
+          "2efeb4bc2175dd05aa6452dd11ed761cbeb278bb3ce1de6aca2ed0caf29ce12a",
+          "text_only"
+        ],
+        [
+          "examples/javascript/tests/conftest.py",
+          15,
+          "aff1ac8ea5b7c6e4d7adf67a0eae5c13cbb9adf38e1a2434e6cc7e6824c56b11",
+          "parsed"
+        ],
+        [
+          "examples/javascript/tests/test_js_example.py",
+          27,
+          "52a0ce22402bb671b391cd278c2ab0865d2d5f9d6daf8d4387ef23337f0a026f",
+          "parsed"
+        ],
+        [
+          "examples/tutorial/LICENSE.txt",
+          28,
+          "489a8e1108509ed98a37bb983e11e0f7e1d31f0bd8f99a79c8448e7ff37d07ea",
+          "text_only"
+        ],
+        [
+          "examples/tutorial/README.rst",
+          68,
+          "e6c7aa25f5a857ce3b30c0b2a2d0d7a25bbf0f1c96d700e1bad2868c7ea231f5",
+          "text_only"
+        ],
+        [
+          "examples/tutorial/flaskr/__init__.py",
+          51,
+          "ecfe54451a0cb1cfb8aac26d0f65bdfc4b1fc5ccd7148f4ad38829a8ba26f03a",
+          "parsed"
+        ],
+        [
+          "examples/tutorial/flaskr/auth.py",
+          116,
+          "a5ed5eaa05c6f6ee3e5bdb07b9e657a6e9320a115a68fd74b1cb4ac646680167",
+          "parsed"
+        ],
+        [
+          "examples/tutorial/flaskr/blog.py",
+          125,
+          "c49c5f6e3db32d74bfac13633fd328ec904cb7159d76ca78f6956432076c1fd7",
+          "parsed"
+        ],
+        [
+          "examples/tutorial/flaskr/db.py",
+          56,
+          "700f9d0a455bf79c9bf6de4f2784f13b96256faea19c15ddee71fb7957e14c31",
+          "parsed"
+        ],
+        [
+          "examples/tutorial/pyproject.toml",
+          40,
+          "8ea666f85481f44bc7a5cef54e39ab939f92f5f2cb576f9a6b959866a3fac0aa",
+          "text_only"
+        ],
+        [
+          "examples/tutorial/tests/conftest.py",
+          62,
+          "2778b7c035d917bb0909ec6ee2f9d61ccba030ff8ae635ff65a52c133ec5afca",
+          "parsed"
+        ],
+        [
+          "examples/tutorial/tests/test_auth.py",
+          69,
+          "cbbe178c9980d8499561d8eae72f01b8abeead2fa10c9d5f71427da4af38a938",
+          "parsed"
+        ],
+        [
+          "examples/tutorial/tests/test_blog.py",
+          83,
+          "a4c01c486e86aed522c3ade398bf4016f6ef59bbada2c7c5f69eb55ce297877c",
+          "parsed"
+        ],
+        [
+          "examples/tutorial/tests/test_db.py",
+          29,
+          "324baea21b981575b4e6d92b6517f21ec2ad86a6138010863a9fcfb4f984e649",
+          "parsed"
+        ],
+        [
+          "examples/tutorial/tests/test_factory.py",
+          12,
+          "1906cfed379afe315b6ad7db3c71c951ac87c53b57b28b04b5b6c84df2a79e01",
+          "parsed"
+        ],
+        [
+          "pyproject.toml",
+          275,
+          "e14476b8d0cadf862b25eee62f63793db0cf941a96cb8b8a9eaee6ce2a70c4f6",
+          "text_only"
+        ],
+        [
+          "src/flask/__init__.py",
+          61,
+          "987bc937d4b0b65d510ed8c2a82218c889e22bf499fe5fe1a94ca73b382927da",
+          "parsed"
+        ],
+        [
+          "src/flask/__main__.py",
+          3,
+          "6d8b7d7846a845059d7a3107143f11131f63c5511d669b44085b15ec5e3d2279",
+          "parsed"
+        ],
+        [
+          "src/flask/app.py",
+          1536,
+          "5c6aa0151b0b8018732280761d27eda0c4c83378630e21faadd57b73783720a7",
+          "parsed"
+        ],
+        [
+          "src/flask/blueprints.py",
+          128,
+          "a79404da5635f0622d6ddaff44a46967c0e8d7b8343ef4062206644940e15f69",
+          "parsed"
+        ],
+        [
+          "src/flask/cli.py",
+          1135,
+          "3df87bdbe07196fa07d101c20ce7351ef5c6ecaab95deb5fdf3ccdcf690d4879",
+          "parsed"
+        ],
+        [
+          "src/flask/ctx.py",
+          449,
+          "b0f2b36a1aad831692eced32f44fcdcd424d503c930fa3381a40eb56ed9f5376",
+          "parsed"
+        ],
+        [
+          "src/flask/debughelpers.py",
+          178,
+          "3c6203852b56fde7d18e969adf31c8a68fa1b52b49391e35229dce2563d8070a",
+          "parsed"
+        ],
+        [
+          "src/flask/globals.py",
+          51,
+          "5dd419992b4198f22cf2df77b63c7aa4eec19b78286c068e3569057141da19ab",
+          "parsed"
+        ],
+        [
+          "src/flask/helpers.py",
+          641,
+          "ac96607bbfc9dbcf09d5442fe7e90d7f8a046b0df7d8f3fc3535b44112016d71",
+          "parsed"
+        ],
+        [
+          "src/flask/json/__init__.py",
+          170,
+          "84b351f3df296aaa1e7dd78086b69ae70c89cbe6e6441da4d9d578120572d99f",
+          "parsed"
+        ],
+        [
+          "src/flask/json/provider.py",
+          215,
+          "e62984cd8e478d5d87a1456b41b24ba970b330da595df0f46355ea74b5765c10",
+          "parsed"
+        ],
+        [
+          "src/flask/json/tag.py",
+          327,
+          "0e168dc2e20e85db7647be28382f58e19f19a6bc4562245be5d50fe5bcb220dc",
+          "parsed"
+        ],
+        [
+          "src/flask/logging.py",
+          79,
+          "f2c33758c4ee6e2d5c05bd9cfe53e45a937427c74c02aae029160b2e2d5d0952",
+          "parsed"
+        ],
+        [
+          "src/flask/sansio/README.md",
+          6,
+          "fb45f5b440a78a59b3d5ca20c7e621370e5dee0b8aec62ababf0c45763b3954d",
+          "text_only"
+        ],
+        [
+          "src/flask/sansio/app.py",
+          964,
+          "e446f1c0739c86072966a4326a503dbf20c1a299273af0e0e815705c5c850f6b",
+          "parsed"
+        ],
+        [
+          "src/flask/sansio/blueprints.py",
+          632,
+          "4ea7beec4919fad6d67219bc883a027c3f38f1fd3fde72efe8d3637883ef1f03",
+          "parsed"
+        ],
+        [
+          "src/flask/sansio/scaffold.py",
+          792,
+          "c120125d8745456266a9c2f45eaf93ecdf8f0d55128851af8cef643d9839f1b9",
+          "parsed"
+        ],
+        [
+          "src/flask/sessions.py",
+          399,
+          "76ebd81a608687f1f772032ecb6a1e4a3ac2b02bcbca517808128e5e9374426b",
+          "parsed"
+        ],
+        [
+          "src/flask/signals.py",
+          17,
+          "57b94c530c3b0aa809d93854067d4f89ab59b506a73b2b7b399a6ed86648fb7e",
+          "parsed"
+        ],
+        [
+          "src/flask/templating.py",
+          219,
+          "207b1db05f9e0493c2244d0024b0a2d558619f2b4e19dcc70a7df24e1cfcedce",
+          "parsed"
+        ],
+        [
+          "src/flask/testing.py",
+          298,
+          "cf30bb5f184158e3fd1faf7b215ff8486ecb8372f36f93d68b210ff77fca4171",
+          "parsed"
+        ],
+        [
+          "src/flask/typing.py",
+          93,
+          "2fe2f9b768ca812d1a3a65618a843fca5a9c8225459c0eb2c4ef912cd86af865",
+          "parsed"
+        ],
+        [
+          "src/flask/views.py",
+          191,
+          "c73271ea826a18495386d12085937b65018cc394c3172b91c5491e73046e0280",
+          "parsed"
+        ],
+        [
+          "src/flask/wrappers.py",
+          257,
+          "8d492fe2655e93622ae21c3177846faab20c6faf41bf43c49438162e6779391a",
+          "parsed"
+        ],
+        [
+          "tests/conftest.py",
+          128,
+          "ea0734fd65cf1fd22670f2d525bbdf9936bc2a2c6bd67a9b40a3a2edcc87d8d3",
+          "parsed"
+        ],
+        [
+          "tests/static/config.json",
+          4,
+          "28d7be9c2566e893e5e2da9eec54951032b55485fefc36ab4d53fa97b271c981",
+          "text_only"
+        ],
+        [
+          "tests/templates/mail.txt",
+          1,
+          "f1ff63d4fc54a3f75e19bae926e0ddae28b5eaa13ec6d57d454ea660f544ffae",
+          "text_only"
+        ],
+        [
+          "tests/templates/nested/nested.txt",
+          1,
+          "efa3e5343b700d55a364c3c746506a497f798d8e767bf45664224a65f4569005",
+          "text_only"
+        ],
+        [
+          "tests/templates/non_escaping_template.txt",
+          8,
+          "a1bf0b2dc534994c5cd3e2eddee3d81b7c9be229dfc35c57284507576c0fe214",
+          "text_only"
+        ],
+        [
+          "tests/test_appctx.py",
+          209,
+          "4e40c0ab6c7b7bd04b9e286a329ffba7c32082969961176aa8c30a0eb78a7fb0",
+          "parsed"
+        ],
+        [
+          "tests/test_apps/blueprintapp/__init__.py",
+          9,
+          "87622ebc37bcfe87d81be1437e4b97a4c2a8341eb3df38461dd37a0b89db07d3",
+          "parsed"
+        ],
+        [
+          "tests/test_apps/blueprintapp/apps/admin/__init__.py",
+          20,
+          "5e849dc6984b0b3944ea687e40d96da9d5a9f42e32aa5b4035dedef4558ad83d",
+          "parsed"
+        ],
+        [
+          "tests/test_apps/blueprintapp/apps/admin/static/test.txt",
+          1,
+          "95c3e2ba78ba2d1febc399b1ca3466cfc88c7227e249236a3c5948ae62cace36",
+          "text_only"
+        ],
+        [
+          "tests/test_apps/blueprintapp/apps/frontend/__init__.py",
+          14,
+          "1630cefb5d073808e8b4164e4d910f69aee57a93eaee53debb575e7e7aabb83f",
+          "parsed"
+        ],
+        [
+          "tests/test_apps/cliapp/app.py",
+          3,
+          "b0c37142ff064f6d7f3ca21b8acec34a0657cf1a7c354178d5e3acc0879c7467",
+          "parsed"
+        ],
+        [
+          "tests/test_apps/cliapp/factory.py",
+          13,
+          "3a93cd69f200848e8ffef6b2abdaa5803fb5044981ab64297f8c7d6541820570",
+          "parsed"
+        ],
+        [
+          "tests/test_apps/cliapp/importerrorapp.py",
+          5,
+          "5ad812b09337f9699cd2b6aeebfd7d6f14045451de846b0503d746a34ce8a8c4",
+          "parsed"
+        ],
+        [
+          "tests/test_apps/cliapp/inner1/__init__.py",
+          3,
+          "d3885f0114c83025a754fb3a8582634946541c9aeb72fe4f90af27554a6d4c83",
+          "parsed"
+        ],
+        [
+          "tests/test_apps/cliapp/inner1/inner2/flask.py",
+          3,
+          "570567aafaf185348cffa097d904b964c44fe1a92c5ec82488b97e3d93dbab38",
+          "parsed"
+        ],
+        [
+          "tests/test_apps/cliapp/message.txt",
+          1,
+          "f41c9f8b6285b72bbd8f18a781c679d49741835c0ac49b5cd953768002e191de",
+          "text_only"
+        ],
+        [
+          "tests/test_apps/cliapp/multiapp.py",
+          4,
+          "0580225ea4edb705c2e412c5ac6bd27d659cc239f0243467a33eaa9ee74675fc",
+          "parsed"
+        ],
+        [
+          "tests/test_apps/helloworld/hello.py",
+          8,
+          "42722083156af9f3eb82e3a88403f4191b9dfcb5f9e1c3432e79f02827b0ccf1",
+          "parsed"
+        ],
+        [
+          "tests/test_apps/helloworld/wsgi.py",
+          1,
+          "c1d5a162364e71546a8a8b76eb7fba0381582b8546ad14189f6431e647b7a547",
+          "parsed"
+        ],
+        [
+          "tests/test_apps/subdomaintestmodule/__init__.py",
+          3,
+          "31e4dbd8ce53affded865990aea6a44db0bc46a0f44ee3fd6c14106f84a65cad",
+          "parsed"
+        ],
+        [
+          "tests/test_apps/subdomaintestmodule/static/hello.txt",
+          1,
+          "e4fbc4e56428293f5d5e439367adef7c6f45d22032b324e64935f4740e2e8902",
+          "text_only"
+        ],
+        [
+          "tests/test_async.py",
+          145,
+          "0a6a50bfd651581478abe8cda5c94aba6d70df35567a220aabc7ba08202d471c",
+          "parsed"
+        ],
+        [
+          "tests/test_basic.py",
+          1944,
+          "14f1b45df7cebd1c556c0b67e06a581b9ab316fe1d2415e724d287077484b65f",
+          "parsed"
+        ],
+        [
+          "tests/test_blueprints.py",
+          1046,
+          "63592f00e0151b8f4362fdae5fa231c42ca638cb4d2b94fabe216e39f3874142",
+          "parsed"
+        ],
+        [
+          "tests/test_cli.py",
+          702,
+          "bc9b456bcd5c8698f4a809ca9c5a595b8be47ac5f8f057442d6c78498b70e3f8",
+          "parsed"
+        ],
+        [
+          "tests/test_config.py",
+          250,
+          "09df8aec5f88df421fa5b47bd66ee4e3aef23384c7c36a1be191d24723caadd0",
+          "parsed"
+        ],
+        [
+          "tests/test_converters.py",
+          42,
+          "4f529ca6ee85a88c487a488807ff30cb8e4672307b9017f348174a67a5984347",
+          "parsed"
+        ],
+        [
+          "tests/test_helpers.py",
+          383,
+          "2fabfd1624e41150f0913431c5e37b71e69b26021e31920086acd6e773f6594a",
+          "parsed"
+        ],
+        [
+          "tests/test_instance_config.py",
+          111,
+          "26466b388aabecbce19f2122bf0631e964bb79fdab84eae4716fe488d71b3857",
+          "parsed"
+        ],
+        [
+          "tests/test_json.py",
+          346,
+          "f6c73c61a602ee3b8b87bfa90284fbc96e567b77c3a6d86c0e3919c5f12b64c6",
+          "parsed"
+        ],
+        [
+          "tests/test_json_tag.py",
+          86,
+          "019a2cd9b43245667b178e023dbd3541086f561677c32f06fa2eb85fd81aff65",
+          "parsed"
+        ],
+        [
+          "tests/test_logging.py",
+          98,
+          "311ea43751a836c3d585a40f08fa54a60d783a232aa50c5ea1225b689e9ac683",
+          "parsed"
+        ],
+        [
+          "tests/test_regression.py",
+          30,
+          "2749a17454a9aa8a610a2213d739046488af06fe742da1c06802d00ab28a3bf8",
+          "parsed"
+        ],
+        [
+          "tests/test_reqctx.py",
+          325,
+          "8c19e1468ed3360efccef5e5ea886377cfe5baf8bb259b34dc84ee993974a764",
+          "parsed"
+        ],
+        [
+          "tests/test_request.py",
+          70,
+          "4e9b4bb6fa9ec22285bf8c5004bec5a32d25b60ab1717acd38f98ed8f6ec63c4",
+          "parsed"
+        ],
+        [
+          "tests/test_session_interface.py",
+          28,
+          "d3990141744f27683503ffc17f46042b9fe0b10119c77e414ea47795079b7dba",
+          "parsed"
+        ],
+        [
+          "tests/test_signals.py",
+          181,
+          "eaa27de84a44ad1f1b0baa883ec7b76793ee0973362646a7f93ebb7d5e3b2abe",
+          "parsed"
+        ],
+        [
+          "tests/test_subclassing.py",
+          21,
+          "0d325f8099e38403287a0cd8f1e184884beb5c345ac894300f2aa469a04cbd10",
+          "parsed"
+        ],
+        [
+          "tests/test_templating.py",
+          451,
+          "d20c5f1f67fdc81ed0f9fdaf450b699fa9cb787e2eb1b40637b4c758a1e20e19",
+          "parsed"
+        ],
+        [
+          "tests/test_testing.py",
+          385,
+          "ebfc988c866b0be05c1b8447b6456600ac94523a4058616f0fcd422bfef4ef7e",
+          "parsed"
+        ],
+        [
+          "tests/test_user_error_handler.py",
+          295,
+          "f05213bb275e08d354bf9750eb3a37aeb8fc713a8beee7edcdd3078d11af9d60",
+          "parsed"
+        ],
+        [
+          "tests/test_views.py",
+          260,
+          "166328b1cef85fcd8f4336ac1c1a27e40444c9d26c54b46a1321fbfc11a4fca9",
+          "parsed"
+        ],
+        [
+          "tests/type_check/typing_app_decorators.py",
+          32,
+          "1236df0a3447c828b1401cc56a31f1b988d6a4aa4944e63bf678c5470e373859",
+          "parsed"
+        ],
+        [
+          "tests/type_check/typing_error_handler.py",
+          33,
+          "6ca69ec7b4813dfac97080cfb49b9c2d41acab44351e86620e337e1f25674604",
+          "parsed"
+        ],
+        [
+          "tests/type_check/typing_route.py",
+          112,
+          "4554c7c77994fdd2ba2a8c50756c418aba619707f3e951551f26e8e9fd37c72a",
+          "parsed"
+        ]
+      ],
+      "github_id": 596892,
+      "manifest_sha256": "10d48e5ee556efd03109b030df62fad1d113d52f6905d9dab8b0a191d035fe10",
+      "nodes": 2081,
+      "repo": "pallets/flask",
+      "sha": "2c1b30d0503cfb064f1cb252e6614a06915a362a",
+      "side": "target",
+      "status": "ready",
+      "tag": "3.1.2",
+      "tokens": 327513,
+      "unresolved": 3349,
+      "url": "https://github.com/pallets/flask",
+      "warnings": []
+    },
+    {
+      "channels": [
+        "exact",
+        "lexical",
+        "graph",
+        "vector"
+      ],
+      "chunks": 2598,
+      "coverage": {
+        "admitted": 184,
+        "counts": {
+          "EMPTY": 3,
+          "POSSIBLE_SECRET": 3,
+          "SENSITIVE_PATH": 1,
+          "UNSUPPORTED_TYPE": 43
+        },
+        "entries": 285,
+        "errors": 0,
+        "excluded": 50,
+        "outside": 0,
+        "parsed": 79,
+        "skips": [
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": ".devcontainer/on-create-command.sh",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": ".editorconfig",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": ".gitignore",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "docs/Makefile",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "docs/_static/debugger.png",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "docs/_static/flask-horizontal.png",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "docs/_static/flask-vertical.png",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "docs/_static/pycharm-run-config.png",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "docs/_static/shortcut-icon.png",
+            "stage": "filter"
+          },
+          {
+            "code": "POSSIBLE_SECRET",
+            "path": "docs/config.rst",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "docs/make.bat",
+            "stage": "filter"
+          },
+          {
+            "code": "POSSIBLE_SECRET",
+            "path": "docs/tutorial/deploy.rst",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "docs/tutorial/flaskr_edit.png",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "docs/tutorial/flaskr_index.png",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "docs/tutorial/flaskr_login.png",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "examples/celery/src/task_app/templates/index.html",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "examples/javascript/.gitignore",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "examples/javascript/js_example/templates/base.html",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "examples/javascript/js_example/templates/fetch.html",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "examples/javascript/js_example/templates/jquery.html",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "examples/javascript/js_example/templates/xhr.html",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "examples/tutorial/.gitignore",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "examples/tutorial/flaskr/schema.sql",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "examples/tutorial/flaskr/static/style.css",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "examples/tutorial/flaskr/templates/auth/login.html",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "examples/tutorial/flaskr/templates/auth/register.html",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "examples/tutorial/flaskr/templates/base.html",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "examples/tutorial/flaskr/templates/blog/create.html",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "examples/tutorial/flaskr/templates/blog/index.html",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "examples/tutorial/flaskr/templates/blog/update.html",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "examples/tutorial/tests/data.sql",
+            "stage": "filter"
+          },
+          {
+            "code": "POSSIBLE_SECRET",
+            "path": "src/flask/config.py",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "src/flask/py.typed",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "tests/static/config.toml",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "tests/static/index.html",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "tests/templates/_macro.html",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "tests/templates/context_template.html",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "tests/templates/escaping_template.html",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "tests/templates/simple_template.html",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "tests/templates/template_filter.html",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "tests/templates/template_test.html",
+            "stage": "filter"
+          },
+          {
+            "code": "SENSITIVE_PATH",
+            "path": "tests/test_apps/.env",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "tests/test_apps/.flaskenv",
+            "stage": "filter"
+          },
+          {
+            "code": "EMPTY",
+            "path": "tests/test_apps/blueprintapp/apps/__init__.py",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "tests/test_apps/blueprintapp/apps/admin/static/css/test.css",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "tests/test_apps/blueprintapp/apps/admin/templates/admin/index.html",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "tests/test_apps/blueprintapp/apps/frontend/templates/frontend/index.html",
+            "stage": "filter"
+          },
+          {
+            "code": "EMPTY",
+            "path": "tests/test_apps/cliapp/__init__.py",
+            "stage": "filter"
+          },
+          {
+            "code": "EMPTY",
+            "path": "tests/test_apps/cliapp/inner1/inner2/__init__.py",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "uv.lock",
+            "stage": "filter"
+          }
+        ],
+        "text_only": 105,
+        "tree_complete": true
+      },
+      "edges": 4820,
+      "files": [
+        [
+          ".devcontainer/devcontainer.json",
+          17,
+          "b8fdd479fae20d10e0563d343d4a8e3fa728a88288ef8b24e9e9c761f1e00dc6",
+          "text_only"
+        ],
+        [
+          ".github/ISSUE_TEMPLATE/bug-report.md",
+          27,
+          "d4828e11051d02342734b905c78ae9dfc2f611f7a373d9fd3c4cdf8895849388",
+          "text_only"
+        ],
+        [
+          ".github/ISSUE_TEMPLATE/config.yml",
+          11,
+          "93fe05b934a1bc6f1537b211af1695401926b01e239b152449ed623f2258fe51",
+          "text_only"
+        ],
+        [
+          ".github/ISSUE_TEMPLATE/feature-request.md",
+          15,
+          "09f7166294a022f7926f32a0c3a785706b3e777f53586dd2cfdf07ee172410b6",
+          "text_only"
+        ],
+        [
+          ".github/pull_request_template.md",
+          25,
+          "f92d7fa6366d19dfed8f7b49e753c506c39bb17e23f0908da9dea408f0f07800",
+          "text_only"
+        ],
+        [
+          ".github/workflows/lock.yaml",
+          24,
+          "1539cb23c54fc10e2b49a3a69c9df9d30ecd768351e9f24193e2d32213f78618",
+          "text_only"
+        ],
+        [
+          ".github/workflows/pre-commit.yaml",
+          25,
+          "35d6b1f4c197e49406987db8028610e0f2802f30cd7c12b2a31a03d6034d6fca",
+          "text_only"
+        ],
+        [
+          ".github/workflows/publish.yaml",
+          63,
+          "7ed47db08745cfc0d384c4e7a1a656e9800e615e230dc2c4816c9a4f7a141345",
+          "text_only"
+        ],
+        [
+          ".github/workflows/tests.yaml",
+          52,
+          "ecf83fefb221833c8345056e29c86ce4f84aceef95093dd98d6a64b85a1e2fc6",
+          "text_only"
+        ],
+        [
+          ".pre-commit-config.yaml",
+          18,
+          "88861bfb6708949a6ff41e7dfe00377772d4989da713a5c4734d1e02e9c62566",
+          "text_only"
+        ],
+        [
+          ".readthedocs.yaml",
+          10,
+          "86214302cbc2ec1e25b78876a17947b130c43e08185cae6c67f0c9eb1d9eb9c4",
+          "text_only"
+        ],
+        [
+          "CHANGES.rst",
+          1613,
+          "d4b56940bf288b5d0c279a0b776ed56be381daf6fc4af6f97e4ce80c68b1cf3d",
+          "text_only"
+        ],
+        [
+          "LICENSE.txt",
+          28,
+          "489a8e1108509ed98a37bb983e11e0f7e1d31f0bd8f99a79c8448e7ff37d07ea",
+          "text_only"
+        ],
+        [
+          "README.md",
+          51,
+          "d060638770cec3f80e00e6fea4d17286ea5b03ebda7ca83f78e29579ce1139ca",
+          "text_only"
+        ],
+        [
+          "docs/api.rst",
+          717,
+          "08650a7a23f8b2f0ca46f52f66c79ae578fe105b33a6ee541c20bc6aa70e52c9",
+          "text_only"
+        ],
+        [
+          "docs/appcontext.rst",
+          147,
+          "6ed25a4ff0d4de95f09173e675117daa1012b3fc8776a94799ff5e60ef5725a7",
+          "text_only"
+        ],
+        [
+          "docs/async-await.rst",
+          125,
+          "d8ccc9c865191b6465eb45e421af4a4c89372fcf9f7251ba5b0b99f54fe55a5e",
+          "text_only"
+        ],
+        [
+          "docs/blueprints.rst",
+          315,
+          "0efbff2912d81e24df4e1d9400657a153cbbfe93c9d3035a6e51ae6ba2d34734",
+          "text_only"
+        ],
+        [
+          "docs/changes.rst",
+          4,
+          "94c7e3657f8795af8f66d20fb6208f83df46bce9cab9b82d2c16ad961a87f7e0",
+          "text_only"
+        ],
+        [
+          "docs/cli.rst",
+          556,
+          "e8e5e9b220a5159e9c9c8b413de499aa5a51cd0ca487681e2352bbdf6f9b0cda",
+          "text_only"
+        ],
+        [
+          "docs/conf.py",
+          101,
+          "5cc05ed263dce7147b0768f6dfd06d58d5e5b34f38e64deb54c69123861d2887",
+          "parsed"
+        ],
+        [
+          "docs/contributing.rst",
+          8,
+          "e81589f13b108edf85c7f253366bc5727d8569938b0fe48ae788fc0ed26e06d1",
+          "text_only"
+        ],
+        [
+          "docs/debugging.rst",
+          99,
+          "09bf141a35b5dd6ee45531bb77d9af7bfb94b46c8c8c11f36c26317de07e7b0c",
+          "text_only"
+        ],
+        [
+          "docs/deploying/apache-httpd.rst",
+          66,
+          "676271e9f5f3b317eb282a8b3888d502813e58e8247791d7a56210e6194d4728",
+          "text_only"
+        ],
+        [
+          "docs/deploying/asgi.rst",
+          27,
+          "794272b10a80d1ff9e700b19c365ae969c94043d0aff2c0555c8fb78c9e837fe",
+          "text_only"
+        ],
+        [
+          "docs/deploying/eventlet.rst",
+          80,
+          "21f5d3c174c8a99672f97830b6dc5b9c84aada11873598d11f4f98de822ea9c2",
+          "text_only"
+        ],
+        [
+          "docs/deploying/gevent.rst",
+          80,
+          "e542fb5acda27dda113082a4caaaf3bc6b029c3e6f7671611a35905a9740c077",
+          "text_only"
+        ],
+        [
+          "docs/deploying/gunicorn.rst",
+          130,
+          "653799579fa07e492b14c8549f9be00b82be817d0b22a65b1f6fd3b74a8ec484",
+          "text_only"
+        ],
+        [
+          "docs/deploying/index.rst",
+          79,
+          "2608f551ae1583260af8248c963db3e78cc71d736c17beb57239aa4e6920d63c",
+          "text_only"
+        ],
+        [
+          "docs/deploying/mod_wsgi.rst",
+          94,
+          "852707fa7eac584cc0715d1bd5dca3d531b4a2688a2c30241db7b7aff27a652d",
+          "text_only"
+        ],
+        [
+          "docs/deploying/nginx.rst",
+          69,
+          "baae442b157057d9f331ef8c2de16065cf3de2e5d6f9b0448e8f74912612e666",
+          "text_only"
+        ],
+        [
+          "docs/deploying/proxy_fix.rst",
+          33,
+          "d7da21c812c72a8a8b3d8c74240df3593f626c3b285f64488d4dc81365a4b855",
+          "text_only"
+        ],
+        [
+          "docs/deploying/uwsgi.rst",
+          145,
+          "82668e3aa6927b0a88bd5b6e5da06ea6852877e5cd7fe4c02520eb33f61494d0",
+          "text_only"
+        ],
+        [
+          "docs/deploying/waitress.rst",
+          75,
+          "7b8969c54e098fba0166cff4b0942f8d1b97764f7a9a55c6b56415137bb9bdbe",
+          "text_only"
+        ],
+        [
+          "docs/design.rst",
+          228,
+          "50623cdef4a04bcce46713ed55b5229820b769ecce70ffa5304cea74fa087d74",
+          "text_only"
+        ],
+        [
+          "docs/errorhandling.rst",
+          523,
+          "c70de929b0db0e71713336d6bc112519934488543c245afc8c387a340f48d32a",
+          "text_only"
+        ],
+        [
+          "docs/extensiondev.rst",
+          304,
+          "f430c2d64bd2e6e6bc3a45ba165ec6ea66f7f29e17d3cda82eff77d3679a99cf",
+          "text_only"
+        ],
+        [
+          "docs/extensions.rst",
+          48,
+          "ccf9b1eb72261ba34b9dd76a483ee3979091916bab0d3b79f7fe4667f418d42d",
+          "text_only"
+        ],
+        [
+          "docs/index.rst",
+          88,
+          "7e1ea7c74a2d93df5b705dd53ebfe885785621ac30af8ab7bf5da3d27a637e50",
+          "text_only"
+        ],
+        [
+          "docs/installation.rst",
+          144,
+          "e64eca82360fb0fcae6d818918fd80ee679e09bea3c5c21901e69ca6f0306265",
+          "text_only"
+        ],
+        [
+          "docs/license.rst",
+          5,
+          "1e07e9c25f2618a040560b70e63f42259eab24e558d0f3532e6163d751cb4eea",
+          "text_only"
+        ],
+        [
+          "docs/lifecycle.rst",
+          168,
+          "e056e80bc5cbe46cf616c335b08fc0fd6aad513f3fb1f8fe2d02807dfe0c504c",
+          "text_only"
+        ],
+        [
+          "docs/logging.rst",
+          183,
+          "97296444d10794b4a8329f7ce662f46d7d2f221a870b1419ffb065bbf2c2cddc",
+          "text_only"
+        ],
+        [
+          "docs/patterns/appdispatch.rst",
+          189,
+          "4667bfc0b00ef6cc5a45f6e5ec2f55a585dbe611bea9a4041928b5d6ad7f7935",
+          "text_only"
+        ],
+        [
+          "docs/patterns/appfactories.rst",
+          118,
+          "af73c96a28f1343bafb20832691088ab5600b67e4af51d79a23dfaabddfa293a",
+          "text_only"
+        ],
+        [
+          "docs/patterns/caching.rst",
+          16,
+          "69f3d64582f923c04eb89dfd4112bef1173d0a5352b94832c891cb36633bafe1",
+          "text_only"
+        ],
+        [
+          "docs/patterns/celery.rst",
+          242,
+          "d38d301a9a97ffba6fbc3d10269c0c07afb9e9974fdc04115abfafb3a3dbd9de",
+          "text_only"
+        ],
+        [
+          "docs/patterns/deferredcallbacks.rst",
+          44,
+          "b9d44479bb2af5827b5ee0a953ab3138db11dda8d1cd7ada68963b55b5031adf",
+          "text_only"
+        ],
+        [
+          "docs/patterns/favicon.rst",
+          56,
+          "e05bec2581b68fb72e992de5fbde3203bfc75e4a71611eb1fab8eb1cdda5f69b",
+          "text_only"
+        ],
+        [
+          "docs/patterns/fileuploads.rst",
+          182,
+          "1db4e08f5a4435abb41946314bb35d5d0b3e86723db02961ba5bd8f9f9f9a556",
+          "text_only"
+        ],
+        [
+          "docs/patterns/flashing.rst",
+          148,
+          "5802f174e23a0392bee1e52bdc90ea6c6d658cc74a6f6401e174661aa2a7c01f",
+          "text_only"
+        ],
+        [
+          "docs/patterns/index.rst",
+          40,
+          "e41c5117727b09d67aac1f6917e810484c82ae467f2c9c77bc19e300ed948c9d",
+          "text_only"
+        ],
+        [
+          "docs/patterns/javascript.rst",
+          259,
+          "c6939c32456acd057ebbf036de40d2d75cba7904d39f18a772270795a7fa41be",
+          "text_only"
+        ],
+        [
+          "docs/patterns/jquery.rst",
+          6,
+          "3bf6ce863472c428f9c3ce23f542b3e8b95ddc7bce64d6a60bd8ca2b93293656",
+          "text_only"
+        ],
+        [
+          "docs/patterns/lazyloading.rst",
+          109,
+          "cddcdbf43a1c32ff59d890672cf568770e837f53ff8879f62a5796f3e34c5087",
+          "text_only"
+        ],
+        [
+          "docs/patterns/methodoverrides.rst",
+          42,
+          "d5a7d8b280a4e61016ee4be39e8c15e5b209076720e9235b357e48473fa07a56",
+          "text_only"
+        ],
+        [
+          "docs/patterns/mongoengine.rst",
+          103,
+          "b6498afc2e8264b89baae93b49d308bfa868d1ea61019ea14fa07f744c7244a7",
+          "text_only"
+        ],
+        [
+          "docs/patterns/packages.rst",
+          133,
+          "230814a0edf6512b81e94442924fbadc7299d4b3a09d9ae70e95bfbd6f352f8c",
+          "text_only"
+        ],
+        [
+          "docs/patterns/requestchecksum.rst",
+          55,
+          "de35760b81ceb3a402fba66ff4d899aa1efcfdf4f240ce3a075ea3b123aa4a3e",
+          "text_only"
+        ],
+        [
+          "docs/patterns/singlepageapplications.rst",
+          24,
+          "363abbdf6ee25f665e6e4ed86da02ba3d79b730f623be082647789123fd2d208",
+          "text_only"
+        ],
+        [
+          "docs/patterns/sqlalchemy.rst",
+          214,
+          "5bfb2f4d3899caee383b8f39b06689dc3d124808ad99b539a2fc73601508613c",
+          "text_only"
+        ],
+        [
+          "docs/patterns/sqlite3.rst",
+          147,
+          "6ee6fcaa12dcf1ce11b3883d1e4d1a0f1a413958679649da5ac0ce9d3b06b533",
+          "text_only"
+        ],
+        [
+          "docs/patterns/streaming.rst",
+          85,
+          "c21cc62e464fd92e7d37dc62a817d89d5684382b27b1c8613ad3c13bf09fa8ef",
+          "text_only"
+        ],
+        [
+          "docs/patterns/subclassing.rst",
+          17,
+          "5f7e400c7970951eb104df5a2d9613c8986a3b05c16bf622d7d1a6ddc69d720b",
+          "text_only"
+        ],
+        [
+          "docs/patterns/templateinheritance.rst",
+          68,
+          "f41b40dea855682d9435edf0ff3a27b5f4267492325b8ba447c419e649373e70",
+          "text_only"
+        ],
+        [
+          "docs/patterns/urlprocessors.rst",
+          126,
+          "816aa72b588023fbed0f46986cd413132040b8d0a144596781cd3c2fd2a865e5",
+          "text_only"
+        ],
+        [
+          "docs/patterns/viewdecorators.rst",
+          171,
+          "2e461ba65df1ba86c01b49f20b5c118d75544796ba637c8bebe8c4789c761144",
+          "text_only"
+        ],
+        [
+          "docs/patterns/wtforms.rst",
+          126,
+          "13e7666545c4ed60f7825fe9b5f9237da25d313da7da6ed39418b4f031adfb8c",
+          "text_only"
+        ],
+        [
+          "docs/quickstart.rst",
+          907,
+          "83570a5afab76fe943a31af107fff7aded3e6441babe24af870c04282e922685",
+          "text_only"
+        ],
+        [
+          "docs/reqcontext.rst",
+          243,
+          "af99d77d335c3dc83603634ff14405e277d562df4e0f28f1f18073b40c9e533a",
+          "text_only"
+        ],
+        [
+          "docs/server.rst",
+          115,
+          "1d6d170ccb09c2c7d4d062ea96dacd944461ae1e810be7a2a30e11f7bd40cd4b",
+          "text_only"
+        ],
+        [
+          "docs/shell.rst",
+          100,
+          "10a86c0b756ee35d77620867255ecc658e05525aba9b987be153dccc607a4dab",
+          "text_only"
+        ],
+        [
+          "docs/signals.rst",
+          167,
+          "b5c0e6bb0ec158aa9cf2bcbca49ed0090c5c0942bb4da7a7578af27d01262f84",
+          "text_only"
+        ],
+        [
+          "docs/templating.rst",
+          229,
+          "4cbda042253e832df9b95f57fe1d4e6767f076f98fbd25c5a802536d8279d642",
+          "text_only"
+        ],
+        [
+          "docs/testing.rst",
+          319,
+          "b7b2c4780508802da18543ec8d1f9fe8a155d26144995ed38b13d39d568c0818",
+          "text_only"
+        ],
+        [
+          "docs/tutorial/blog.rst",
+          336,
+          "e38d7c41b6cfc3a20ade1f8318ba2a48e6e658ea0be93f5ff4523868e7e83ee4",
+          "text_only"
+        ],
+        [
+          "docs/tutorial/database.rst",
+          219,
+          "1bf708854ef39ef20e7854f484c134855a6ff2f2d120d954db9f7e17def54e7f",
+          "text_only"
+        ],
+        [
+          "docs/tutorial/factory.rst",
+          162,
+          "47d67dbd5278da36613b7c045a35fc5744563d222d9c4b871c0c07901a844f45",
+          "text_only"
+        ],
+        [
+          "docs/tutorial/index.rst",
+          64,
+          "c97b064670686bbb002a720174cbf5feaaa5c615fa317c1cbb901bb214eb81ac",
+          "text_only"
+        ],
+        [
+          "docs/tutorial/install.rst",
+          89,
+          "452b569b3673147eb0af5d1e187a5bfa083d6a90fcb25163611c9a90f437d9f1",
+          "text_only"
+        ],
+        [
+          "docs/tutorial/layout.rst",
+          110,
+          "6b1c0b4e5c08d296703c26dd642dbed4097e0745b44d6d175e2a5debd0eed3fd",
+          "text_only"
+        ],
+        [
+          "docs/tutorial/next.rst",
+          38,
+          "035d30c638eb8e2596738efd8033d370bc6642e357d43b24c104b9cba4761ad5",
+          "text_only"
+        ],
+        [
+          "docs/tutorial/static.rst",
+          72,
+          "233079012d511e3640b35abfe69014e2cab668027e3ade0e31deb03350f6157b",
+          "text_only"
+        ],
+        [
+          "docs/tutorial/templates.rst",
+          187,
+          "3d06b3eeb8bc02a6e30ed95fd579dc4e0fcf59986ecac7f3181648f5611a5f7f",
+          "text_only"
+        ],
+        [
+          "docs/tutorial/tests.rst",
+          559,
+          "2fd6e84543d49346d504d87e17e99e0969b5848e9932f6f2118445cfdb08a374",
+          "text_only"
+        ],
+        [
+          "docs/tutorial/views.rst",
+          305,
+          "7f1856b2432fb9ae865063d1b441fb1f41cabc09f09296ca755ee9152ed2d9af",
+          "text_only"
+        ],
+        [
+          "docs/views.rst",
+          324,
+          "225deb1feed5e285a23c151c1ffd9ae7be3106b436f94d2f3f179c2b438b01d6",
+          "text_only"
+        ],
+        [
+          "docs/web-security.rst",
+          295,
+          "2ce100434afbdadc470a10b2718e14d0f25b20b62b00e81fd82354d12072da46",
+          "text_only"
+        ],
+        [
+          "examples/celery/README.md",
+          27,
+          "c31bd98ee22d28e11f183815dfe5727342260d0582a3a5e89ab552c5611d34c8",
+          "text_only"
+        ],
+        [
+          "examples/celery/make_celery.py",
+          4,
+          "ff32ebf85ef8791fc07177ffe2dad6020fad34a4a57831d37a8bd8531f6e6707",
+          "parsed"
+        ],
+        [
+          "examples/celery/pyproject.toml",
+          17,
+          "00d27458e466294e03bd3be48bfb8c436be5f9bd49cee885e2fb2d88f2b684b5",
+          "text_only"
+        ],
+        [
+          "examples/celery/requirements.txt",
+          58,
+          "96eaefbbd532b79f687e17d0418807257cddf6f9c1d15aad0b11683ebf23a382",
+          "text_only"
+        ],
+        [
+          "examples/celery/src/task_app/__init__.py",
+          39,
+          "172de995eb076d7ea1911f20bf4c2fcb72dbc3d7eee3e5796c4cdfa2dfd486ab",
+          "parsed"
+        ],
+        [
+          "examples/celery/src/task_app/tasks.py",
+          23,
+          "d2c365c8ed2f5abf0b5b109361ebe58941559b7d67e57f96d6a6b7bd69970364",
+          "parsed"
+        ],
+        [
+          "examples/celery/src/task_app/views.py",
+          38,
+          "cb9f3c9ebbb359bae6d49f55fd717700062691d2be60f1700e2abf7060082704",
+          "parsed"
+        ],
+        [
+          "examples/javascript/LICENSE.txt",
+          28,
+          "489a8e1108509ed98a37bb983e11e0f7e1d31f0bd8f99a79c8448e7ff37d07ea",
+          "text_only"
+        ],
+        [
+          "examples/javascript/README.rst",
+          48,
+          "a420f6bb103403a97f5568e92082263827618b639ae62aaefdb5076f9377bff0",
+          "text_only"
+        ],
+        [
+          "examples/javascript/js_example/__init__.py",
+          5,
+          "ea2307cfd406f1b66de1537bc11eecc7d9ff2bf098b65befbe52e99a52ca2b09",
+          "parsed"
+        ],
+        [
+          "examples/javascript/js_example/views.py",
+          18,
+          "221cbb10e105b7463f25e0f296da6efc4db0346f49c6127f07168f283b3e70ca",
+          "parsed"
+        ],
+        [
+          "examples/javascript/pyproject.toml",
+          33,
+          "2efeb4bc2175dd05aa6452dd11ed761cbeb278bb3ce1de6aca2ed0caf29ce12a",
+          "text_only"
+        ],
+        [
+          "examples/javascript/tests/conftest.py",
+          15,
+          "aff1ac8ea5b7c6e4d7adf67a0eae5c13cbb9adf38e1a2434e6cc7e6824c56b11",
+          "parsed"
+        ],
+        [
+          "examples/javascript/tests/test_js_example.py",
+          27,
+          "52a0ce22402bb671b391cd278c2ab0865d2d5f9d6daf8d4387ef23337f0a026f",
+          "parsed"
+        ],
+        [
+          "examples/tutorial/LICENSE.txt",
+          28,
+          "489a8e1108509ed98a37bb983e11e0f7e1d31f0bd8f99a79c8448e7ff37d07ea",
+          "text_only"
+        ],
+        [
+          "examples/tutorial/README.rst",
+          68,
+          "e6c7aa25f5a857ce3b30c0b2a2d0d7a25bbf0f1c96d700e1bad2868c7ea231f5",
+          "text_only"
+        ],
+        [
+          "examples/tutorial/flaskr/__init__.py",
+          51,
+          "ecfe54451a0cb1cfb8aac26d0f65bdfc4b1fc5ccd7148f4ad38829a8ba26f03a",
+          "parsed"
+        ],
+        [
+          "examples/tutorial/flaskr/auth.py",
+          116,
+          "a5ed5eaa05c6f6ee3e5bdb07b9e657a6e9320a115a68fd74b1cb4ac646680167",
+          "parsed"
+        ],
+        [
+          "examples/tutorial/flaskr/blog.py",
+          125,
+          "c49c5f6e3db32d74bfac13633fd328ec904cb7159d76ca78f6956432076c1fd7",
+          "parsed"
+        ],
+        [
+          "examples/tutorial/flaskr/db.py",
+          56,
+          "700f9d0a455bf79c9bf6de4f2784f13b96256faea19c15ddee71fb7957e14c31",
+          "parsed"
+        ],
+        [
+          "examples/tutorial/pyproject.toml",
+          40,
+          "8ea666f85481f44bc7a5cef54e39ab939f92f5f2cb576f9a6b959866a3fac0aa",
+          "text_only"
+        ],
+        [
+          "examples/tutorial/tests/conftest.py",
+          62,
+          "2778b7c035d917bb0909ec6ee2f9d61ccba030ff8ae635ff65a52c133ec5afca",
+          "parsed"
+        ],
+        [
+          "examples/tutorial/tests/test_auth.py",
+          69,
+          "cbbe178c9980d8499561d8eae72f01b8abeead2fa10c9d5f71427da4af38a938",
+          "parsed"
+        ],
+        [
+          "examples/tutorial/tests/test_blog.py",
+          83,
+          "a4c01c486e86aed522c3ade398bf4016f6ef59bbada2c7c5f69eb55ce297877c",
+          "parsed"
+        ],
+        [
+          "examples/tutorial/tests/test_db.py",
+          29,
+          "324baea21b981575b4e6d92b6517f21ec2ad86a6138010863a9fcfb4f984e649",
+          "parsed"
+        ],
+        [
+          "examples/tutorial/tests/test_factory.py",
+          12,
+          "1906cfed379afe315b6ad7db3c71c951ac87c53b57b28b04b5b6c84df2a79e01",
+          "parsed"
+        ],
+        [
+          "pyproject.toml",
+          280,
+          "0c34706feac458ebef42fbe753caf0bb4f9b6c75bf33dc5be030ffd8d319117a",
+          "text_only"
+        ],
+        [
+          "src/flask/__init__.py",
+          61,
+          "987bc937d4b0b65d510ed8c2a82218c889e22bf499fe5fe1a94ca73b382927da",
+          "parsed"
+        ],
+        [
+          "src/flask/__main__.py",
+          3,
+          "6d8b7d7846a845059d7a3107143f11131f63c5511d669b44085b15ec5e3d2279",
+          "parsed"
+        ],
+        [
+          "src/flask/app.py",
+          1536,
+          "5c6aa0151b0b8018732280761d27eda0c4c83378630e21faadd57b73783720a7",
+          "parsed"
+        ],
+        [
+          "src/flask/blueprints.py",
+          128,
+          "a79404da5635f0622d6ddaff44a46967c0e8d7b8343ef4062206644940e15f69",
+          "parsed"
+        ],
+        [
+          "src/flask/cli.py",
+          1135,
+          "3df87bdbe07196fa07d101c20ce7351ef5c6ecaab95deb5fdf3ccdcf690d4879",
+          "parsed"
+        ],
+        [
+          "src/flask/ctx.py",
+          449,
+          "e1ab4384927f72957554cab8aac7d4e04ffad4cd6837dde3952d87f608eb979f",
+          "parsed"
+        ],
+        [
+          "src/flask/debughelpers.py",
+          178,
+          "3c6203852b56fde7d18e969adf31c8a68fa1b52b49391e35229dce2563d8070a",
+          "parsed"
+        ],
+        [
+          "src/flask/globals.py",
+          51,
+          "5dd419992b4198f22cf2df77b63c7aa4eec19b78286c068e3569057141da19ab",
+          "parsed"
+        ],
+        [
+          "src/flask/helpers.py",
+          634,
+          "ee78e6ce4149beb3d242e76c80e36c810cda1ab1a9a5e04835ebca8167ac70f9",
+          "parsed"
+        ],
+        [
+          "src/flask/json/__init__.py",
+          170,
+          "84b351f3df296aaa1e7dd78086b69ae70c89cbe6e6441da4d9d578120572d99f",
+          "parsed"
+        ],
+        [
+          "src/flask/json/provider.py",
+          215,
+          "e62984cd8e478d5d87a1456b41b24ba970b330da595df0f46355ea74b5765c10",
+          "parsed"
+        ],
+        [
+          "src/flask/json/tag.py",
+          327,
+          "0e168dc2e20e85db7647be28382f58e19f19a6bc4562245be5d50fe5bcb220dc",
+          "parsed"
+        ],
+        [
+          "src/flask/logging.py",
+          79,
+          "f2c33758c4ee6e2d5c05bd9cfe53e45a937427c74c02aae029160b2e2d5d0952",
+          "parsed"
+        ],
+        [
+          "src/flask/sansio/README.md",
+          6,
+          "fb45f5b440a78a59b3d5ca20c7e621370e5dee0b8aec62ababf0c45763b3954d",
+          "text_only"
+        ],
+        [
+          "src/flask/sansio/app.py",
+          964,
+          "5a3f4d546b624758ef919f6048577dd6eb1494cf07d20d3a68f573dac321e1bc",
+          "parsed"
+        ],
+        [
+          "src/flask/sansio/blueprints.py",
+          632,
+          "4ea7beec4919fad6d67219bc883a027c3f38f1fd3fde72efe8d3637883ef1f03",
+          "parsed"
+        ],
+        [
+          "src/flask/sansio/scaffold.py",
+          792,
+          "abac0ce18e1a60c18637f2e2b6c8f73d82a9052dd9beeb74c610e6a4110715da",
+          "parsed"
+        ],
+        [
+          "src/flask/sessions.py",
+          399,
+          "103fce577265d5e9accbb667b5beda156c72a329edf8fccd634785507f92ca8d",
+          "parsed"
+        ],
+        [
+          "src/flask/signals.py",
+          17,
+          "57b94c530c3b0aa809d93854067d4f89ab59b506a73b2b7b399a6ed86648fb7e",
+          "parsed"
+        ],
+        [
+          "src/flask/templating.py",
+          219,
+          "d937172d3f3902c7e59b65bd58e485c4a0a6627e5ee3dc3f26483df8d69a256a",
+          "parsed"
+        ],
+        [
+          "src/flask/testing.py",
+          298,
+          "253f5f8bffbfaac0172290b535259ca7556b3be4125e099dabde5ec6d7c2c04c",
+          "parsed"
+        ],
+        [
+          "src/flask/typing.py",
+          93,
+          "2fe2f9b768ca812d1a3a65618a843fca5a9c8225459c0eb2c4ef912cd86af865",
+          "parsed"
+        ],
+        [
+          "src/flask/views.py",
+          191,
+          "c73271ea826a18495386d12085937b65018cc394c3172b91c5491e73046e0280",
+          "parsed"
+        ],
+        [
+          "src/flask/wrappers.py",
+          257,
+          "8d492fe2655e93622ae21c3177846faab20c6faf41bf43c49438162e6779391a",
+          "parsed"
+        ],
+        [
+          "tests/conftest.py",
+          128,
+          "ea0734fd65cf1fd22670f2d525bbdf9936bc2a2c6bd67a9b40a3a2edcc87d8d3",
+          "parsed"
+        ],
+        [
+          "tests/static/config.json",
+          4,
+          "28d7be9c2566e893e5e2da9eec54951032b55485fefc36ab4d53fa97b271c981",
+          "text_only"
+        ],
+        [
+          "tests/templates/mail.txt",
+          1,
+          "f1ff63d4fc54a3f75e19bae926e0ddae28b5eaa13ec6d57d454ea660f544ffae",
+          "text_only"
+        ],
+        [
+          "tests/templates/nested/nested.txt",
+          1,
+          "efa3e5343b700d55a364c3c746506a497f798d8e767bf45664224a65f4569005",
+          "text_only"
+        ],
+        [
+          "tests/templates/non_escaping_template.txt",
+          8,
+          "a1bf0b2dc534994c5cd3e2eddee3d81b7c9be229dfc35c57284507576c0fe214",
+          "text_only"
+        ],
+        [
+          "tests/test_appctx.py",
+          209,
+          "4e40c0ab6c7b7bd04b9e286a329ffba7c32082969961176aa8c30a0eb78a7fb0",
+          "parsed"
+        ],
+        [
+          "tests/test_apps/blueprintapp/__init__.py",
+          9,
+          "87622ebc37bcfe87d81be1437e4b97a4c2a8341eb3df38461dd37a0b89db07d3",
+          "parsed"
+        ],
+        [
+          "tests/test_apps/blueprintapp/apps/admin/__init__.py",
+          20,
+          "5e849dc6984b0b3944ea687e40d96da9d5a9f42e32aa5b4035dedef4558ad83d",
+          "parsed"
+        ],
+        [
+          "tests/test_apps/blueprintapp/apps/admin/static/test.txt",
+          1,
+          "95c3e2ba78ba2d1febc399b1ca3466cfc88c7227e249236a3c5948ae62cace36",
+          "text_only"
+        ],
+        [
+          "tests/test_apps/blueprintapp/apps/frontend/__init__.py",
+          14,
+          "1630cefb5d073808e8b4164e4d910f69aee57a93eaee53debb575e7e7aabb83f",
+          "parsed"
+        ],
+        [
+          "tests/test_apps/cliapp/app.py",
+          3,
+          "b0c37142ff064f6d7f3ca21b8acec34a0657cf1a7c354178d5e3acc0879c7467",
+          "parsed"
+        ],
+        [
+          "tests/test_apps/cliapp/factory.py",
+          13,
+          "3a93cd69f200848e8ffef6b2abdaa5803fb5044981ab64297f8c7d6541820570",
+          "parsed"
+        ],
+        [
+          "tests/test_apps/cliapp/importerrorapp.py",
+          5,
+          "5ad812b09337f9699cd2b6aeebfd7d6f14045451de846b0503d746a34ce8a8c4",
+          "parsed"
+        ],
+        [
+          "tests/test_apps/cliapp/inner1/__init__.py",
+          3,
+          "d3885f0114c83025a754fb3a8582634946541c9aeb72fe4f90af27554a6d4c83",
+          "parsed"
+        ],
+        [
+          "tests/test_apps/cliapp/inner1/inner2/flask.py",
+          3,
+          "570567aafaf185348cffa097d904b964c44fe1a92c5ec82488b97e3d93dbab38",
+          "parsed"
+        ],
+        [
+          "tests/test_apps/cliapp/message.txt",
+          1,
+          "f41c9f8b6285b72bbd8f18a781c679d49741835c0ac49b5cd953768002e191de",
+          "text_only"
+        ],
+        [
+          "tests/test_apps/cliapp/multiapp.py",
+          4,
+          "0580225ea4edb705c2e412c5ac6bd27d659cc239f0243467a33eaa9ee74675fc",
+          "parsed"
+        ],
+        [
+          "tests/test_apps/helloworld/hello.py",
+          8,
+          "42722083156af9f3eb82e3a88403f4191b9dfcb5f9e1c3432e79f02827b0ccf1",
+          "parsed"
+        ],
+        [
+          "tests/test_apps/helloworld/wsgi.py",
+          1,
+          "c1d5a162364e71546a8a8b76eb7fba0381582b8546ad14189f6431e647b7a547",
+          "parsed"
+        ],
+        [
+          "tests/test_apps/subdomaintestmodule/__init__.py",
+          3,
+          "31e4dbd8ce53affded865990aea6a44db0bc46a0f44ee3fd6c14106f84a65cad",
+          "parsed"
+        ],
+        [
+          "tests/test_apps/subdomaintestmodule/static/hello.txt",
+          1,
+          "e4fbc4e56428293f5d5e439367adef7c6f45d22032b324e64935f4740e2e8902",
+          "text_only"
+        ],
+        [
+          "tests/test_async.py",
+          145,
+          "0a6a50bfd651581478abe8cda5c94aba6d70df35567a220aabc7ba08202d471c",
+          "parsed"
+        ],
+        [
+          "tests/test_basic.py",
+          1944,
+          "14f1b45df7cebd1c556c0b67e06a581b9ab316fe1d2415e724d287077484b65f",
+          "parsed"
+        ],
+        [
+          "tests/test_blueprints.py",
+          1046,
+          "63592f00e0151b8f4362fdae5fa231c42ca638cb4d2b94fabe216e39f3874142",
+          "parsed"
+        ],
+        [
+          "tests/test_cli.py",
+          702,
+          "bc9b456bcd5c8698f4a809ca9c5a595b8be47ac5f8f057442d6c78498b70e3f8",
+          "parsed"
+        ],
+        [
+          "tests/test_config.py",
+          250,
+          "09df8aec5f88df421fa5b47bd66ee4e3aef23384c7c36a1be191d24723caadd0",
+          "parsed"
+        ],
+        [
+          "tests/test_converters.py",
+          42,
+          "4f529ca6ee85a88c487a488807ff30cb8e4672307b9017f348174a67a5984347",
+          "parsed"
+        ],
+        [
+          "tests/test_helpers.py",
+          360,
+          "53416203889a17bbb591a2ff4082f473c4d5fc4e80988eda1200aef048df3a09",
+          "parsed"
+        ],
+        [
+          "tests/test_instance_config.py",
+          111,
+          "26466b388aabecbce19f2122bf0631e964bb79fdab84eae4716fe488d71b3857",
+          "parsed"
+        ],
+        [
+          "tests/test_json.py",
+          346,
+          "f6c73c61a602ee3b8b87bfa90284fbc96e567b77c3a6d86c0e3919c5f12b64c6",
+          "parsed"
+        ],
+        [
+          "tests/test_json_tag.py",
+          86,
+          "019a2cd9b43245667b178e023dbd3541086f561677c32f06fa2eb85fd81aff65",
+          "parsed"
+        ],
+        [
+          "tests/test_logging.py",
+          98,
+          "311ea43751a836c3d585a40f08fa54a60d783a232aa50c5ea1225b689e9ac683",
+          "parsed"
+        ],
+        [
+          "tests/test_regression.py",
+          30,
+          "2749a17454a9aa8a610a2213d739046488af06fe742da1c06802d00ab28a3bf8",
+          "parsed"
+        ],
+        [
+          "tests/test_reqctx.py",
+          325,
+          "8c19e1468ed3360efccef5e5ea886377cfe5baf8bb259b34dc84ee993974a764",
+          "parsed"
+        ],
+        [
+          "tests/test_request.py",
+          70,
+          "4e9b4bb6fa9ec22285bf8c5004bec5a32d25b60ab1717acd38f98ed8f6ec63c4",
+          "parsed"
+        ],
+        [
+          "tests/test_session_interface.py",
+          28,
+          "d3990141744f27683503ffc17f46042b9fe0b10119c77e414ea47795079b7dba",
+          "parsed"
+        ],
+        [
+          "tests/test_signals.py",
+          181,
+          "eaa27de84a44ad1f1b0baa883ec7b76793ee0973362646a7f93ebb7d5e3b2abe",
+          "parsed"
+        ],
+        [
+          "tests/test_subclassing.py",
+          21,
+          "0d325f8099e38403287a0cd8f1e184884beb5c345ac894300f2aa469a04cbd10",
+          "parsed"
+        ],
+        [
+          "tests/test_templating.py",
+          451,
+          "d20c5f1f67fdc81ed0f9fdaf450b699fa9cb787e2eb1b40637b4c758a1e20e19",
+          "parsed"
+        ],
+        [
+          "tests/test_testing.py",
+          396,
+          "57715cab1ba6470c821eb2a3a94af98cf73a9380de9b1af3f30b504ea77c921d",
+          "parsed"
+        ],
+        [
+          "tests/test_user_error_handler.py",
+          295,
+          "f05213bb275e08d354bf9750eb3a37aeb8fc713a8beee7edcdd3078d11af9d60",
+          "parsed"
+        ],
+        [
+          "tests/test_views.py",
+          260,
+          "166328b1cef85fcd8f4336ac1c1a27e40444c9d26c54b46a1321fbfc11a4fca9",
+          "parsed"
+        ],
+        [
+          "tests/type_check/typing_app_decorators.py",
+          32,
+          "1236df0a3447c828b1401cc56a31f1b988d6a4aa4944e63bf678c5470e373859",
+          "parsed"
+        ],
+        [
+          "tests/type_check/typing_error_handler.py",
+          33,
+          "6ca69ec7b4813dfac97080cfb49b9c2d41acab44351e86620e337e1f25674604",
+          "parsed"
+        ],
+        [
+          "tests/type_check/typing_route.py",
+          112,
+          "4554c7c77994fdd2ba2a8c50756c418aba619707f3e951551f26e8e9fd37c72a",
+          "parsed"
+        ]
+      ],
+      "github_id": 596892,
+      "manifest_sha256": "b99584b9cdfe81b8911c7609aaf566deed046e8f75220169a93c50a9205a75f1",
+      "nodes": 2078,
+      "repo": "pallets/flask",
+      "sha": "7fff56f5172c48b6f3aedf17ee14ef5c2533dfd1",
+      "side": "base",
+      "status": "ready",
+      "tag": "3.1.1",
+      "tokens": 327109,
+      "unresolved": 3346,
+      "url": "https://github.com/pallets/flask",
+      "warnings": []
+    },
+    {
+      "channels": [
+        "exact",
+        "lexical",
+        "graph",
+        "vector"
+      ],
+      "chunks": 1090,
+      "coverage": {
+        "admitted": 78,
+        "counts": {
+          "EMPTY": 1,
+          "NON_REGULAR": 2,
+          "POSSIBLE_SECRET": 2,
+          "SENSITIVE_PATH": 8,
+          "UNSUPPORTED_TYPE": 40
+        },
+        "entries": 154,
+        "errors": 0,
+        "excluded": 53,
+        "outside": 0,
+        "parsed": 34,
+        "skips": [
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": ".coveragerc",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": ".git-blame-ignore-revs",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": ".gitignore",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "MANIFEST.in",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "Makefile",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "docs/.nojekyll",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "docs/Makefile",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "docs/_static/custom.css",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "docs/_static/requests-sidebar.png",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "docs/_templates/hacks.html",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "docs/_templates/sidebarintro.html",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "docs/_templates/sidebarlogo.html",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "docs/_themes/.gitignore",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "docs/make.bat",
+            "stage": "filter"
+          },
+          {
+            "code": "POSSIBLE_SECRET",
+            "path": "docs/user/advanced.rst",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "ext/flower-of-life.jpg",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "ext/kr-compressed.png",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "ext/kr.png",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "ext/psf-compressed.png",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "ext/psf.png",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "ext/requests-logo-compressed.png",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "ext/requests-logo.ai",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "ext/requests-logo.png",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "ext/requests-logo.svg",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "ext/ss-compressed.png",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "ext/ss.png",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "tests/certs/expired/Makefile",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "tests/certs/expired/ca/Makefile",
+            "stage": "filter"
+          },
+          {
+            "code": "SENSITIVE_PATH",
+            "path": "tests/certs/expired/ca/ca-private.key",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "tests/certs/expired/ca/ca.cnf",
+            "stage": "filter"
+          },
+          {
+            "code": "SENSITIVE_PATH",
+            "path": "tests/certs/expired/ca/ca.crt",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "tests/certs/expired/ca/ca.srl",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "tests/certs/expired/server/Makefile",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "tests/certs/expired/server/cert.cnf",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "tests/certs/expired/server/server.csr",
+            "stage": "filter"
+          },
+          {
+            "code": "SENSITIVE_PATH",
+            "path": "tests/certs/expired/server/server.key",
+            "stage": "filter"
+          },
+          {
+            "code": "SENSITIVE_PATH",
+            "path": "tests/certs/expired/server/server.pem",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "tests/certs/mtls/Makefile",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "tests/certs/mtls/client/Makefile",
+            "stage": "filter"
+          },
+          {
+            "code": "NON_REGULAR",
+            "path": "tests/certs/mtls/client/ca",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "tests/certs/mtls/client/cert.cnf",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "tests/certs/mtls/client/client.csr",
+            "stage": "filter"
+          },
+          {
+            "code": "SENSITIVE_PATH",
+            "path": "tests/certs/mtls/client/client.key",
+            "stage": "filter"
+          },
+          {
+            "code": "SENSITIVE_PATH",
+            "path": "tests/certs/mtls/client/client.pem",
+            "stage": "filter"
+          },
+          {
+            "code": "NON_REGULAR",
+            "path": "tests/certs/valid/ca",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "tests/certs/valid/server/Makefile",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "tests/certs/valid/server/cert.cnf",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "tests/certs/valid/server/server.csr",
+            "stage": "filter"
+          },
+          {
+            "code": "SENSITIVE_PATH",
+            "path": "tests/certs/valid/server/server.key",
+            "stage": "filter"
+          },
+          {
+            "code": "SENSITIVE_PATH",
+            "path": "tests/certs/valid/server/server.pem",
+            "stage": "filter"
+          },
+          {
+            "code": "POSSIBLE_SECRET",
+            "path": "tests/test_utils.py",
+            "stage": "filter"
+          },
+          {
+            "code": "EMPTY",
+            "path": "tests/testserver/__init__.py",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "tox.ini",
+            "stage": "filter"
+          }
+        ],
+        "text_only": 44,
+        "tree_complete": true
+      },
+      "edges": 2862,
+      "files": [
+        [
+          ".github/CODE_OF_CONDUCT.md",
+          6,
+          "0216c86755ca264f605593cc82deadc13c3e84b97a60bf461fcda7b4b8b23242",
+          "text_only"
+        ],
+        [
+          ".github/CONTRIBUTING.md",
+          54,
+          "6ce203a20b7bc3c87eccdb9be5888bded1bcb7743a598b3cf91b7be65f41f4e0",
+          "text_only"
+        ],
+        [
+          ".github/FUNDING.yml",
+          1,
+          "203cc6fc6930c94572f841b0924808acc9ad4f1c0cbb1574875221e4a22fc815",
+          "text_only"
+        ],
+        [
+          ".github/ISSUE_TEMPLATE.md",
+          28,
+          "24ac47c35e70fb3c7dfb2b768ac3ae49f6ea997b96beca4fe489f279429509ca",
+          "text_only"
+        ],
+        [
+          ".github/ISSUE_TEMPLATE/Bug_report.md",
+          36,
+          "4887dbec17c9e2fd703c0c8ae3e20882f9be53f7fe4a36d61c130838576afe35",
+          "text_only"
+        ],
+        [
+          ".github/ISSUE_TEMPLATE/Custom.md",
+          10,
+          "3f1a2a5591714c25485a4ce6679cec328962f4fd223ce02e2ddeaf43c86f1496",
+          "text_only"
+        ],
+        [
+          ".github/ISSUE_TEMPLATE/Feature_request.md",
+          10,
+          "97d416c863d8090ae33909cbf90693aca37a23108d5d8e30003b28eaa7b64e40",
+          "text_only"
+        ],
+        [
+          ".github/SECURITY.md",
+          84,
+          "4d8f1a61f94c22df37414ac13a0e5c1e5e40fcb563797cf996b20dc50a85e5d0",
+          "text_only"
+        ],
+        [
+          ".github/dependabot.yml",
+          11,
+          "a078b8ce767c5341ef0eae3556c9c976a30fb1bf76ac64c9578869fd6ac83536",
+          "text_only"
+        ],
+        [
+          ".github/workflows/close-issues.yml",
+          35,
+          "a78f5d43c521f4cecdfb759cbebdb83142d1b2001bdc6ca05fba83a81dc92137",
+          "text_only"
+        ],
+        [
+          ".github/workflows/codeql-analysis.yml",
+          73,
+          "feb5a4c54b54b7936bc6faee3e59042de9649a7a046834d797e1cdcabacd7cb8",
+          "text_only"
+        ],
+        [
+          ".github/workflows/lint.yml",
+          20,
+          "f08083054b9a37153535bdf209af9ece2873598368ef6ea8330a61879a2fa388",
+          "text_only"
+        ],
+        [
+          ".github/workflows/lock-issues.yml",
+          19,
+          "a14707b1ba897e4f3c8498c07d3a4e25d553e1c0edadf9e2fb3cb81b1e8dbdc7",
+          "text_only"
+        ],
+        [
+          ".github/workflows/run-tests.yml",
+          75,
+          "212d7ce8e47acc325f9939c49ae3a1726688a6923a7d04771c11681fcdf7aaaa",
+          "text_only"
+        ],
+        [
+          ".pre-commit-config.yaml",
+          28,
+          "73802ffd0ef1b78ca604b72c188c61f08805a1de7d18da753cbb7791bde8edfa",
+          "text_only"
+        ],
+        [
+          ".readthedocs.yaml",
+          29,
+          "9a6fe18b0b5e1162bda0b7628214c94aa82ab725e4eac91af4b7c536622d296d",
+          "text_only"
+        ],
+        [
+          "AUTHORS.rst",
+          195,
+          "67b09ec1002aef944fec0a4c6ab76d5662e0f596f289e1c7b280c24cbb749678",
+          "text_only"
+        ],
+        [
+          "HISTORY.md",
+          1998,
+          "d87f6a0878eec47a33747962d1ab3e19d805bde83e1bbb7da20d2960324d964f",
+          "text_only"
+        ],
+        [
+          "LICENSE",
+          175,
+          "09e8a9bcec8067104652c168685ab0931e7868f9c8284b66f5ae6edae5f1130b",
+          "text_only"
+        ],
+        [
+          "NOTICE",
+          2,
+          "f5110972dedad2b4e9d314518daf3b7d72d6e02e499acd802181de6f74571dcc",
+          "text_only"
+        ],
+        [
+          "README.md",
+          78,
+          "4f7bfa1b3f7c87268767235307d0bcae78997a96ca00a3b31062e5b9a295ed7c",
+          "text_only"
+        ],
+        [
+          "docs/_themes/LICENSE",
+          45,
+          "6afc9d58f919ab52f4806a895a37aefe4d263f8e52278e6a1e87c5d7ec82299c",
+          "text_only"
+        ],
+        [
+          "docs/_themes/flask_theme_support.py",
+          86,
+          "bba3677c6eeb99f678e808e90142a025b798b7658bac1ab4632591df8441d209",
+          "parsed"
+        ],
+        [
+          "docs/api.rst",
+          260,
+          "a4fb97ffeb6eae60455fd7d3e5bc104a477aae495185fc3907aef8f412ff7295",
+          "text_only"
+        ],
+        [
+          "docs/community/faq.rst",
+          89,
+          "4880fd14bd925a1e1709fd4ac5906d467c8521938c93603ead6d7e28adaafa17",
+          "text_only"
+        ],
+        [
+          "docs/community/out-there.rst",
+          10,
+          "56158799844060f6ff016c0a08a540999e34da42319ad85a2f411dae35f56466",
+          "text_only"
+        ],
+        [
+          "docs/community/recommended.rst",
+          62,
+          "99c8004abf493d6ad2018352dbdf923a790dfbe1a45dd90b214f1e29b08034d1",
+          "text_only"
+        ],
+        [
+          "docs/community/release-process.rst",
+          53,
+          "a7a8e987bf671a79e4b44e8722b7446fd429922e7d0bde50dd2fba578b966485",
+          "text_only"
+        ],
+        [
+          "docs/community/support.rst",
+          31,
+          "7f1a8ee725fce4ef5bc51568d51b54ba1611e518975463bb11d2cd2c20309fd0",
+          "text_only"
+        ],
+        [
+          "docs/community/updates.rst",
+          18,
+          "202f5d2f2ac8b76c77f00fb0085886510350623873bb2626ef6cb192c84d385b",
+          "text_only"
+        ],
+        [
+          "docs/community/vulnerabilities.rst",
+          5,
+          "7257b2cd5bc43cab2e9ea2e909037cb507c5d3353184c89f5a5c1c902fbdd076",
+          "text_only"
+        ],
+        [
+          "docs/conf.py",
+          386,
+          "e1e73c212613ea5c4ae94f1504a76a8f32791459b78c73c74ccf816bbe53272f",
+          "parsed"
+        ],
+        [
+          "docs/dev/authors.rst",
+          4,
+          "711bde324e69bf390c914fcb1e5d4aa17174deb2093b8c7865a7103391716d07",
+          "text_only"
+        ],
+        [
+          "docs/dev/contributing.rst",
+          165,
+          "66128c658842a60c35af98a7c474d37e877b2d6222b0c09695cef2a28500f97a",
+          "text_only"
+        ],
+        [
+          "docs/index.rst",
+          140,
+          "aca932f8ee72e63c929a61a9e667ee136079a93b9bd1050d115d6ccd449e0e62",
+          "text_only"
+        ],
+        [
+          "docs/requirements.txt",
+          3,
+          "5a7725baff849507d224e35c1b0c7324e4594ce79fc042df276c97eab96a5ffc",
+          "text_only"
+        ],
+        [
+          "docs/user/authentication.rst",
+          155,
+          "5878d62d3929b057f8a6008f21641ae9fae0515b5ed6174da7ac763e36ccdae6",
+          "text_only"
+        ],
+        [
+          "docs/user/install.rst",
+          36,
+          "8b70734839932fa0a53da6e1d97e9c8077fe15f6e06747f24acf154feea039db",
+          "text_only"
+        ],
+        [
+          "docs/user/quickstart.rst",
+          571,
+          "89406fd034b6a7d354ca367489fa9f1b8c65e68af05d7f119f06aaed12868c57",
+          "text_only"
+        ],
+        [
+          "ext/LICENSE",
+          1,
+          "3172d399cbd8f10609e73fec73d0e0b33eecd3c572a68b0722229d8c7059f725",
+          "text_only"
+        ],
+        [
+          "pyproject.toml",
+          10,
+          "a5b52f2e3196da56ac62b0d48b2be83e36eccf62f9d062b93fca8488da49ab60",
+          "text_only"
+        ],
+        [
+          "requirements-dev.txt",
+          7,
+          "74d9e52c4dda032917c64ede457adc2885e4b66ddbfaefac89eada149384f81d",
+          "text_only"
+        ],
+        [
+          "setup.cfg",
+          17,
+          "68d06c0156b89e98ac163dea286ec652845a1c989da58f07ec36d3b142f1499e",
+          "text_only"
+        ],
+        [
+          "setup.py",
+          107,
+          "e484951d58114ebf85b814b0800abb7673103d7ba37b41547833df1f7aa6e4a5",
+          "parsed"
+        ],
+        [
+          "src/requests/__init__.py",
+          184,
+          "e3168011198f0c804fb1ad8fb23a54f6bd3aca8a0afb69992874d90215915adb",
+          "parsed"
+        ],
+        [
+          "src/requests/__version__.py",
+          14,
+          "143abaf3563712f063743a7952aa65319dbcb934d894cfc989bd2c015f8da577",
+          "parsed"
+        ],
+        [
+          "src/requests/_internal_utils.py",
+          50,
+          "9cc4329abe21b37d93a95a3901b0ab99c24486f3d487bc57965bb2ab0b252e24",
+          "parsed"
+        ],
+        [
+          "src/requests/adapters.py",
+          719,
+          "28871e72c72a6a6eab78e097465e03c0fe235fc25c97cb1de7b7edd7b291d9c4",
+          "parsed"
+        ],
+        [
+          "src/requests/api.py",
+          157,
+          "fd96fd39aeedcd5222cd32b016b3e30c463d7a3b66fce9d2444467003c46b10b",
+          "parsed"
+        ],
+        [
+          "src/requests/auth.py",
+          314,
+          "905ef9b6a9cb72d67d31ffe19bd4d9223e1c4169cde6ec51cfca16b31e70991d",
+          "parsed"
+        ],
+        [
+          "src/requests/certs.py",
+          17,
+          "67d49be35d009efea35054f2b2cd23145854eb1b2df1cb442ea7f2f04bf6de0c",
+          "parsed"
+        ],
+        [
+          "src/requests/compat.py",
+          106,
+          "27bb088d1e97a031a9e494d5ccec642b97d2a145546bf3e373b8916610161a62",
+          "parsed"
+        ],
+        [
+          "src/requests/cookies.py",
+          561,
+          "6cd8be8aa123e0d3d9d34fa86feac7bf392f39bccdde5129830de0ea9692dd7c",
+          "parsed"
+        ],
+        [
+          "src/requests/exceptions.py",
+          151,
+          "8c93d2d545804ecf3a4a155468ba2b4e225bd52686ba83445a020225ea7e5646",
+          "parsed"
+        ],
+        [
+          "src/requests/help.py",
+          134,
+          "80f5f977f1fb5ddf3c6830017a386a1a097d075545453b79066898bcbdcfcc84",
+          "parsed"
+        ],
+        [
+          "src/requests/hooks.py",
+          33,
+          "0a2bb2b221c0dfd57951f702057148c7cdc8ac3a6ec1f37d45c4d482fdbc7ed4",
+          "parsed"
+        ],
+        [
+          "src/requests/models.py",
+          1039,
+          "32365d67893bb67c3ed67cf93ca4a18e63e6ab29342fa0dc8b09c59e06ff564e",
+          "parsed"
+        ],
+        [
+          "src/requests/packages.py",
+          23,
+          "fe0d2067af355320252874631fa91a9db6a8c71d9e01beaacdc5e2383c932287",
+          "parsed"
+        ],
+        [
+          "src/requests/sessions.py",
+          831,
+          "ca44c8f145864a5b4e7c7d3b1caa25947ee44c11b0e168620556901a67244f0e",
+          "parsed"
+        ],
+        [
+          "src/requests/status_codes.py",
+          128,
+          "889500780db96da4ddc3ee8f7c3d1e178aa1a48343251248fb268cab1b382c42",
+          "parsed"
+        ],
+        [
+          "src/requests/structures.py",
+          99,
+          "f886e6855cf4e92fb968f499b94b6167afba0fd5ce8d1b935c739a6d8d38d573",
+          "parsed"
+        ],
+        [
+          "src/requests/utils.py",
+          1086,
+          "5aa53ceab677c2f842fad42359c8ed1ff1c4299c1607789609957a496e4311d4",
+          "parsed"
+        ],
+        [
+          "tests/__init__.py",
+          14,
+          "ac7f253daae0905f9b3dec647cae736bb3c090185aa373b30b3e851599e5342c",
+          "parsed"
+        ],
+        [
+          "tests/certs/README.md",
+          10,
+          "a902fe53d4cc6224b59532e47d94fc42726b2227462e801538aa50a7888d38f3",
+          "text_only"
+        ],
+        [
+          "tests/certs/expired/README.md",
+          11,
+          "80690554d2353ab1c348bee8df833bdf7b3cd1cb8d728b4380221f34b5881eeb",
+          "text_only"
+        ],
+        [
+          "tests/certs/mtls/README.md",
+          4,
+          "57dd4ec5bd44f1d2e1bc2de7e6cb292eb62f2236d34fd889a46d81a19dbde9f7",
+          "text_only"
+        ],
+        [
+          "tests/compat.py",
+          23,
+          "d58ff5e3167de0140a667cc51427f809c552e485875c95b9dad43ce13ba15083",
+          "parsed"
+        ],
+        [
+          "tests/conftest.py",
+          58,
+          "c31d83bf96fbf585c0d497fbf21a39b2e69411948ddb947e5ad51e5857976c5c",
+          "parsed"
+        ],
+        [
+          "tests/test_adapters.py",
+          8,
+          "28f88de1601bcde6a9f178b98452d6b90c55f5d1a6c9a2c15622cd760fbd4c91",
+          "parsed"
+        ],
+        [
+          "tests/test_help.py",
+          27,
+          "1c2ac8ca9f4986429717791df766122b23e1fe90aa621318380ccf1f8e83d0f6",
+          "parsed"
+        ],
+        [
+          "tests/test_hooks.py",
+          22,
+          "a9e5163f538543a660be3b06650cd0b803ff0c503f5948f66b6fc50ede38109c",
+          "parsed"
+        ],
+        [
+          "tests/test_lowlevel.py",
+          428,
+          "2dc5990ef15fbbfcf1681827a337e6195144ee0e2031fb951ed1d32e29cdc27d",
+          "parsed"
+        ],
+        [
+          "tests/test_packages.py",
+          13,
+          "90875423db059d65b39416d7b6d01b18938851b8071279877400beb506e08676",
+          "parsed"
+        ],
+        [
+          "tests/test_requests.py",
+          3040,
+          "4508b22c1aa65417427fe7e51ea1f4e3a3d43d3021acdeb5a5260720a1b367a1",
+          "parsed"
+        ],
+        [
+          "tests/test_structures.py",
+          78,
+          "f7b80e00888105ae80312203279e0cf9256726740bcaa15c6cee7c2c07d33d60",
+          "parsed"
+        ],
+        [
+          "tests/test_testserver.py",
+          165,
+          "5c388f68ff0bb13c255856ed19c5943ed493cfa52a62ad557c5ae84887b5da1f",
+          "parsed"
+        ],
+        [
+          "tests/testserver/server.py",
+          176,
+          "15a9092cc5edb005af6732097555515c4b82093d9394f6463c966259f83068c3",
+          "parsed"
+        ],
+        [
+          "tests/utils.py",
+          17,
+          "cfaec86690eba62573c8c730a121332837809333fb2b1006a20e2e8f4d34d4de",
+          "parsed"
+        ]
+      ],
+      "github_id": 1362490,
+      "manifest_sha256": "6c51ff3099c399bc5decc786e04bde0cd260f943f9d254d77896637f5f905dae",
+      "nodes": 907,
+      "repo": "psf/requests",
+      "sha": "021dc729f0b71a3030cefdbec7fb57a0e80a6cfd",
+      "side": "base",
+      "status": "ready",
+      "tag": "v2.32.4",
+      "tokens": 151557,
+      "unresolved": 1805,
+      "url": "https://github.com/psf/requests",
+      "warnings": []
+    },
+    {
+      "channels": [
+        "exact",
+        "lexical",
+        "graph",
+        "vector"
+      ],
+      "chunks": 1094,
+      "coverage": {
+        "admitted": 79,
+        "counts": {
+          "EMPTY": 1,
+          "NON_REGULAR": 2,
+          "POSSIBLE_SECRET": 2,
+          "SENSITIVE_PATH": 8,
+          "UNSUPPORTED_TYPE": 40
+        },
+        "entries": 155,
+        "errors": 0,
+        "excluded": 53,
+        "outside": 0,
+        "parsed": 34,
+        "skips": [
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": ".coveragerc",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": ".git-blame-ignore-revs",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": ".gitignore",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "MANIFEST.in",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "Makefile",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "docs/.nojekyll",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "docs/Makefile",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "docs/_static/custom.css",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "docs/_static/requests-sidebar.png",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "docs/_templates/hacks.html",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "docs/_templates/sidebarintro.html",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "docs/_templates/sidebarlogo.html",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "docs/_themes/.gitignore",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "docs/make.bat",
+            "stage": "filter"
+          },
+          {
+            "code": "POSSIBLE_SECRET",
+            "path": "docs/user/advanced.rst",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "ext/flower-of-life.jpg",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "ext/kr-compressed.png",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "ext/kr.png",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "ext/psf-compressed.png",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "ext/psf.png",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "ext/requests-logo-compressed.png",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "ext/requests-logo.ai",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "ext/requests-logo.png",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "ext/requests-logo.svg",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "ext/ss-compressed.png",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "ext/ss.png",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "tests/certs/expired/Makefile",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "tests/certs/expired/ca/Makefile",
+            "stage": "filter"
+          },
+          {
+            "code": "SENSITIVE_PATH",
+            "path": "tests/certs/expired/ca/ca-private.key",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "tests/certs/expired/ca/ca.cnf",
+            "stage": "filter"
+          },
+          {
+            "code": "SENSITIVE_PATH",
+            "path": "tests/certs/expired/ca/ca.crt",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "tests/certs/expired/ca/ca.srl",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "tests/certs/expired/server/Makefile",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "tests/certs/expired/server/cert.cnf",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "tests/certs/expired/server/server.csr",
+            "stage": "filter"
+          },
+          {
+            "code": "SENSITIVE_PATH",
+            "path": "tests/certs/expired/server/server.key",
+            "stage": "filter"
+          },
+          {
+            "code": "SENSITIVE_PATH",
+            "path": "tests/certs/expired/server/server.pem",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "tests/certs/mtls/Makefile",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "tests/certs/mtls/client/Makefile",
+            "stage": "filter"
+          },
+          {
+            "code": "NON_REGULAR",
+            "path": "tests/certs/mtls/client/ca",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "tests/certs/mtls/client/cert.cnf",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "tests/certs/mtls/client/client.csr",
+            "stage": "filter"
+          },
+          {
+            "code": "SENSITIVE_PATH",
+            "path": "tests/certs/mtls/client/client.key",
+            "stage": "filter"
+          },
+          {
+            "code": "SENSITIVE_PATH",
+            "path": "tests/certs/mtls/client/client.pem",
+            "stage": "filter"
+          },
+          {
+            "code": "NON_REGULAR",
+            "path": "tests/certs/valid/ca",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "tests/certs/valid/server/Makefile",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "tests/certs/valid/server/cert.cnf",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "tests/certs/valid/server/server.csr",
+            "stage": "filter"
+          },
+          {
+            "code": "SENSITIVE_PATH",
+            "path": "tests/certs/valid/server/server.key",
+            "stage": "filter"
+          },
+          {
+            "code": "SENSITIVE_PATH",
+            "path": "tests/certs/valid/server/server.pem",
+            "stage": "filter"
+          },
+          {
+            "code": "POSSIBLE_SECRET",
+            "path": "tests/test_utils.py",
+            "stage": "filter"
+          },
+          {
+            "code": "EMPTY",
+            "path": "tests/testserver/__init__.py",
+            "stage": "filter"
+          },
+          {
+            "code": "UNSUPPORTED_TYPE",
+            "path": "tox.ini",
+            "stage": "filter"
+          }
+        ],
+        "text_only": 45,
+        "tree_complete": true
+      },
+      "edges": 2860,
+      "files": [
+        [
+          ".github/CODE_OF_CONDUCT.md",
+          6,
+          "0216c86755ca264f605593cc82deadc13c3e84b97a60bf461fcda7b4b8b23242",
+          "text_only"
+        ],
+        [
+          ".github/CONTRIBUTING.md",
+          54,
+          "6ce203a20b7bc3c87eccdb9be5888bded1bcb7743a598b3cf91b7be65f41f4e0",
+          "text_only"
+        ],
+        [
+          ".github/FUNDING.yml",
+          1,
+          "203cc6fc6930c94572f841b0924808acc9ad4f1c0cbb1574875221e4a22fc815",
+          "text_only"
+        ],
+        [
+          ".github/ISSUE_TEMPLATE.md",
+          28,
+          "24ac47c35e70fb3c7dfb2b768ac3ae49f6ea997b96beca4fe489f279429509ca",
+          "text_only"
+        ],
+        [
+          ".github/ISSUE_TEMPLATE/Bug_report.md",
+          36,
+          "4887dbec17c9e2fd703c0c8ae3e20882f9be53f7fe4a36d61c130838576afe35",
+          "text_only"
+        ],
+        [
+          ".github/ISSUE_TEMPLATE/Custom.md",
+          10,
+          "3f1a2a5591714c25485a4ce6679cec328962f4fd223ce02e2ddeaf43c86f1496",
+          "text_only"
+        ],
+        [
+          ".github/ISSUE_TEMPLATE/Feature_request.md",
+          10,
+          "97d416c863d8090ae33909cbf90693aca37a23108d5d8e30003b28eaa7b64e40",
+          "text_only"
+        ],
+        [
+          ".github/SECURITY.md",
+          84,
+          "4d8f1a61f94c22df37414ac13a0e5c1e5e40fcb563797cf996b20dc50a85e5d0",
+          "text_only"
+        ],
+        [
+          ".github/dependabot.yml",
+          11,
+          "a078b8ce767c5341ef0eae3556c9c976a30fb1bf76ac64c9578869fd6ac83536",
+          "text_only"
+        ],
+        [
+          ".github/workflows/close-issues.yml",
+          35,
+          "a78f5d43c521f4cecdfb759cbebdb83142d1b2001bdc6ca05fba83a81dc92137",
+          "text_only"
+        ],
+        [
+          ".github/workflows/codeql-analysis.yml",
+          73,
+          "cfb9d704b65432cf915494ab97919509519b679faf4f9ac7db9c424d9190242a",
+          "text_only"
+        ],
+        [
+          ".github/workflows/lint.yml",
+          20,
+          "2a03496b283f3273f4d1a397bb2804bc46b979bbe52191f6990a60487c811712",
+          "text_only"
+        ],
+        [
+          ".github/workflows/lock-issues.yml",
+          19,
+          "a14707b1ba897e4f3c8498c07d3a4e25d553e1c0edadf9e2fb3cb81b1e8dbdc7",
+          "text_only"
+        ],
+        [
+          ".github/workflows/publish.yml",
+          93,
+          "601d1a6754267311af50e2f67cee0b815558ccb305867ef32314964e212252b2",
+          "text_only"
+        ],
+        [
+          ".github/workflows/run-tests.yml",
+          75,
+          "dd32ea834ab3750e0c64b1cef59277792d52639e652bd15586b5d0e90dd8a84f",
+          "text_only"
+        ],
+        [
+          ".pre-commit-config.yaml",
+          28,
+          "73802ffd0ef1b78ca604b72c188c61f08805a1de7d18da753cbb7791bde8edfa",
+          "text_only"
+        ],
+        [
+          ".readthedocs.yaml",
+          29,
+          "9a6fe18b0b5e1162bda0b7628214c94aa82ab725e4eac91af4b7c536622d296d",
+          "text_only"
+        ],
+        [
+          "AUTHORS.rst",
+          195,
+          "67b09ec1002aef944fec0a4c6ab76d5662e0f596f289e1c7b280c24cbb749678",
+          "text_only"
+        ],
+        [
+          "HISTORY.md",
+          2012,
+          "7ee222a17a09d6c33c50bc5247d7cf1455b207218f0127cae952a3c09006648b",
+          "text_only"
+        ],
+        [
+          "LICENSE",
+          175,
+          "09e8a9bcec8067104652c168685ab0931e7868f9c8284b66f5ae6edae5f1130b",
+          "text_only"
+        ],
+        [
+          "NOTICE",
+          2,
+          "f5110972dedad2b4e9d314518daf3b7d72d6e02e499acd802181de6f74571dcc",
+          "text_only"
+        ],
+        [
+          "README.md",
+          78,
+          "208d76712b5588525a2623a18f46786e7fa61d3dedbc56fddf39d67aa7df834b",
+          "text_only"
+        ],
+        [
+          "docs/_themes/LICENSE",
+          45,
+          "6afc9d58f919ab52f4806a895a37aefe4d263f8e52278e6a1e87c5d7ec82299c",
+          "text_only"
+        ],
+        [
+          "docs/_themes/flask_theme_support.py",
+          86,
+          "bba3677c6eeb99f678e808e90142a025b798b7658bac1ab4632591df8441d209",
+          "parsed"
+        ],
+        [
+          "docs/api.rst",
+          260,
+          "a4fb97ffeb6eae60455fd7d3e5bc104a477aae495185fc3907aef8f412ff7295",
+          "text_only"
+        ],
+        [
+          "docs/community/faq.rst",
+          90,
+          "b139b9c8c6cb84e2092852fe0e60fd53f419bb6662918dccd766a39f3b7a9693",
+          "text_only"
+        ],
+        [
+          "docs/community/out-there.rst",
+          10,
+          "56158799844060f6ff016c0a08a540999e34da42319ad85a2f411dae35f56466",
+          "text_only"
+        ],
+        [
+          "docs/community/recommended.rst",
+          62,
+          "99c8004abf493d6ad2018352dbdf923a790dfbe1a45dd90b214f1e29b08034d1",
+          "text_only"
+        ],
+        [
+          "docs/community/release-process.rst",
+          53,
+          "a7a8e987bf671a79e4b44e8722b7446fd429922e7d0bde50dd2fba578b966485",
+          "text_only"
+        ],
+        [
+          "docs/community/support.rst",
+          31,
+          "7f1a8ee725fce4ef5bc51568d51b54ba1611e518975463bb11d2cd2c20309fd0",
+          "text_only"
+        ],
+        [
+          "docs/community/updates.rst",
+          18,
+          "202f5d2f2ac8b76c77f00fb0085886510350623873bb2626ef6cb192c84d385b",
+          "text_only"
+        ],
+        [
+          "docs/community/vulnerabilities.rst",
+          5,
+          "7257b2cd5bc43cab2e9ea2e909037cb507c5d3353184c89f5a5c1c902fbdd076",
+          "text_only"
+        ],
+        [
+          "docs/conf.py",
+          386,
+          "e1e73c212613ea5c4ae94f1504a76a8f32791459b78c73c74ccf816bbe53272f",
+          "parsed"
+        ],
+        [
+          "docs/dev/authors.rst",
+          4,
+          "711bde324e69bf390c914fcb1e5d4aa17174deb2093b8c7865a7103391716d07",
+          "text_only"
+        ],
+        [
+          "docs/dev/contributing.rst",
+          165,
+          "66128c658842a60c35af98a7c474d37e877b2d6222b0c09695cef2a28500f97a",
+          "text_only"
+        ],
+        [
+          "docs/index.rst",
+          140,
+          "8875cac72c68c693ff7c7f06e095702a29f708b81b9ff23b1aab2f01aa27f1d8",
+          "text_only"
+        ],
+        [
+          "docs/requirements.txt",
+          3,
+          "5a7725baff849507d224e35c1b0c7324e4594ce79fc042df276c97eab96a5ffc",
+          "text_only"
+        ],
+        [
+          "docs/user/authentication.rst",
+          155,
+          "5878d62d3929b057f8a6008f21641ae9fae0515b5ed6174da7ac763e36ccdae6",
+          "text_only"
+        ],
+        [
+          "docs/user/install.rst",
+          36,
+          "8b70734839932fa0a53da6e1d97e9c8077fe15f6e06747f24acf154feea039db",
+          "text_only"
+        ],
+        [
+          "docs/user/quickstart.rst",
+          571,
+          "89406fd034b6a7d354ca367489fa9f1b8c65e68af05d7f119f06aaed12868c57",
+          "text_only"
+        ],
+        [
+          "ext/LICENSE",
+          1,
+          "3172d399cbd8f10609e73fec73d0e0b33eecd3c572a68b0722229d8c7059f725",
+          "text_only"
+        ],
+        [
+          "pyproject.toml",
+          10,
+          "a5b52f2e3196da56ac62b0d48b2be83e36eccf62f9d062b93fca8488da49ab60",
+          "text_only"
+        ],
+        [
+          "requirements-dev.txt",
+          7,
+          "74d9e52c4dda032917c64ede457adc2885e4b66ddbfaefac89eada149384f81d",
+          "text_only"
+        ],
+        [
+          "setup.cfg",
+          17,
+          "68d06c0156b89e98ac163dea286ec652845a1c989da58f07ec36d3b142f1499e",
+          "text_only"
+        ],
+        [
+          "setup.py",
+          107,
+          "251167dd6732e42117b9f9e536c3ac877197ee6eda8779eae3b756432cfc8f85",
+          "parsed"
+        ],
+        [
+          "src/requests/__init__.py",
+          184,
+          "e3168011198f0c804fb1ad8fb23a54f6bd3aca8a0afb69992874d90215915adb",
+          "parsed"
+        ],
+        [
+          "src/requests/__version__.py",
+          14,
+          "40a0dc78af0afee8eac030dcde862b474a1d381620295390439bc56a9fc6fdc8",
+          "parsed"
+        ],
+        [
+          "src/requests/_internal_utils.py",
+          50,
+          "9cc4329abe21b37d93a95a3901b0ab99c24486f3d487bc57965bb2ab0b252e24",
+          "parsed"
+        ],
+        [
+          "src/requests/adapters.py",
+          696,
+          "f275f5d7781b6f5db7694b71d844e400dffa22c617f8cd9f4682c696e4c47119",
+          "parsed"
+        ],
+        [
+          "src/requests/api.py",
+          157,
+          "fd96fd39aeedcd5222cd32b016b3e30c463d7a3b66fce9d2444467003c46b10b",
+          "parsed"
+        ],
+        [
+          "src/requests/auth.py",
+          314,
+          "905ef9b6a9cb72d67d31ffe19bd4d9223e1c4169cde6ec51cfca16b31e70991d",
+          "parsed"
+        ],
+        [
+          "src/requests/certs.py",
+          17,
+          "67d49be35d009efea35054f2b2cd23145854eb1b2df1cb442ea7f2f04bf6de0c",
+          "parsed"
+        ],
+        [
+          "src/requests/compat.py",
+          106,
+          "27bb088d1e97a031a9e494d5ccec642b97d2a145546bf3e373b8916610161a62",
+          "parsed"
+        ],
+        [
+          "src/requests/cookies.py",
+          561,
+          "6cd8be8aa123e0d3d9d34fa86feac7bf392f39bccdde5129830de0ea9692dd7c",
+          "parsed"
+        ],
+        [
+          "src/requests/exceptions.py",
+          151,
+          "8c93d2d545804ecf3a4a155468ba2b4e225bd52686ba83445a020225ea7e5646",
+          "parsed"
+        ],
+        [
+          "src/requests/help.py",
+          134,
+          "80f5f977f1fb5ddf3c6830017a386a1a097d075545453b79066898bcbdcfcc84",
+          "parsed"
+        ],
+        [
+          "src/requests/hooks.py",
+          33,
+          "0a2bb2b221c0dfd57951f702057148c7cdc8ac3a6ec1f37d45c4d482fdbc7ed4",
+          "parsed"
+        ],
+        [
+          "src/requests/models.py",
+          1039,
+          "32365d67893bb67c3ed67cf93ca4a18e63e6ab29342fa0dc8b09c59e06ff564e",
+          "parsed"
+        ],
+        [
+          "src/requests/packages.py",
+          23,
+          "fe0d2067af355320252874631fa91a9db6a8c71d9e01beaacdc5e2383c932287",
+          "parsed"
+        ],
+        [
+          "src/requests/sessions.py",
+          831,
+          "0a5d5da449ce7f0af3ccf6e4bbe7a67a935e37846dff4ff9f08cb6c7e2464e6f",
+          "parsed"
+        ],
+        [
+          "src/requests/status_codes.py",
+          128,
+          "889500780db96da4ddc3ee8f7c3d1e178aa1a48343251248fb268cab1b382c42",
+          "parsed"
+        ],
+        [
+          "src/requests/structures.py",
+          99,
+          "f886e6855cf4e92fb968f499b94b6167afba0fd5ce8d1b935c739a6d8d38d573",
+          "parsed"
+        ],
+        [
+          "src/requests/utils.py",
+          1086,
+          "5aa53ceab677c2f842fad42359c8ed1ff1c4299c1607789609957a496e4311d4",
+          "parsed"
+        ],
+        [
+          "tests/__init__.py",
+          14,
+          "ac7f253daae0905f9b3dec647cae736bb3c090185aa373b30b3e851599e5342c",
+          "parsed"
+        ],
+        [
+          "tests/certs/README.md",
+          10,
+          "a902fe53d4cc6224b59532e47d94fc42726b2227462e801538aa50a7888d38f3",
+          "text_only"
+        ],
+        [
+          "tests/certs/expired/README.md",
+          11,
+          "80690554d2353ab1c348bee8df833bdf7b3cd1cb8d728b4380221f34b5881eeb",
+          "text_only"
+        ],
+        [
+          "tests/certs/mtls/README.md",
+          4,
+          "57dd4ec5bd44f1d2e1bc2de7e6cb292eb62f2236d34fd889a46d81a19dbde9f7",
+          "text_only"
+        ],
+        [
+          "tests/compat.py",
+          23,
+          "d58ff5e3167de0140a667cc51427f809c552e485875c95b9dad43ce13ba15083",
+          "parsed"
+        ],
+        [
+          "tests/conftest.py",
+          58,
+          "c31d83bf96fbf585c0d497fbf21a39b2e69411948ddb947e5ad51e5857976c5c",
+          "parsed"
+        ],
+        [
+          "tests/test_adapters.py",
+          8,
+          "28f88de1601bcde6a9f178b98452d6b90c55f5d1a6c9a2c15622cd760fbd4c91",
+          "parsed"
+        ],
+        [
+          "tests/test_help.py",
+          27,
+          "1c2ac8ca9f4986429717791df766122b23e1fe90aa621318380ccf1f8e83d0f6",
+          "parsed"
+        ],
+        [
+          "tests/test_hooks.py",
+          22,
+          "a9e5163f538543a660be3b06650cd0b803ff0c503f5948f66b6fc50ede38109c",
+          "parsed"
+        ],
+        [
+          "tests/test_lowlevel.py",
+          428,
+          "2dc5990ef15fbbfcf1681827a337e6195144ee0e2031fb951ed1d32e29cdc27d",
+          "parsed"
+        ],
+        [
+          "tests/test_packages.py",
+          13,
+          "90875423db059d65b39416d7b6d01b18938851b8071279877400beb506e08676",
+          "parsed"
+        ],
+        [
+          "tests/test_requests.py",
+          3040,
+          "4508b22c1aa65417427fe7e51ea1f4e3a3d43d3021acdeb5a5260720a1b367a1",
+          "parsed"
+        ],
+        [
+          "tests/test_structures.py",
+          78,
+          "f7b80e00888105ae80312203279e0cf9256726740bcaa15c6cee7c2c07d33d60",
+          "parsed"
+        ],
+        [
+          "tests/test_testserver.py",
+          165,
+          "5c388f68ff0bb13c255856ed19c5943ed493cfa52a62ad557c5ae84887b5da1f",
+          "parsed"
+        ],
+        [
+          "tests/testserver/server.py",
+          176,
+          "15a9092cc5edb005af6732097555515c4b82093d9394f6463c966259f83068c3",
+          "parsed"
+        ],
+        [
+          "tests/utils.py",
+          17,
+          "cfaec86690eba62573c8c730a121332837809333fb2b1006a20e2e8f4d34d4de",
+          "parsed"
+        ]
+      ],
+      "github_id": 1362490,
+      "manifest_sha256": "8e4ea0f34c46e06edb03d0867dcc16a020b6f8aed6f1b2cf6126e45eecd8e4fb",
+      "nodes": 906,
+      "repo": "psf/requests",
+      "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741",
+      "side": "target",
+      "status": "ready",
+      "tag": "v2.32.5",
+      "tokens": 152428,
+      "unresolved": 1799,
+      "url": "https://github.com/psf/requests",
+      "warnings": []
+    }
+  ],
+  "tasks": 30
+}

@@ -77,9 +77,9 @@ docker compose -f compose.yaml -f compose.model.yaml up -d --wait
 ### Проверки
 
 ```sh
-uv run ruff format --check repomind tests deploy
-uv run ruff check repomind tests deploy
-uv run mypy repomind
+uv run ruff format --check repomind tests deploy evaluation
+uv run ruff check repomind tests deploy evaluation
+uv run mypy repomind deploy evaluation
 uv run python -m pytest -W error
 uv run python -m repomind.api.spec --check
 npm --prefix web run typecheck
