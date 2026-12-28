@@ -1,0 +1,47 @@
+# Optional CPU generator. Fetch and verify the GGUF using python -m repomind.models generator.
+x-generator: &generator
+  REPOMIND_GENERATOR: local
+  REPOMIND_MODEL_URL: http://model:8080/v1
+  REPOMIND_MODEL_NAME: repomind-local
+
+services:
+  api:
+    environment: *generator
+  answers:
+    environment: *generator
+    networks: [backend, outbound, inference]
+  model:
+    image: ghcr.io/ggml-org/llama.cpp@sha256:997afcc08f53e946733e60c3677171103c47cd0d588b68375f30eca3978a5647
+    command:
+      - --model
+      - /weights/Qwen3-4B-Instruct-2507-Q4_K_M.gguf
+      - --alias
+      - repomind-local
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8080"
+      - --ctx-size
+      - "16384"
+      - --threads
+      - "5"
+      - --parallel
+      - "1"
+      - --no-webui
+      - --log-disable
+    user: "10001:10001"
+    networks: [inference]
+    read_only: true
+    init: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: ["/tmp:size=32m,mode=1777,noexec,nosuid,nodev"]
+    volumes:
+      - ./.models/generator:/weights:ro
+    cpus: 5
+    mem_limit: 6g
+    pids_limit: 128
+    restart: unless-stopped
+    logging: {driver: none}
+networks:
+  inference: {internal: true}

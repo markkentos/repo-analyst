@@ -64,7 +64,12 @@ class Limits(BaseModel):
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_prefix="REPOMIND_", env_file=".env", env_nested_delimiter="__", extra="ignore"
+        env_prefix="REPOMIND_",
+        env_file=".env",
+        env_nested_delimiter="__",
+        extra="ignore",
+        hide_input_in_errors=True,
+        env_ignore_empty=True,
     )
 
     public: bool = False

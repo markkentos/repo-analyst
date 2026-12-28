@@ -61,6 +61,7 @@ class _Qwen:
         import onnxruntime as rt
         from tokenizers import Tokenizer
 
+        rt.disable_telemetry_events()
         files = MODELS[role]["files"]
         for filename, digest in files.items():
             if not verified(path / Path(filename).name, digest):

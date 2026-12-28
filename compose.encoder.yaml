@@ -1,0 +1,12 @@
+# Requires a rebuild of snapshots. Download the weights before enabling.
+x-qwen: &qwen
+  environment:
+    REPOMIND_ENCODER: qwen
+  volumes:
+    - ./.models/encoder:/app/.models/encoder:ro
+services:
+  api: *qwen
+  answers: *qwen
+  worker:
+    <<: *qwen
+    mem_limit: 6g

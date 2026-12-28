@@ -8,8 +8,7 @@
 !repomind/**
 !web/
 !web/**
-!deploy/
-!deploy/**
+!deploy/nginx.conf
 !profiles/
 !profiles/**
 **/node_modules
@@ -20,3 +19,10 @@
 **/playwright-report
 **/__pycache__
 **/*.pyc
+**/*.pem
+**/*.key
+**/*.log
+**/*.sqlite*
+**/*.db
+**/*.tsbuildinfo
+**/.npmrc
