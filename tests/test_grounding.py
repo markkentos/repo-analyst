@@ -78,9 +78,10 @@ def stream(ctx, data):
         fact("Both contexts are pushed before the sentinel yield.", new),
         fact("В целевой версии есть yield.", old),
         fact("The base version opens one context.", new),
+        fact("Target enters 'with data, ctx' block before yielding None.", new),
     )
     result, errors = verify(raw, book, False)
-    assert errors == ["claim-4", "claim-5", "claim-6", "claim-7"]
+    assert errors == ["claim-4", "claim-5", "claim-6", "claim-7", "claim-8"]
     assert result["claims"] == raw["claims"][:3]
 
 

@@ -67,7 +67,9 @@ def _manager_order(book: EvidenceBook, rows: list[Data], text: str) -> bool | No
     spans: dict[tuple[str, str], list[tuple[int, int]]] = defaultdict(list)
     for row in rows:
         spans[row["side"], row["path"]].append((row["start_line"], row["end_line"]))
-    sentinel = bool(re.search(r"\bsentinel\b|\byield\s+[\x60'\"]?None\b|сигнальн\w*", text, re.I))
+    sentinel = bool(
+        re.search(r"\bsentinel\b|\byield(?:s|ed|ing)?\s+[\x60'\"]?None\b|сигнальн\w*", text, re.I)
+    )
     pairs = []
     for (side, path), sections in spans.items():
         corpus = book.target if side == "target" else book.base

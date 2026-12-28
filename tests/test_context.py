@@ -52,6 +52,68 @@ def test_trace_cites_a_distant_negative_guard_without_unrelated_lines(db):
     assert graph["snapshot_id"] == c.id
 
 
+def test_trace_links_preparations_and_the_returned_dynamic_result(db):
+    engine = retriever(
+        db,
+        {
+            "m.py": """\
+def transform(writer, data):
+    prepared = data.clean()
+    return emit(writer, prepared)
+
+def emit(writer, item):
+    response = writer.output(item)
+    return response
+"""
+        },
+    )
+    result = analyze(engine, "Trace transform to emit", mode="trace")
+    answer = result.answer
+    step = answer["claims"][0]
+    assert (
+        "prepared = data.clean()" in step["text"]
+        and "return emit(writer, prepared)" in step["text"]
+    )
+    assert any(
+        "response = writer.output(item)" in row["text"] and row["kind"] == "inference"
+        for row in answer["claims"]
+    )
+    refs = {e["id"]: e for e in answer["evidence"]}
+    assert any(refs[k]["start_line"] == 2 for k in step["evidence_ids"])
+    assert any(row["expression"] == "writer.output" for row in answer["unresolved"])
+
+
+def test_trace_exposes_caught_and_propagating_exceptions(db):
+    engine = retriever(
+        db,
+        {
+            "m.py": """\
+def check(data):
+    reason = None
+    if data == 1:
+        reason = "wrong"
+    elif data == 2:
+        reason = "empty"
+    if reason:
+        raise ValueError(reason)
+
+def validate(value):
+    try:
+        check(value)
+    except ValueError:
+        return False
+    return True
+"""
+        },
+    )
+    result = analyze(engine, "Trace validate to check", mode="trace")
+    messages = [row["text"] for row in result.answer["claims"]]
+    assert "except ValueError → return False" in messages[0]
+    assert any(
+        "data == 1" in msg and "data == 2" in msg and "raise ValueError" in msg for msg in messages
+    )
+
+
 def test_static_highlights_requested_assignment_with_both_conditions(db):
     source = """\
 def write(output, err):

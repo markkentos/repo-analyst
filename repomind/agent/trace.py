@@ -4,6 +4,8 @@ import re
 from collections import deque
 
 from repomind.agent.findings import Findings
+from repomind.agent.flow import call_detail, closure_steps, feeds_result, terminal
+from repomind.agent.observations import describe_use
 from repomind.analysis.conditions import guard_labels
 from repomind.analysis.linker import Edge, Unknown
 from repomind.analysis.parser import Symbol
@@ -241,14 +243,20 @@ def _supporting(f: Findings, path: list[Edge]) -> tuple[list[Edge], list[Unknown
                 "external_or_missing",
             }:
                 continue
-            relevant = len(terms.intersection(lexemes(ref.expression)))
+            # A translated message in format(...) can contain all the query terms.
+            # Rank the callable, never strings embedded in its receiver.
+            expr = (
+                ref.expression if "(" not in ref.expression else ref.expression.rsplit(".", 1)[-1]
+            )
+            relevant = len(terms.intersection(lexemes(expr)))
             dynamic = ref.reason in {"dynamic_dispatch", "dynamic_lookup"}
             exit_call = any(
                 ctrl["kind"] == "return" and ctrl["line"] <= ref.start_line <= ctrl["end"]
                 for ctrl in parent.meta.get("control", [])
             )
-            if dynamic or exit_call or relevant:
-                ranked.append((6 * relevant + 4 * dynamic + 3 * exit_call, parent, ref))
+            feeds = feeds_result(parent, ref)
+            if dynamic or exit_call or relevant or feeds:
+                ranked.append((6 * relevant + 4 * dynamic + 3 * exit_call + 9 * feeds, parent, ref))
     for _, parent, ref in sorted(ranked, key=lambda item: -item[0]):
         if any(
             other.source == ref.source and other.start_line == ref.start_line for other in boundary
@@ -506,6 +514,7 @@ def _closures(f: Findings, node: Symbol) -> bool:
             ),
             [where, site, final],
         )
+        closure_steps(f, factory, closure, site)
         for edge in c.outgoing[factory.id]:
             if edge.type == "contains" and edge.target == closure.id:
                 graph.append(edge)
@@ -514,10 +523,30 @@ def _closures(f: Findings, node: Symbol) -> bool:
             if edge.type != "calls" or helper.kind != "function" or helper.path != factory.path:
                 continue
             graph.append(edge)
+            body = f.cite(helper)
+            statement = f.site(edge)
+            values = []
+            if body:
+                record = f.book.records[body]
+                for action in helper.meta.get("actions", ()):
+                    if (
+                        action["end"] <= record["end_line"]
+                        and len(action["text"]) < 125
+                        and not any(g.get("outer_omitted") for g in action["guards"])
+                    ):
+                        values.append(" · ".join([*guard_labels(action["guards"]), action["text"]]))
+            detail = " → ".join(values[:3])
+            if len(detail) > 400:
+                detail = ""
+            message = f"{closure.qualname} → {helper.qualname}."
+            if detail:
+                message += f" {detail}."
+                f.hint(message, [statement, body])
             f.add(
-                f"{closure.qualname} → {helper.qualname}.",
-                [f.site(edge), f.cite(helper)],
+                message,
+                [statement, body],
                 kind="inference",
+                priority=4 if detail else 0,
             )
     f.book.diagram(graph)
     f.limit(
@@ -543,6 +572,9 @@ def trace(f: Findings, node: Symbol) -> None:
             types=list(dict.fromkeys(edge.type for edge in path)),
         )
     if _route_dispatch(f, node, path):
+        for claim in f.claims:
+            f.hint(claim["text"], claim["evidence_ids"])
+            f.highlights.append((3, claim))
         return
     additional, unknown = _supporting(f, path)
     if not unknown:
@@ -565,6 +597,10 @@ def trace(f: Findings, node: Symbol) -> None:
         a, b = c.node(edge.source), c.node(edge.target)
         guards = " · ".join(guard_labels(edge.guards))
         text = f"{a.qualname} → {b.qualname}."
+        expr, support = call_detail(f, a, edge)
+        ids = [*f.book.edge_sources(edge), f.book.definition(c, b), *support]
+        if expr != edge.expression:
+            text += f" {expr}."
         if edge.type == "references":
             text += f.say(
                 " Чтение свойства через дескриптор.", " Property access through a descriptor."
@@ -576,12 +612,34 @@ def trace(f: Findings, node: Symbol) -> None:
                 " Цель возможна при данной реализации объекта.",
                 " The target depends on the receiver implementation.",
             )
+        f.hint(f"{a.qualname} → {b.qualname} ({edge.resolution}) | {guards} {expr}", ids)
         f.add(
             text,
-            [*f.book.edge_sources(edge), f.book.definition(c, b)],
+            ids,
             group=f.say(f"Шаг {i}", f"Step {i}"),
             kind="fact" if edge.resolution == "resolved" else "inference",
+            priority=4 if support or edge.guards else 2,
         )
+        for helper in additional:
+            if helper.source == edge.source or not any(
+                preparatory.source == edge.source and preparatory.target == helper.source
+                for preparatory in additional
+            ):
+                continue
+            before = c.node(helper.source)
+            code, sites = call_detail(f, before, helper)
+            support_ids = [*f.book.edge_sources(helper), *sites]
+            message = f"{before.qualname} — {code}."
+            f.add(
+                message,
+                support_ids,
+                kind="inference" if helper.resolution == "candidate" else "fact",
+                group=f.say("Подготовка", "Preparation"),
+                priority=5,
+            )
+            f.hint(message, support_ids)
+    if path:
+        terminal(f, c.node(path[-1].target))
     if node.name == "parse_args":
         text = c.read(node.path, node.start_line, min(node.start_line + 30, node.end_line))["text"]
         if (
@@ -621,14 +679,19 @@ def trace(f: Findings, node: Symbol) -> None:
         )
     if unknown:
         for item in unknown[:2]:
+            actor = c.node(item.source)
+            ref = f.book.from_location(c.site(item))
+            expression = describe_use(actor, item, f.book.records[ref]) if ref else item.expression
+            f.hint(f"{actor.qualname} | {expression} (dynamic or unresolved)", [ref])
             f.add(
                 f.say(
-                    f"Цель выражения {item.expression} не установлена статически.",
-                    f"Static resolution could not determine the target of {item.expression}.",
+                    f"{actor.qualname} — {expression}. Конкретная цель не установлена статически.",
+                    f"{actor.qualname} — {expression}. Static resolution could not determine the target.",
                 ),
-                [f.book.from_location(c.site(item))],
+                [ref],
                 kind="inference",
                 group=f.say("Неопределённость", "Unresolved"),
+                priority=5 if feeds_result(actor, item) or item.reason == "parameter" else 2,
             )
     f.book.diagram(
         [*path, *additional], roots=[node.id], unknown=unknown[:6], truncated=len(unknown) > 6
