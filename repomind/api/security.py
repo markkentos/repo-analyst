@@ -6,22 +6,36 @@ import json
 import logging
 import re
 import secrets
-from dataclasses import dataclass
+from collections.abc import Iterator
+from dataclasses import dataclass, field
 from typing import Annotated, Any, NoReturn
 
 from fastapi import Depends, Header, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.security import APIKeyCookie
+from sqlalchemy import select
 from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import Headers, MutableHeaders
 from starlette.exceptions import HTTPException
 from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-from repomind.access import COOKIE, csrf, digest, guest, rate_limit
+from repomind.access import COOKIE, PUBLIC_TTL, csrf, digest, guest, rate_limit, visibility_error
 from repomind.errors import Problem, expired, not_found
 from repomind.runtime import Runtime
-from repomind.store.schema import Observation, uid
+from repomind.search.corpus import Corpus
+from repomind.search.retrieval import Retriever
+from repomind.store.index import PUBLISHED
+from repomind.store.schema import (
+    Access,
+    Conversation,
+    Job,
+    Observation,
+    Repository,
+    Snapshot,
+    now,
+    uid,
+)
 from repomind.telemetry import Sample, clean, observe
 
 log = logging.getLogger(__name__)
@@ -279,10 +293,56 @@ class Context:
     runtime: Runtime
     owner: str
     request_id: str
+    grants: set[str] = field(default_factory=set, compare=False)
+    jobs: set[str] = field(default_factory=set, compare=False)
+    conversations: set[str] = field(default_factory=set, compare=False)
 
     @property
     def db(self):
         return self.runtime.db
+
+    def authorize(self, snapshot_id: str) -> tuple[Snapshot, Repository]:
+        pair = self.runtime.authorize(self.owner, snapshot_id)
+        self.grants.add(snapshot_id)
+        return pair
+
+    def corpus(self, snapshot_id: str) -> Corpus:
+        return self.runtime.cache.load(*self.authorize(snapshot_id))
+
+    def search(self, snapshot_id: str) -> Retriever:
+        return Retriever(self.corpus(snapshot_id), self.runtime.encoder, self.runtime.reranker)
+
+    def recheck(self) -> None:
+        """Check again after slow I/O, before the first response byte. No remote calls."""
+        with self.db.transaction() as session:
+            guest(session, self.owner)
+            if self.grants:
+                grants = dict(
+                    session.execute(
+                        select(Snapshot.id, Repository.checked_at)
+                        .join(Repository, Repository.id == Snapshot.repo_id)
+                        .join(Access, Access.snapshot_id == Snapshot.id)
+                        .where(
+                            Access.session_id == self.owner,
+                            Snapshot.id.in_(self.grants),
+                            Snapshot.status.in_(PUBLISHED),
+                            Repository.accessible.is_(True),
+                        )
+                    )
+                    .tuples()
+                    .all()
+                )
+                if grants.keys() != self.grants:
+                    raise not_found()
+                if any(stamp <= now() - PUBLIC_TTL for stamp in grants.values()):
+                    raise visibility_error()
+            for table, keys in ((Job, self.jobs), (Conversation, self.conversations)):
+                if keys:
+                    visible = session.scalars(
+                        select(table.id).where(table.id.in_(keys), table.session_id == self.owner)
+                    )
+                    if set(visible) != keys:
+                        raise not_found()
 
 
 def authenticate(request: Request, token: Annotated[str | None, Depends(COOKIE_AUTH)]) -> Context:
@@ -312,6 +372,11 @@ def protect(
     return ctx
 
 
-Reader = Annotated[Context, Depends(authenticate)]
+def guarded_read(ctx: Annotated[Context, Depends(authenticate)]) -> Iterator[Context]:
+    yield ctx
+    ctx.recheck()
+
+
+Reader = Annotated[Context, Depends(guarded_read, scope="function")]
 Writer = Annotated[Context, Depends(protect)]
 IdempotencyKey = Annotated[str, Header(alias="Idempotency-Key", min_length=1, max_length=200)]

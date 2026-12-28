@@ -7,6 +7,7 @@ from datetime import timedelta
 from sqlalchemy import delete, func, select
 
 from repomind.access import COOKIE, digest
+from repomind.maintenance import delete_conversation
 from repomind.store.schema import Event, Feedback, Guest, Job, Repository, Run, now
 from tests.http import F
 from tests.test_http import HISTORY, RUNS, SESSION, key
@@ -28,6 +29,23 @@ def events(content):
         event = dict(line.split(": ", 1) for line in frame.split("\n"))
         result.append((int(event["id"]), event["event"], json.loads(event["data"])))
     return result
+
+
+def test_export_withdrawn_while_formatting_does_not_send_the_document(site, db, monkeypatch):
+    with site.client() as client:
+        info = start(client, site)
+        assert site.worker.step()
+        owner = digest(client.cookies[COOKIE])
+
+        def delayed(_):
+            with db.transaction(write=True) as session:
+                delete_conversation(session, owner, info["conversation_id"])
+            return "document deleted during formatting"
+
+        monkeypatch.setattr("repomind.api.dialogs.markdown", delayed)
+        answer = client.get(RUNS + "/" + info["run_id"] + "/export")
+        assert answer.status_code == 404 and "document deleted" not in answer.text
+        assert "Content-Disposition" not in answer.headers
 
 
 def test_run_ownership_sse_history_feedback_deletion(site, db):

@@ -3,7 +3,9 @@ from __future__ import annotations
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 
-from repomind.access import COOKIE, digest
+import pytest
+
+from repomind.access import COOKIE, deny_repository, digest, guest, revoke
 from repomind.api.security import PREFIX as ROOT
 from repomind.ingest.service import resolve_import
 from repomind.jobs import Task, claim
@@ -160,6 +162,28 @@ def test_scoped_pagination_and_revoked_cache(site, db):
         assert first.get(files).status_code == 404
         assert second.get(site.url).status_code == 404
         assert second.get(ROOT + "/examples").json()["items"] == []
+
+
+@pytest.mark.parametrize("event,status", [("revoke", 401), ("withdraw", 404), ("stale", 503)])
+def test_slow_read_is_checked_again_before_headers(site, db, monkeypatch, event, status):
+    with site.client() as client:
+        owner = digest(client.cookies[COOKIE])
+
+        def delayed(*_):
+            with db.transaction(write=True) as session:
+                if event == "revoke":
+                    revoke(session, guest(session, owner, lock=True))
+                elif event == "withdraw":
+                    deny_repository(session, site.target.repo_id)
+                else:
+                    repo = session.get(Repository, site.target.repo_id)
+                    repo.checked_at = now() - timedelta(minutes=16)
+            return [{"sha": F.sha, "date": "2025-02-02T18:09:10Z", "message": "no longer visible"}]
+
+        monkeypatch.setattr(site.source, "history", delayed)
+        response = client.get(site.url + "/history", params={"path": "src/demo/cart.py"})
+        assert response.status_code == status and "error" in response.json()
+        assert "no longer visible" not in response.text and F.sha not in response.text
 
 
 def test_internal_import_progress_is_not_an_input_field(site, db):

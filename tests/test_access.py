@@ -69,6 +69,22 @@ def test_sessions_and_public_revocation(db):
     assert cleanup(db, storage(db.settings)) == {"snapshots": 1, "objects": 1}
 
 
+def test_listing_rechecks_owner_after_waiting_for_repository_visibility(db):
+    snapshot = seed(db, {"a.md": "hello"})
+    with db.transaction(write=True) as session:
+        owner, _ = issue(session)
+        session.get(Repository, snapshot.repo_id).checked_at = now() - timedelta(minutes=16)
+
+    class Delayed(GitHubVisibility):
+        def project(self, name):
+            with db.transaction(write=True) as session:
+                revoke(session, guest(session, owner.id, lock=True))
+            return super().project(name)
+
+    with pytest.raises(Problem, match="SESSION_EXPIRED"):
+        AccessGate(db, Delayed).available(owner.id, pinned_only=True)
+
+
 def test_detach_and_sweep_preserve_shared_blobs(db):
     a = seed(db, {"a.md": "hello", "other.md": "other"}, pinned=False)
     b = seed(db, {"b.md": "hello"}, sha="b" * 40)

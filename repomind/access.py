@@ -291,4 +291,8 @@ class AccessGate:
                 if problem.status != 404:
                     raise
         with self.db.transaction() as session:
-            return [(s, r) for s, r in session.execute(statement)]
+            guest(session, owner)
+            current = [(s, r) for s, r in session.execute(statement)]
+            if any(r.checked_at <= now() - PUBLIC_TTL for _, r in current):
+                raise visibility_error()
+            return current

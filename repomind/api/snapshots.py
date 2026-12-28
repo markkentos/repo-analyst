@@ -93,7 +93,7 @@ def snapshots(ctx: Reader, paging: Pages) -> Data:
 
 @router.get("/snapshots/{snapshot_id}", response_model=api.SnapshotDetail)
 def snapshot(snapshot_id: str, ctx: Reader) -> Data:
-    snap, repo = ctx.runtime.authorize(ctx.owner, snapshot_id)
+    snap, repo = ctx.authorize(snapshot_id)
     info = {**_info(snap, repo, _imported(ctx)), **snap.manifest}
     ttl = (repo.checked_at + PUBLIC_TTL - now()).total_seconds()
     return {**info, "access_ttl_seconds": max(0, int(ttl))}
@@ -113,7 +113,7 @@ def remove_snapshot(snapshot_id: str, ctx: Writer) -> Data:
     response_model_exclude_unset=True,
 )
 def project_overview(snapshot_id: str, ctx: Reader) -> Data:
-    return overview(ctx.runtime.corpus(ctx.owner, snapshot_id))
+    return overview(ctx.corpus(snapshot_id))
 
 
 def _prefix(prefix: str) -> str:
@@ -124,7 +124,7 @@ def _prefix(prefix: str) -> str:
 
 @router.get("/snapshots/{snapshot_id}/files", response_model=api.Page[api.FileInfo])
 def files(snapshot_id: str, ctx: Reader, paging: Pages, prefix: str = "") -> Data:
-    c = ctx.runtime.corpus(ctx.owner, snapshot_id)
+    c = ctx.corpus(snapshot_id)
     _prefix(prefix)
     matches = [p for p in sorted(c.files) if p.startswith(prefix)]
     page = paging.page(matches, "files", snapshot_id, prefix)
@@ -146,7 +146,7 @@ def files(snapshot_id: str, ctx: Reader, paging: Pages, prefix: str = "") -> Dat
 @router.get("/snapshots/{snapshot_id}/source", response_model=api.Source)
 def source(snapshot_id: str, ctx: Reader, path: str, start_line: int, end_line: int) -> Data:
     """Read an inclusive, one-based range of at most 120 lines."""
-    c = ctx.runtime.corpus(ctx.owner, snapshot_id)
+    c = ctx.corpus(snapshot_id)
     return c.read(relative_path(path), start_line, end_line)
 
 
@@ -159,7 +159,7 @@ def symbols(
     kind: str | None = None,
     path: str | None = None,
 ) -> Data:
-    c = ctx.runtime.corpus(ctx.owner, snapshot_id)
+    c = ctx.corpus(snapshot_id)
     if path:
         c.file(relative_path(path))
     term = q.strip().casefold()
@@ -195,7 +195,7 @@ def graph(
     types: Annotated[str | None, Query(max_length=250)] = None,
 ) -> Data:
     """Optional types is a comma-separated list of relation kinds."""
-    c = ctx.runtime.corpus(ctx.owner, snapshot_id)
+    c = ctx.corpus(snapshot_id)
     relations = tuple(dict.fromkeys(types.split(","))) if types else RELATIONS
     if set(relations) - set(RELATIONS):
         raise Problem("INVALID_RELATION", "Выберите доступный вид связи.", field="types")
@@ -215,7 +215,7 @@ def search(
     query = q.strip()
     if not query:
         raise Problem("INVALID_FIELD", "Введите текст для поиска.", field="q")
-    engine = ctx.runtime.search(ctx.owner, snapshot_id)
+    engine = ctx.search(snapshot_id)
     result = engine.run(query, kind=kind, prefix=_prefix(prefix))
     count(searches=1, empty=int(not result.audit["ranked"]))
     return {
@@ -227,7 +227,7 @@ def search(
 
 @router.get("/snapshots/{snapshot_id}/related-tests", response_model=api.Page[api.RelatedTest])
 def related(snapshot_id: str, ctx: Reader, paging: Pages, node_id: api.ID) -> Data:
-    c = ctx.runtime.corpus(ctx.owner, snapshot_id)
+    c = ctx.corpus(snapshot_id)
     return paging.page(related_tests(c, c.node(node_id)), "related", snapshot_id, node_id)
 
 
@@ -236,7 +236,7 @@ def history(
     snapshot_id: str, ctx: Reader, paging: Pages, path: str, since: AwareDatetime | None = None
 ) -> Data:
     """List commits touching this indexed path, bounded by the snapshot SHA and optional start time."""
-    c = ctx.runtime.corpus(ctx.owner, snapshot_id)
+    c = ctx.corpus(snapshot_id)
     c.file(relative_path(path))
     keys = ("history", snapshot_id, path, since)
     start = paging.start(*keys)

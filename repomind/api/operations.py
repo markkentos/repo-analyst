@@ -139,7 +139,8 @@ def guard_job(ctx: Context, job_id: str, *, run: bool = False) -> Job:
             if record.base_snapshot_id:
                 snapshots.add(record.base_snapshot_id)
     for snap in snapshots:
-        ctx.runtime.authorize(ctx.owner, snap)
+        ctx.authorize(snap)
+    ctx.jobs.add(job_id)
     return job
 
 

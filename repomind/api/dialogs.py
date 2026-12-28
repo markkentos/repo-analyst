@@ -100,12 +100,13 @@ def conversations(ctx: Reader, paging: Pages) -> Data:
     visible = []
     for row in rows:
         try:
-            snap, repo = ctx.runtime.authorize(ctx.owner, row.snapshot_id)
+            snap, repo = ctx.authorize(row.snapshot_id)
         except Problem as exc:
             if exc.status != 404:
                 raise
             continue
         last = latest.get(row.id)
+        ctx.conversations.add(row.id)
         visible.append(
             {
                 "conversation_id": row.id,
@@ -139,7 +140,8 @@ def conversation_runs(conversation_id: str, ctx: Reader, paging: Pages) -> Data:
             )
         )
     for snap in {dialog.snapshot_id, *(base for _, base in rows if base)}:
-        ctx.runtime.authorize(ctx.owner, snap)
+        ctx.authorize(snap)
+    ctx.conversations.add(conversation_id)
     page = paging.page([row[0] for row in rows], "dialog", conversation_id, "created-asc")
     with ctx.db.transaction(write=True) as session:
         user = guest(session, ctx.owner, lock=True)

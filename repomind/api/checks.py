@@ -24,7 +24,7 @@ router = APIRouter(tags=["Approved checks"])
 
 @router.get("/snapshots/{snapshot_id}/test-profiles", response_model=api.Page[api.ProfileInfo])
 def list_profiles(snapshot_id: str, ctx: Reader, paging: Pages) -> Data:
-    ctx.runtime.authorize(ctx.owner, snapshot_id)
+    ctx.authorize(snapshot_id)
     with ctx.db.transaction() as session:
         approved = available(session, ctx.runtime.settings, ctx.owner, snapshot_id)
     return paging.page([p.summary() for p in approved.values()], "profiles", snapshot_id)
