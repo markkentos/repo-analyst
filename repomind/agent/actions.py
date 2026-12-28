@@ -3,6 +3,7 @@ from __future__ import annotations
 import re
 
 from repomind.agent.findings import Findings
+from repomind.agent.statements import source_order
 from repomind.agent.structure import boundaries
 from repomind.analysis.parser import Symbol
 from repomind.search.corpus import Corpus, Data
@@ -524,16 +525,43 @@ def differences(f: Findings) -> None:
         if item["old_path"] and item["old_path"] != path:
             path = item["old_path"] + " → " + path
         ids = []
+        orders: list[tuple[str, str, str]] = []
         for side, source in (("base", base), ("target", f.c)):
             loc = _change_context(source, item, side, focus, words)
             if loc:
-                ids.append(f.book.from_location(loc, purpose="change"))
+                key = f.book.from_location(loc, purpose="change")
+                ids.append(key)
+                if key and focus and focus[side] and item["status"] == "modified":
+                    edited = {
+                        ln[side + "_line"]
+                        for ln in item["lines"]
+                        if ln["type"] != "context"
+                        and ln[side + "_line"]
+                        and loc["start_line"] <= ln[side + "_line"] <= loc["end_line"]
+                    }
+                    steps = source_order(source, loc, edited, words)
+                    if steps:
+                        owner, sequence = steps
+                        summary = " → ".join(sequence)
+                        f.hint(f"{side} {owner} in source order: {summary}", [key])
+                        orders.append((side, f"{owner} — {summary}", key))
         f.add(
             f"{status} {path}.",
             ids,
             group=categories[item["category"]],
             kind="inference" if item["hypothesis"] else "fact",
         )
+        if len(orders) == 2 and orders[0][1] != orders[1][1]:
+            for side, sequence_text, key in orders:
+                group = f.say("Было", "Base") if side == "base" else f.say("Стало", "Target")
+                f.add(
+                    f.say(
+                        f"Порядок фрагментов в {sequence_text}.",
+                        f"Source order in {sequence_text}.",
+                    ),
+                    [key],
+                    group=group,
+                )
         for symbol in sorted(
             [focus] if focus else item["symbols"],
             key=lambda s: (-sum(w in s["name"].lower() for w in words), s["kind"] == "class"),
@@ -547,7 +575,7 @@ def differences(f: Findings) -> None:
                     f"Explicit raises changed in {symbol['name']}.",
                 )
             elif a and b:
-                if not focus:
+                if not focus or (len(orders) == 2 and orders[0][1] != orders[1][1]):
                     continue
                 text = f.say(
                     f"В {symbol['name']} изменилось тело определения. Сравните отмеченные участки до и после правки.",

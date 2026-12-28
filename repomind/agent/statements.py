@@ -7,7 +7,7 @@ from collections.abc import Iterable
 
 from repomind.analysis.conditions import guard_labels
 from repomind.analysis.parser import Symbol
-from repomind.search.corpus import Data
+from repomind.search.corpus import Corpus, Data
 from repomind.search.lexicon import lexemes, query_terms
 
 # Priorities break ties when several operations involve the same parameter.
@@ -19,6 +19,8 @@ _TECHNICAL = {
     r"по умолчанию|\bdefault\b": "default",
     r"has not passed|not specified|is missing|не (?:передан|задан|указан)": "none",
     r"\b(?:bytes|binary)\b|байт|двоичн": "bytes bytearray binary",
+    r"invalid|reject|отклон|исключен|запрет": "raise error",
+    r"обреза|нормализ|normaliz|whitespace": "strip lower",
 }
 
 
@@ -68,7 +70,14 @@ def select_operations(node: Symbol, question: str, limit: int = 3) -> list[Data]
             score += 1
         ranked.append((-score, item["line"], item))
     if not ranked:
-        return []
+        # A small procedure with no explicit return is entirely about its side effects.
+        short = [
+            op
+            for op in node.meta.get("actions", ())
+            if op["kind"] in {"assign", "call"}
+            and not any(g.get("outer_omitted") for g in op["guards"])
+        ]
+        return short if len(short) <= limit else []
     anchor = max(ranked, key=lambda row: -row[0])[2]
     selected = []
     deferred = []
@@ -88,6 +97,21 @@ def select_operations(node: Symbol, question: str, limit: int = 3) -> list[Data]
         selected.append(item)
         if len(selected) >= limit:
             break
+    if limit > 1:
+        # The result of a branch may be stored in a local, then assigned back to the caller's object.
+        # Keep that write visible instead of another branch assigning the same local.
+        assignment = re.match(r"^(\w+)\s*=\s*", anchor["text"])
+        if assignment and anchor["guards"]:
+            local = re.escape(assignment[1])
+            writes = [
+                op
+                for op in node.meta.get("actions", ())
+                if 0 < op["line"] - anchor["end"] <= 8
+                and not op["guards"]
+                and re.fullmatch(rf"(?:(?:[\w.]+\.|\w+\[).* = |return ){local}", op["text"])
+            ]
+            if writes and writes[0] not in selected:
+                selected = [*selected[: limit - 1], writes[0]]
     return sorted((selected + deferred)[:limit], key=lambda op: op["line"])
 
 
@@ -112,3 +136,59 @@ def description(item: Data, ru: bool) -> str:
         prefix = f"Ветка {expressions}" if ru else f"Branch {expressions}"
         return f"{prefix} → {item['text']}."
     return f"{location} — {item['text']}."
+
+
+def source_order(
+    c: Corpus, loc: Data, edited: set[int], terms: set[str]
+) -> tuple[str, list[str]] | None:
+    """Choose one lexical scope and list relevant operations in source order.
+
+    Nested definitions are independent. Never infer execution order across function boundaries.
+    """
+    lo, hi = loc["start_line"], loc["end_line"]
+    options = []
+    for symbol in c.by_path[loc["path"]]:
+        if symbol.start_line > hi or symbol.end_line < lo:
+            continue
+        candidates: list[tuple[int, int, str]] = []
+        for item in [*symbol.meta.get("actions", ()), *symbol.meta.get("control", ())]:
+            start, end = item["line"], item["end"]
+            if not lo <= start <= end <= hi:
+                continue
+            kind = item["kind"]
+            value = str(item["text"])
+            if not value or len(value) > 125:
+                continue
+            # The control list stores the return value separately. Use the complete statement.
+            if "guards" not in item:
+                if kind not in {"if", "while", "except"}:
+                    continue
+                value = f"{kind} {value}"
+            elif kind == "raise" and len(value) > 60:
+                # The exception class is enough for the ordered overview. Keep its long message
+                # in the actual evidence instead of displacing subsequent operations.
+                value = value.partition("(")[0] + "(…)"
+            overlap = len(terms.intersection(lexemes(value)))
+            changed = not edited.isdisjoint(range(start, end + 1))
+            score = 6 * overlap + 5 * changed + 5 * (kind in {"yield", "with"})
+            if kind == "if" and changed:
+                score += 1
+            if edited:
+                distance = min(abs(n - start) for n in edited)
+                score += max(0, 5 - distance)
+            candidates.append((score, start, value))
+        if candidates:
+            chosen = sorted(candidates, key=lambda a: (-a[0], a[1]))[:9]
+            weight = sum(row[0] for row in chosen)
+            options.append((weight, symbol, chosen))
+    if not options:
+        return None
+    _, owner, steps = max(options, key=lambda value: value[0])
+    sequence: list[str] = []
+    for _, _, text in sorted(steps, key=lambda part: part[1]):
+        if sum(map(len, sequence)) + len(text) > 390:
+            continue
+        sequence.append(text)
+    if not sequence:
+        return None
+    return owner.qualname, sequence

@@ -321,6 +321,8 @@ def _payload(f: Findings, history: list[Data], prior_summary: str) -> Data:
         }
     if f.intent.architecture:
         body["focus"] = "module boundaries, imports and their concrete uses"
+    if f.hints and f.tools.variant == "B4":
+        body["hints"] = f.hints
     if f.tools.queries:
         body["matches"] = [
             {
@@ -410,14 +412,14 @@ def _generate(
                 continue
             if action:
                 raw = {}
-        checked, defects = verify(raw, f.book, f.intent.ru, notes=notes)
+        checked, defects = verify(raw, f.book, f.intent.ru, notes=[*notes, *f.limitations])
         if not defects or correction:
             usage["rejected"] = len(defects)
             break
         correction = defects
         usage["corrections"] = 1
     if checked is None:
-        checked, _ = verify({}, f.book, f.intent.ru, notes=notes)
+        checked, _ = verify({}, f.book, f.intent.ru, notes=[*notes, *f.limitations])
     return checked
 
 

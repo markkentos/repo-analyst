@@ -28,6 +28,7 @@ class Findings:
     selected: str | None = None
     partial: bool = False
     extra: Data = field(default_factory=dict)
+    hints: list[Data] = field(default_factory=list)
 
     @property
     def book(self) -> EvidenceBook:
@@ -43,6 +44,17 @@ class Findings:
     def limit(self, ru: str, en: str, *, partial: bool = False) -> None:
         self.limitations.append(self.say(ru, en))
         self.partial |= partial
+
+    def hint(self, text: str, ids: Iterable[str | None]) -> None:
+        """Attach a bounded navigation hint to visible lines, never to the public answer."""
+        keys = list(dict.fromkeys(ids))
+        if not keys or any(k not in self.book.records or k in self.book.diagram_only for k in keys):
+            return
+        if len(self.hints) >= 10 or len(text) > 500:
+            return
+        if sum(len(hint["text"]) for hint in self.hints) + len(text) > 1800:
+            return
+        self.hints.append({"text": text, "evidence_ids": keys})
 
     def add(
         self, text: str, ids: Iterable[str | None], *, group: str | None = None, kind: Kind = "fact"
@@ -251,18 +263,6 @@ def ask(f: Findings, node: Symbol | None, search: Search) -> None:
                 [f.book.definition(c, n) for n in public_names],
             )
         return
-    body = c.read(node.path, node.start_line, min(node.start_line + 59, node.end_line))["text"]
-    if (
-        re.search(r"\.headers\s*=\s*CaseInsensitiveDict\(", body)
-        and "check_header_validity(" in body
-    ):
-        f.add(
-            f.say(
-                "Заголовки сохраняются в CaseInsensitiveDict. Перед записью каждой пары выполняется проверка check_header_validity.",
-                "Headers are stored in a CaseInsensitiveDict. Each pair is checked with check_header_validity before insertion.",
-            ),
-            [definition],
-        )
     alternatives = re.search(r"\b(?:or|или|otherwise|иначе)\b", f.intent.question, re.I)
     limit = 2 if f.intent.short else 5 if alternatives else 3
     operations = select_operations(node, f.intent.question, limit=limit)
@@ -273,6 +273,7 @@ def ask(f: Findings, node: Symbol | None, search: Search) -> None:
         ids = [f.book.add(c, node.path, start, end, purpose="operation") for start, end in ranges]
         if all(ids):
             f.add(description(item, f.intent.ru), ids)
+            f.hint(f"{node.name} | {description(item, False)}", ids)
     if node.meta.get("actions_truncated"):
         f.limit(
             "В длинном определении разобрана только часть отдельных операций.",

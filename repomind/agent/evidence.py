@@ -8,6 +8,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from repomind.agent.assertions import consistent
 from repomind.analysis.linker import Edge, Unknown
 from repomind.analysis.parser import Symbol
 from repomind.ingest.content import redact
@@ -271,17 +272,23 @@ _SUBJECT = re.compile(r"([\w.]+)[\"'»\x60]*(?:\(\))?\s*$")
 _ALWAYS = re.compile(r"\b(?:always|never|всегда|никогда)\b", re.I)
 
 
-def _supported(claim: Claim, book: EvidenceBook) -> bool:
-    if not claim.evidence_ids or any(key not in book.records for key in claim.evidence_ids):
-        return False
+def _support(claim: Claim, book: EvidenceBook) -> Kind | None:
+    if not claim.evidence_ids or any(
+        key not in book.records or key in book.diagram_only for key in claim.evidence_ids
+    ):
+        return None
     if not claim.text.strip() or _LINK.search(claim.text) or redact(claim.text) != claim.text:
-        return False
+        return None
     if claim.kind == "proposal":
-        return True
+        return claim.kind
+    if not consistent(claim.text, claim.evidence_ids, book):
+        return None
     if claim.kind == "fact" and _ALWAYS.search(claim.text):
-        return False
+        return None
+    result: Kind = claim.kind
     for match in _CALL.finditer(claim.text):
-        name = match[1].rstrip(".").rsplit(".", 1)[-1]
+        expression = match[1].rstrip(".")
+        name = expression.rsplit(".", 1)[-1]
         if name.casefold() in {
             "the",
             "a",
@@ -298,13 +305,18 @@ def _supported(claim: Claim, book: EvidenceBook) -> bool:
             continue
         subject = _SUBJECT.search(claim.text[: match.start()])
         caller = subject[1].strip(".") if subject else ""
-        if not _cites_call(book, claim.evidence_ids, name, caller, claim.kind == "fact"):
-            return False
-    return True
+        evidence = _cites_call(book, claim.evidence_ids, expression, caller)
+        if not evidence:
+            return None
+        if evidence == "inference":
+            result = "inference"
+    return result
 
 
-def _cites_call(book: EvidenceBook, ids: list[str], name: str, caller: str, fact: bool) -> bool:
+def _cites_call(book: EvidenceBook, ids: list[str], expression: str, caller: str) -> Kind | None:
     """A definition, comment or quoted example alone does not establish a call."""
+    name = expression.rsplit(".", 1)[-1]
+    outcome: Kind | None = None
     shown: dict[tuple[str, str], set[int]] = defaultdict(set)
     for eid in ids:
         rec = book.records[eid]
@@ -326,15 +338,23 @@ def _cites_call(book: EvidenceBook, ids: list[str], name: str, caller: str, fact
                     continue
                 if not rows.issuperset(range(edge.start_line, edge.end_line + 1)):
                     continue
-                if fact and (not isinstance(edge, Edge) or edge.resolution != "resolved"):
-                    continue
                 if any(
                     g.get("outer_omitted") or not rows.issuperset(range(g["line"], g["end"] + 1))
                     for g in edge.guards
                 ):
                     continue
-                return True
-    return False
+                if isinstance(edge, Edge) and edge.resolution == "resolved":
+                    if (
+                        "." not in expression
+                        or expression == edge.expression
+                        or c.node(edge.target) in c.resolve(expression)
+                    ):
+                        return "fact"
+                elif expression == edge.expression:
+                    # The exact expression is present. It does not establish which
+                    # implementation an injected receiver or callback will select.
+                    outcome = "inference"
+    return outcome
 
 
 @measured("agent", "verify")
@@ -361,12 +381,15 @@ def verify(
                     continue
     claims = []
     used: dict[str, None] = {}
+    conditional = False
     for i, claim in enumerate(draft.claims):
-        if claim.origin or not _supported(claim, book):
+        support = _support(claim, book)
+        if claim.origin or not support:
             defects.append(f"claim-{i + 1}")
             continue
+        conditional |= support != claim.kind
         ids = list(dict.fromkeys(claim.evidence_ids))
-        claims.append({**claim.model_dump(exclude_none=True), "evidence_ids": ids})
+        claims.append({**claim.model_dump(exclude_none=True), "kind": support, "evidence_ids": ids})
         used.update(dict.fromkeys(ids))
     limitations = [
         redact(entry[:1200])
@@ -374,6 +397,12 @@ def verify(
         if entry.strip() and not _LINK.search(entry)
     ]
     limitations.extend(notes)
+    if conditional:
+        limitations.append(
+            "Видно выражение вызова, но конкретная реализация зависит от объекта во время выполнения."
+            if ru
+            else "The call expression is visible, but its implementation depends on the runtime object."
+        )
     if defects:
         limitations.append(
             "Утверждения без проверяемой опоры исключены."
@@ -387,7 +416,7 @@ def verify(
             else "Some source lines exceeded the context limit. Narrow the question to one transition."
         )
     follow = draft.follow_up
-    if follow and (_LINK.search(follow) or not follow.strip()):
+    if follow and (_LINK.search(follow) or follow.strip().lower() in {"", "null", "none"}):
         follow = None
     status = draft.status
     if status == "needs_clarification" and not follow:
