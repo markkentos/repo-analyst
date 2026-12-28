@@ -5,7 +5,7 @@ from __future__ import annotations
 import builtins
 from collections import defaultdict
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 from repomind.analysis.parser import Binding, Parsed, Symbol, Use, stable_id
@@ -65,19 +65,41 @@ class Resolver:
         self.edges: dict[str, Edge] = {}
         self.unresolved: list[Unknown] = []
         for unit in units:
-            for symbol in unit.symbols:
+            for definition in unit.symbols:
+                # Keep the reusable AST independent of the files present in this revision.
+                symbol = replace(definition, meta=definition.meta.copy())
+                if "imports" in symbol.meta:
+                    symbol.meta["imports"] = [dict(b) for b in symbol.meta["imports"]]
                 self.nodes[symbol.id] = symbol
                 if symbol.kind != "file":
                     self.names[symbol.qualname].append(symbol)
                 if symbol.parent_id:
                     self.members[symbol.parent_id, symbol.name].append(symbol)
-            for binding in unit.bindings:
-                self.bindings[binding.scope, binding.name].append(binding)
+            for entry in unit.bindings:
+                self.bindings[entry.scope, entry.name].append(entry)
             self.uses.extend(unit.uses)
+        for symbol in self.nodes.values():
+            if symbol.kind in {"method", "function"} and symbol.parent_id:
+                for decorator in symbol.decorators:
+                    root, _, attr = decorator.partition(".")
+                    binding = self._lookup(symbol.parent_id, root, symbol.start_line)
+                    if not isinstance(binding, Binding) or binding.kind != "import":
+                        continue
+                    target = ".".join(filter(None, (binding.value, attr)))
+                    if target in {
+                        "typing.overload",
+                        "typing_extensions.overload",
+                    } and not self.names.get(target.split(".")[0]):
+                        symbol.meta["overload"] = True
+                        break
 
     @staticmethod
     def _unique(options: list[Symbol], method: str) -> Match:
-        implementations = [node for node in options if not node.path.endswith(".pyi")]
+        implementations = [
+            node
+            for node in options
+            if not node.path.endswith(".pyi") and not node.meta.get("overload")
+        ]
         candidates = implementations or options
         if len(candidates) != 1:
             return Match(None, "ambiguous" if candidates else "external_or_missing")
@@ -152,6 +174,12 @@ class Resolver:
                     return "local_shadow"
                 distinct = {(b.kind, b.value) for b in applicable}
                 if len(distinct) > 1:
+                    if all(b.kind == "definition" for b in applicable):
+                        concrete = [
+                            b for b in applicable if not self.nodes[b.value].meta.get("overload")
+                        ]
+                        if len(concrete) == 1 and concrete[0] == applicable[-1]:
+                            return concrete[0]
                     if applicable[-1].kind in {"parameter", "local"}:
                         return "local_shadow"
                     return "ambiguous"
@@ -181,15 +209,18 @@ class Resolver:
             result = self._qualified(binding.value)
         elif binding.kind in {"definition", "receiver"}:
             result = Match(self.nodes[binding.value], binding.kind)
-        elif binding.kind in {"alias", "instance"}:
+        elif binding.kind in {"alias", "instance", "context", "async_context"}:
             target = self._resolve(binding.scope, binding.value, binding.line, seen | {name})
             if not target.target:
                 return target
-            if binding.kind == "instance" and (target.target.kind != "class" or not attrs):
+            if binding.kind != "alias" and (target.target.kind != "class" or not attrs):
                 return Match(None, "factory_or_expression")
-            result = Match(
-                target.target, binding.kind, binding.kind == "instance" or target.candidate
-            )
+            if binding.kind in {"context", "async_context"}:
+                enter_name = "__aenter__" if binding.kind == "async_context" else "__enter__"
+                enter = self._member(target.target, enter_name).target
+                if enter is None or not enter.meta.get("returns_receiver"):
+                    return Match(None, "unknown_context_value")
+            result = Match(target.target, binding.kind, binding.kind != "alias" or target.candidate)
         else:
             return Match(None, "parameter" if binding.kind == "parameter" else "local_shadow")
         for attr in attrs:
@@ -235,6 +266,9 @@ class Resolver:
         else:
             match = self._resolve(use.scope, use.name, use.start_line)
         target = match.target
+        if target and target.meta.get("overload") and use.kind == "calls":
+            match = Match(None, "overload_without_implementation")
+            target = None
         if target and use.kind == "inherits" and target.kind != "class":
             match = Match(None, "unknown_base")
             target = None
@@ -242,6 +276,10 @@ class Resolver:
             match = Match(None, "dynamic_callable")
             target = None
         if target:
+            if use.kind == "imports" and source.kind == "module":
+                for binding in source.meta.get("imports", ()):
+                    if binding["source"] == use.name and binding["line"] == use.start_line:
+                        binding["target"] = target.id
             self._edge(use, match, use.kind)
             if use.kind == "inherits":
                 self.bases[use.source].append(target.id)

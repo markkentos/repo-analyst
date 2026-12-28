@@ -265,6 +265,31 @@ class Visitor(ast.NodeVisitor):
                 self._use(base, "inherits", name=dotted(target), source=symbol)
         else:
             symbol.meta["parameters"] = parameters(node.args)
+            if (
+                kind == "method"
+                and node.name in {"__enter__", "__aenter__"}
+                and symbol.meta["parameters"]
+            ):
+                # Only a final, unconditional return of the receiver. An arbitrary context
+                # manager can yield an unrelated object, even when it is a local class.
+                final = node.body[-1]
+                if (
+                    not node.decorator_list
+                    and isinstance(final, ast.Return)
+                    and isinstance(final.value, ast.Name)
+                    and final.value.id == symbol.meta["parameters"][0]["name"]
+                    and not any(
+                        isinstance(n, (ast.Return, ast.Yield, ast.YieldFrom))
+                        or (
+                            isinstance(n, ast.Name)
+                            and n.id == final.value.id
+                            and isinstance(n.ctx, ast.Store)
+                        )
+                        for statement in node.body[:-1]
+                        for n in ast.walk(statement)
+                    )
+                ):
+                    symbol.meta["returns_receiver"] = True
             for default in [*node.args.defaults, *node.args.kw_defaults]:
                 if default:
                     self.visit(default)
@@ -310,7 +335,32 @@ class Visitor(ast.NodeVisitor):
         for item in node.names:
             target = prefix + "." + item.name
             self._bind(item.asname or item.name, node.lineno, "import", target)
+            if self.owner.kind == "module" and item.name != "*":
+                self.owner.meta.setdefault("imports", []).append(
+                    {"name": item.asname or item.name, "source": target, "line": node.lineno}
+                )
             self._use(node, "imports", name=target, reason="wildcard" if item.name == "*" else "")
+
+    def visit_With(self, node: ast.With | ast.AsyncWith) -> None:
+        for item in node.items:
+            ctx = item.context_expr
+            self.visit(ctx)
+            target = item.optional_vars
+            if not target:
+                continue
+            if isinstance(target, ast.Name) and isinstance(ctx, ast.Call) and dotted(ctx.func):
+                self._bind(
+                    target.id,
+                    target.lineno,
+                    "async_context" if isinstance(node, ast.AsyncWith) else "context",
+                    dotted(ctx.func),
+                )
+            else:
+                self.visit(target)
+        for statement in node.body:
+            self.visit(statement)
+
+    visit_AsyncWith = visit_With
 
     def visit_Global(self, node: ast.Global) -> None:
         for name in node.names:

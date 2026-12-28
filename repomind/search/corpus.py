@@ -80,6 +80,16 @@ class Corpus:
                 if symbol.kind != "file":
                     for name in {symbol.name, symbol.qualname}:
                         self.by_name[name].append(symbol)
+            # Follow an explicitly resolved public import. Do not equate unrelated suffixes.
+            for symbol in self.nodes.values():
+                if symbol.kind != "module":
+                    continue
+                for alias in symbol.meta.get("imports", ()):
+                    imported = self.nodes.get(alias.get("target", ""))
+                    if imported:
+                        key = f"{symbol.qualname}.{alias['name']}"
+                        if imported not in self.by_name[key]:
+                            self.by_name[key].append(imported)
             for record in session.scalars(
                 select(EdgeRow)
                 .where(EdgeRow.snapshot_id == self.id)
@@ -216,6 +226,7 @@ class Corpus:
             key=lambda node: (
                 self.files[node.path].role != "implementation",
                 node.path.endswith(".pyi"),
+                bool(node.meta.get("overload")),
                 node.kind == "variable",
                 node.path,
                 node.start_line,

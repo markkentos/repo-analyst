@@ -107,3 +107,19 @@ def test_overview_cache_and_sources(corpus):
     c.evict(corpus.id)
     assert c.load(corpus.snapshot, corpus.repo) is not first
     assert first.read("src/shop/cart.py", 1, 1)["text"] == "def tax(order):"
+
+
+def test_public_import_alias_follows_the_actual_reference(db):
+    snap = seed(
+        db,
+        {
+            "src/shop/__init__.py": "from .cart import total as quote\n",
+            "src/shop/cart.py": "def total(): return 42\n",
+            "src/shop/delivery.py": "def quote(): return 1\n",
+        },
+    )
+    with db.transaction() as session:
+        repo = session.get(Repository, snap.repo_id)
+    corpus = Corpus(db, storage(db.settings), snap, repo)
+    assert [s.qualname for s in corpus.resolve("shop.quote")] == ["shop.cart.total"]
+    assert not corpus.resolve("shop.total")

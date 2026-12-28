@@ -147,6 +147,67 @@ def test_stub_does_not_replace_implementation():
     assert g.nodes[call.target].path == "a.py"
 
 
+def test_annotations_are_not_conflicting_runtime_definitions():
+    source = """\
+import typing as t
+@t.overload
+def transform(s: str) -> str: ...
+@t.overload
+def transform(s: int) -> int: ...
+def transform(s): return s
+def local(): return transform(1)
+"""
+    user = "from lib import transform as convert\ndef run(): return convert('a')"
+    lib = parse("lib.py", source, 7)
+    caller = parse("user.py", user, 2)
+    old = [asdict(caller), asdict(lib)]
+    g = Resolver([lib, caller], set()).link()
+    defs = [n for n in g.nodes.values() if n.name == "transform"]
+    assert len(defs) == 3 and [n.start_line for n in defs if n.meta.get("overload")] == [2, 4]
+    assert [
+        (g.nodes[e.source].name, g.nodes[e.target].start_line) for e in g.edges if e.type == "calls"
+    ] == [("local", 6), ("run", 6)]
+    assert [asdict(caller), asdict(lib)] == old
+    # A later snapshot that drops the library must retain no cross-snapshot binding.
+    orphan = Resolver([caller], set()).link()
+    assert not any(e.type in {"calls", "imports"} for e in orphan.edges)
+    assert not any(
+        "target" in entry for n in orphan.nodes.values() for entry in n.meta.get("imports", [])
+    )
+
+
+def test_local_decorator_named_overload_does_not_hide_duplicates():
+    g = graph(
+        {"a.py": "def overload(x): return x\n@overload\ndef f(): pass\ndef f(): return 1\nf()"}
+    )
+    assert not any(n.meta.get("overload") for n in g.nodes.values())
+    assert ("f", "ambiguous") in {(x.expression, x.reason) for x in g.unresolved}
+
+
+def test_with_binding_is_candidate_only_when_enter_returns_receiver():
+    source = """\
+class Context:
+    def __enter__(self):
+        return self
+    def send(self): return 1
+class Other(Context):
+    def __enter__(self):
+        if flag: return external
+        return self
+def deliver():
+    with Context() as s:
+        s.send()
+    with Other() as o:
+        o.send()
+"""
+    g = graph({"x.py": source})
+    assert ("x.deliver", "calls", "x.Context.send", 11, "candidate") in triples(g)
+    assert any(
+        u.expression == "o.send" and u.reason == "unknown_context_value" for u in g.unresolved
+    )
+    assert not any(e.type == "calls" and e.start_line == 13 for e in g.edges)
+
+
 @pytest.mark.parametrize(
     "source",
     [
