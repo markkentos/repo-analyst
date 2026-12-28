@@ -12,6 +12,7 @@ import pytest
 from evaluation.load.archive import Archive, ArchiveRuntime
 from evaluation.load.client import Fault, events, local, session
 from evaluation.load.cold import next_delay, sample
+from evaluation.load.cold import run as run_cold
 from evaluation.load.metrics import Journal, distribution, report, summarize
 from evaluation.load.ready import Pace, open_guest, step
 from evaluation.load.stand import fresh, serve
@@ -44,6 +45,21 @@ def test_archive_replay_is_pinned_and_counts_only_local_reads(tmp_path, monkeypa
     assert row["local_reads"] == 4 and "transfers" not in row
     assert row["external_ms"] == row["github_requests"] == row["reused"] == 0
     assert row["elapsed_ms"] >= row["replay_ms"] >= 0
+
+
+def test_independent_cold_runs_in_fresh_processes(tmp_path):
+    example = EXAMPLES[0]
+    files = [("r/src/a.py", b"def add(x, y): return x + y"), ("r/" + example.license_path, b"BSD")]
+    data = Archive(example, archive(files, example.sha))
+    journal = Journal(tmp_path / "out", {"groups": ["cold"], "path": "archive", "planned": 2})
+    asyncio.run(run_cold(journal, example, 2, False, "features", 0.0, data))
+    journal.finish()
+    result = report(journal.folder)
+    assert result["samples"] == 2 and result["failures"] == 0
+    assert result["groups"]["cold"]["completed"] == 2 and not result["interrupted"]
+    for i, line in enumerate((journal.folder / "samples.jsonl").read_bytes().splitlines()):
+        row = json.loads(line)
+        assert row["index"] == i and row["reused"] == 0 and row["local_reads"] == 4
 
 
 def test_live_imports_stop_on_outages_and_never_repeat_an_individual_failure():

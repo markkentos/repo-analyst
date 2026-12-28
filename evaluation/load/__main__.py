@@ -100,6 +100,7 @@ async def run(args: argparse.Namespace) -> None:
             scope="src",
             interval=args.interval,
             database="postgres" if args.postgres else "sqlite",
+            isolation="spawn",
             encoder=args.encoder,
             concurrency=1,
         )

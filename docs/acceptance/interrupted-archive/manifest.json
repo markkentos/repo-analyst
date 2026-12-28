@@ -1,0 +1,27 @@
+{
+  "archive": {
+    "bytes": 4056381,
+    "sha256": "f43c1e132868abb6a7002ec4a4232b86610bf55c2deba17ef7b53cdc39794eae"
+  },
+  "commit": "91fd8d95a888151e0a524499ddd10b4f595c2738",
+  "concurrency": 1,
+  "database": "postgres",
+  "dirty": false,
+  "encoder": "qwen",
+  "groups": [
+    "cold"
+  ],
+  "hardware": "Intel Core Ultra 5 125H, 32 GiB RAM, SSD, Windows, PG17 in Docker Desktop, one Uvicorn and one worker thread, local object store, ONNX Runtime CPU 4 threads",
+  "interval": 0,
+  "path": "archive",
+  "planned": 20,
+  "platform": "Windows-11-10.0.26300-SP0",
+  "prompt_version": "evidence-7",
+  "python": "3.12.7",
+  "repo": "psf/requests",
+  "scope": "src",
+  "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741",
+  "started": "2026-12-28T14:56:20.382400+00:00",
+  "tool_version": "readonly-7",
+  "visibility": "replayed"
+}

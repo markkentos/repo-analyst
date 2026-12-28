@@ -7,16 +7,20 @@ import json
 import logging
 import time
 from collections.abc import Iterator
+from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures.process import BrokenProcessPool
 from contextlib import contextmanager
+from multiprocessing import get_context
 from typing import Literal
 
 from evaluation.load.archive import Archive, ArchiveRuntime
 from evaluation.load.client import Fault, decode, operation, session, timed
 from evaluation.load.metrics import Data, Journal
 from evaluation.load.stand import fresh, serve
-from repomind.config import Example
+from repomind.config import Example, Settings
 from repomind.ingest.github import log as github_log
 from repomind.runtime import Runtime
+from repomind.store.db import Database
 from repomind.telemetry import SafeFormatter
 
 
@@ -118,6 +122,40 @@ def next_delay(row: Data, wait: float, previous_failure: bool) -> float | None:
     return max(120.0, wait)
 
 
+def _measure(settings: Settings, example: Example, index: int, archive: Archive | None) -> Data:
+    db = Database(settings)
+    try:
+        runtime = ArchiveRuntime(db, archive) if archive else Runtime(db)
+        return asyncio.run(sample(runtime, example, index))
+    finally:
+        db.close()
+
+
+async def isolated(
+    settings: Settings, example: Example, index: int, archive: Archive | None
+) -> Data:
+    """Release every native model allocation before opening the next independent stand.
+
+    The supervisor owns the schema and temp directory. The child receives settings over
+    process IPC, builds its own connections, serves one request, and exits before cleanup.
+    """
+    before = time.monotonic()
+    try:
+        with ProcessPoolExecutor(max_workers=1, mp_context=get_context("spawn")) as worker:
+            return await asyncio.get_running_loop().run_in_executor(
+                worker, _measure, settings, example, index, archive
+            )
+    except BrokenProcessPool:
+        # A dead process cannot supply either a publication time or a terminal event.
+        return {
+            "index": index,
+            "kind": "cold",
+            "error": "STAND_EXITED",
+            "elapsed_ms": None,
+            "stand_ms": round((time.monotonic() - before) * 1000, 3),
+        }
+
+
 async def run(
     folder: Journal,
     example: Example,
@@ -131,9 +169,7 @@ async def run(
     for i in range(count):
         before = time.monotonic()
         with fresh(postgres, encoder) as db:
-            runtime = ArchiveRuntime(db, archive) if archive else Runtime(db)
-            row = await sample(runtime, example, i)
-            del runtime
+            row = await isolated(db.settings, example, i, archive)
             folder.save(row)
         delay = next_delay(row, interval - (time.monotonic() - before), previous_failure)
         if delay is None:
