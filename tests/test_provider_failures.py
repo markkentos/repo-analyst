@@ -11,7 +11,7 @@ from sqlalchemy import select
 
 from repomind.agent.provider import ChatGenerator, default_usage
 from repomind.agent.workflow import analyze
-from repomind.store.schema import Reservation, Spend
+from repomind.store.schema import Job, Reservation, Run, Spend
 from tests.test_agent import answer, fact, retriever
 from tests.test_http import RUNS, SESSION
 from tests.test_http_runs import events, start
@@ -97,6 +97,39 @@ def test_repeated_cancel_during_inference_settles_one_attempt_without_publishing
         assert payment.operation == key and payment.status == "settled" and payment.actual == 105
         balances = list(session.scalars(select(Spend)))
         assert len(balances) == 3 and all(s.charged == 105 and not s.reserved for s in balances)
+
+
+def test_loss_of_visibility_stops_corrections_and_queued_work(site, db, monkeypatch):
+    sent = []
+
+    def respond(request):
+        sent.append(request.url.host)
+        site.source.visible = False
+        # A new guest triggers the actual GitHub access check while a paid attempt is pending.
+        with site.client() as visitor:
+            assert visitor.get(site.url).status_code == 404
+        return httpx.Response(
+            200,
+            json={
+                "usage": {"prompt_tokens": 40, "completion_tokens": 2},
+                "choices": [{"message": {"content": "not valid json"}}],
+            },
+        )
+
+    configure(db, monkeypatch, respond)
+    with site.client() as first, site.client() as second:
+        primary = start(first, site)["run_id"]
+        queued = start(second, site, mode="compare", base_snapshot_id=site.base.id)["run_id"]
+        assert site.worker.step() and not site.worker.step()
+        assert first.get(RUNS + "/" + primary).status_code == 404
+        assert second.get(RUNS + "/" + queued + "/events").status_code == 404
+    with db.transaction() as session:
+        assert sent == ["provider.invalid"]
+        charge = session.scalars(select(Reservation)).one()
+        assert charge.operation == primary and charge.status == "settled" and charge.actual == 44
+        for key in (primary, queued):
+            assert session.get(Job, key).status == "cancelled"
+            assert session.get(Run, key).answer is None
 
 
 @pytest.mark.parametrize("reason", ["limited", "timeout", "disconnect", "malformed"])

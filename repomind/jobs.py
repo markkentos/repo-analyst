@@ -14,7 +14,7 @@ from typing import Any
 from sqlalchemy import and_, or_, select, update
 from sqlalchemy.orm import Session
 
-from repomind.errors import Problem, not_found, timed_out
+from repomind.errors import Problem, expired, not_found, timed_out
 from repomind.store.db import Database
 from repomind.store.schema import (
     Access,
@@ -229,6 +229,27 @@ def cancel(session: Session, job: Job) -> int:
     return 202
 
 
+def cancel_dependents(session: Session, snapshots: list[str]) -> None:
+    """Close the leases of every affected operation, including follow-ups to comparisons."""
+    if not snapshots:
+        return
+    dialogs = select(Run.conversation_id).where(Run.base_snapshot_id.in_(snapshots))
+    related = select(Run.id).where(Run.conversation_id.in_(dialogs))
+    active = session.scalars(
+        select(Job)
+        .where(
+            or_(Job.snapshot_id.in_(snapshots), Job.id.in_(related)),
+            Job.status.in_(ACTIVE),
+        )
+        .order_by(Job.id)
+        .with_for_update()
+    )
+    for job in active:
+        if job.status in ACTIVE:
+            cancel(session, job)
+            session.flush()
+
+
 def owned(session: Session, lease: Lease, *, lock: bool = True, allow_timeout: bool = False) -> Job:
     job = session.get(Job, lease.id, populate_existing=True, with_for_update=lock)
     if (
@@ -340,6 +361,10 @@ class Task:
             raise LostLease
         with self.db.transaction() as session:
             owned(session, self.lease, lock=False)
+            if self.lease.session_id:
+                user = session.get(Guest, self.lease.session_id)
+                if not user or user.expires_at <= now() or user.revoked_at is not None:
+                    raise expired()
 
     def remaining(self) -> float:
         return max(0, (self.lease.deadline - now()).total_seconds())

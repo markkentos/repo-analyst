@@ -10,7 +10,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from repomind import billing
-from repomind.access import COOKIE, csrf, digest, expired, guest, issue, once, quota, revoke
+from repomind.access import COOKIE, csrf, digest, guest, issue, once, quota, revoke
 from repomind.agent.intent import MODES
 from repomind.api import contracts as api
 from repomind.api.pagination import Pages
@@ -23,7 +23,7 @@ from repomind.api.security import (
     Writer,
     clear_cookie,
 )
-from repomind.errors import not_found
+from repomind.errors import expired, not_found
 from repomind.ingest.paths import normalize_ref, normalize_scope, repository_name
 from repomind.jobs import cancel, enqueue, own_job
 from repomind.runs import enqueue_run

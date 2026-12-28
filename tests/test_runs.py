@@ -19,6 +19,7 @@ from repomind.store.schema import (
     Conversation,
     Event,
     EvidenceRow,
+    Guest,
     Job,
     Run,
     RunSource,
@@ -164,6 +165,28 @@ def test_last_minute_timeout_preserves_consumed_usage_without_an_answer(ready, d
         assert run.usage == job.error["details"]["usage"]
         assert run.usage["generations"] == 2 and run.usage["input_tokens"] == 430
         assert len(run.usage["calls"]) == 1
+
+
+def test_worker_checks_expiry_before_next_generation(ready, db):
+    runtime, owner, _ = ready
+    request = start(*ready)
+    task = Task(db, claim(db))
+    calls = []
+
+    class Expiring:
+        def generate(self, payload, allowed, *, correction=None):
+            calls.append(correction)
+            with db.transaction(write=True) as session:
+                session.get(Guest, owner).expires_at = now() - timedelta(seconds=1)
+            return {"status": "answered", "claims": [{"text": "invalid"}]}
+
+    with pytest.raises(Problem, match="SESSION_EXPIRED") as failed:
+        execute_run(task, runtime, generator=Expiring())
+    task.fail(failed.value)
+    with db.transaction() as session:
+        assert session.get(Job, request["run_id"]).status == "failed"
+        assert not session.get(Run, request["run_id"]).answer
+        assert calls == [None]
 
 
 def test_comparison_sources_and_settings(ready, db):

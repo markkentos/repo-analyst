@@ -44,6 +44,21 @@ def test_withdraw_cancels_active_comparisons_and_closes_cached_sources(site, db)
         assert cleanup(db, site.runtime.store)["snapshots"] == 0
 
 
+def test_withdraw_also_stops_followups_that_use_comparison_context(site, db):
+    with site.client() as client:
+        info = start(
+            client, site, "Compare revisions", mode="compare", base_snapshot_id=site.base.id
+        )
+        assert site.worker.step()
+        follow = start(client, site, n=2, conversation_id=info["conversation_id"])
+        with db.transaction(write=True) as session:
+            withdraw(session, site.base.id)
+        assert not site.worker.step()
+        with db.transaction() as session:
+            assert session.get(Job, follow["run_id"]).status == "cancelled"
+        assert client.get(site.url + "/overview").status_code == 200
+
+
 def test_rebuild_contract_and_no_guest_data(site, db, monkeypatch):
     cfg = db.settings
     cfg.github_token = SecretStr("key-not-for-backup")

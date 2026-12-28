@@ -44,6 +44,10 @@ def not_found() -> Problem:
     return Problem("NOT_FOUND", "Объект не найден.", 404)
 
 
+def expired() -> Problem:
+    return Problem("SESSION_EXPIRED", "Срок гостевой сессии закончился. Начните новую сессию.", 401)
+
+
 def integrity_error() -> Problem:
     return Problem("INDEX_INTEGRITY_ERROR", "Проверка целостности снимка не пройдена.", 409)
 

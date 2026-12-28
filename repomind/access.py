@@ -14,9 +14,9 @@ from sqlalchemy import ColumnElement, select, text, update
 from sqlalchemy.orm import Session
 
 from repomind.config import Settings
-from repomind.errors import Problem, not_found
+from repomind.errors import Problem, expired, not_found
 from repomind.ingest.github import GitHub, unavailable
-from repomind.jobs import ACTIVE, cancel
+from repomind.jobs import ACTIVE, cancel, cancel_dependents
 from repomind.store.db import Database
 from repomind.store.index import PUBLISHED
 from repomind.store.schema import Access, Guest, Idempotency, Job, Repository, Snapshot, now
@@ -41,10 +41,6 @@ def issue(session: Session) -> tuple[Guest, str]:
     session.add(user)
     session.flush()
     return user, token
-
-
-def expired() -> Problem:
-    return Problem("SESSION_EXPIRED", "Срок гостевой сессии закончился. Начните новую сессию.", 401)
 
 
 def guest(session: Session, owner: str, *, lock: bool = False) -> Guest:
@@ -180,9 +176,15 @@ def deny_repository(session: Session, repo_id: str) -> None:
         return
     repo.accessible = False
     repo.checked_at = now()
-    session.execute(
-        update(Snapshot).where(Snapshot.repo_id == repo.id).values(pinned=False, status="deleting")
+    affected = list(
+        session.scalars(
+            update(Snapshot)
+            .where(Snapshot.repo_id == repo.id)
+            .values(pinned=False, status="deleting")
+            .returning(Snapshot.id)
+        )
     )
+    cancel_dependents(session, affected)
 
 
 def authorized(

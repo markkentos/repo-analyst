@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from repomind.access import DAY, authorized, guest
 from repomind.errors import Problem, not_found
-from repomind.jobs import ACTIVE, cancel, finish
+from repomind.jobs import ACTIVE, cancel, cancel_dependents, finish
 from repomind.store.blobs import Storage
 from repomind.store.db import Database
 from repomind.store.index import storage_lock
@@ -56,20 +56,7 @@ def withdraw(session: Session, snapshot_id: str) -> None:
     snapshot.pinned = False
     snapshot.status = "deleting"
     session.flush()
-    references = select(Run.id).where(Run.base_snapshot_id == snapshot.id)
-    active = session.scalars(
-        select(Job)
-        .where(
-            or_(Job.snapshot_id == snapshot.id, Job.id.in_(references)),
-            Job.status.in_(ACTIVE),
-        )
-        .order_by(Job.id)
-        .with_for_update()
-    )
-    for job in active:
-        if job.status in ACTIVE:
-            cancel(session, job)
-            session.flush()
+    cancel_dependents(session, [snapshot.id])
 
 
 def detach(session: Session, owner: str, snapshot_id: str) -> None:

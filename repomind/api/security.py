@@ -18,8 +18,8 @@ from starlette.exceptions import HTTPException
 from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-from repomind.access import COOKIE, csrf, digest, expired, guest, rate_limit
-from repomind.errors import Problem, not_found
+from repomind.access import COOKIE, csrf, digest, guest, rate_limit
+from repomind.errors import Problem, expired, not_found
 from repomind.runtime import Runtime
 from repomind.store.schema import Observation, uid
 from repomind.telemetry import Sample, clean, observe
