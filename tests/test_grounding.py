@@ -11,6 +11,81 @@ from repomind.errors import Problem
 from tests.test_agent import answer, fact, retriever
 
 
+def test_distinct_exception_expectations_cannot_be_merged(db):
+    source = """\
+def test_price():
+    quote = price('USD', 0)
+    with pytest.raises(errors.Reject):
+        quote.check()
+    quote = price('USD', 1)
+    assert quote.valid
+"""
+    c = retriever(db, {"tests/test_price.py": source}).corpus
+    book = EvidenceBook(c)
+    key = book.add(c, "tests/test_price.py", 1, 6)
+    out, errors = verify(
+        answer(
+            fact("test_price expects Reject for 0 and 1.", key),
+            fact("В test_price при 0 или 1 ожидается Reject.", key),
+            fact("test_price expects Reject for 0. For 1 it checks quote.valid.", key),
+            fact("В test_price для 0 и 1 разные ожидания. Только при 0 ожидается Reject.", key),
+        ),
+        book,
+        False,
+    )
+    assert errors == ["claim-1", "claim-2"]
+    assert len(out["claims"]) == 2
+
+
+def test_repeated_fixtures_with_identical_checks_do_not_conflict(db):
+    source = """\
+def test_invoice():
+    order = invoice('one')
+    with pytest.raises(Closed):
+        order.issue()
+    order = invoice('two')
+    with pytest.raises(Closed):
+        order.issue()
+"""
+    c = retriever(db, {"tests/test_invoice.py": source}).corpus
+    book = EvidenceBook(c)
+    key = book.add(c, "tests/test_invoice.py", 1, 7)
+    out, errors = verify(
+        answer(fact("test_invoice expects Closed for 'one' or 'two'.", key)), book, False
+    )
+    assert not errors and out["status"] == "answered"
+
+
+def test_retry_note_depends_on_conjunction_not_disjunction(db):
+    engine = retriever(
+        db,
+        {
+            "interactive.py": """\
+def retry(fallback, value):
+    while True:
+        if fallback is not None and value == '':
+            return fallback
+        else:
+            continue
+
+def retry_any(fallback, value):
+    while True:
+        if fallback is not None or value:
+            return fallback
+        else:
+            continue
+"""
+        },
+    )
+    for symbol in ["retry", "retry_any"]:
+        result = analyze(engine, f"Where does {symbol} use a fallback or continue?")
+        lines = [
+            claim["text"] for claim in result.answer["claims"] if "→ continue." in claim["text"]
+        ]
+        assert lines and "next iteration" in lines[0]
+        assert ("When fallback is None" in lines[0]) == (symbol == "retry")
+
+
 def test_reject_invented_locations_tests_and_external_obligations(db):
     c = retriever(db, {"flow.py": "def main():\n    # See RFC 999\n    return 3"}).corpus
     book = EvidenceBook(c)
@@ -154,11 +229,12 @@ def serve():
             fact("If preflight produced a response, serve immediately returns it.", site),
             fact("Если preflight вернула значение, результат возвращается сразу.", site),
             fact("Если preflight вернула значение, результат проходит через serialize.", site),
+            fact("Если preflight вернула значение, запрос прерывается.", site),
         ),
         book,
         False,
     )
-    assert errors == ["claim-3", "claim-4"]
+    assert errors == ["claim-3", "claim-4", "claim-6"]
     assert len(out["claims"]) == 3
 
 

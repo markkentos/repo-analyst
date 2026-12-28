@@ -133,11 +133,35 @@ def loop_return(item: Data) -> bool:
     return item["kind"] == "return" and any(mark["kind"] == "for" for mark in item["guards"])
 
 
+def _continue(item: Data, ru: bool) -> str:
+    parts = []
+    for guard in item["guards"]:
+        if guard["kind"] != "else":
+            continue
+        # If the first operand is false the remaining conjunction cannot pass.
+        # Do not simplify disjunctions or compound expressions in general.
+        present = re.fullmatch(r"(\w+) is not None(?: and .+)?", guard["text"])
+        if present and not re.search(r"\b(?:or|if|else)\b", guard["text"]):
+            parts.append(
+                f"При {present[1]} is None проверка «{guard['text']}» ложна."
+                if ru
+                else f"When {present[1]} is None, the check “{guard['text']}” is false."
+            )
+    parts.append(
+        "В этой ветке цикл переходит к следующей итерации."
+        if ru
+        else "This branch restarts the loop at the next iteration."
+    )
+    return " ".join(parts)
+
+
 def description(item: Data, ru: bool) -> str:
     location = f"Строка {item['line']}" if ru else f"Line {item['line']}"
     expressions = " · ".join(dict.fromkeys(guard_labels(item["guards"])))
     if expressions:
         prefix = f"Ветка {expressions}" if ru else f"Branch {expressions}"
+        if item["kind"] == "continue":
+            return f"{prefix} → continue. {_continue(item, ru)}"
         if loop_return(item):
             effect = (
                 "Функция возвращает результат на первой итерации, дошедшей до этой ветки."

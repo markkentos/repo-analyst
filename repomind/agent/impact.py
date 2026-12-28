@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import re
 
+from repomind.agent.cases import partitioned_checks
 from repomind.agent.findings import Findings
 from repomind.agent.observations import describe_use, handlers, test_checks
 from repomind.analysis.linker import Edge
@@ -306,9 +307,13 @@ def impact(f: Findings, node: Symbol) -> None:
     if tests:
         for test in tests[:3]:
             anchor = f.book.from_location(test["site"])
-            checks = " · ".join(test_checks(c, test))
+            separate = partitioned_checks(c.node(test["id"]), test["site"])
+            checks = (
+                separate if separate and len(separate) <= 400 else " · ".join(test_checks(c, test))
+            )
             example = f" {checks}." if checks else ""
-            f.hint(f"{test['label']} | {checks}", [anchor])
+            note = "Separate test cases" if separate else "Test"
+            f.hint(f"{note} {test['label']} | {checks}", [anchor])
             f.add(
                 f.say(
                     f"При изменении {node.name} проверьте ожидания {test['label']}.{example}",

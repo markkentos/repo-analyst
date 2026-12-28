@@ -6,6 +6,7 @@ import re
 from collections import defaultdict
 from typing import TYPE_CHECKING
 
+from repomind.agent.cases import cases, combines_expectations
 from repomind.search.corpus import Data
 
 if TYPE_CHECKING:
@@ -52,6 +53,8 @@ _IN_SCOPE = re.compile(
 )
 _INSTANT = re.compile(
     r"\b(?:immediately\s+returns?|returns?\b.{0,30}\bimmediately|"
+    r"(?:function|request|pipeline)\s+(?:terminates|stops|is aborted)|"
+    r"(?:выполнение|функция|запрос|обработка)\s+(?:завершается|прерывается)|"
     r"(?:сразу|немедленно)\s+возвраща\w+|возвраща\w+\b.{0,25}\b(?:сразу|немедленно))\b",
     re.I,
 )
@@ -192,6 +195,15 @@ def consistent(text: str, ids: list[str], book: EvidenceBook) -> bool:
     for name in set(_TEST.findall(text)):
         if not any(name in row["text"] or name in row["path"] for row in rows):
             return False
+        for row in rows:
+            corpus = book.target if row["side"] == "target" else book.base
+            if not corpus:
+                continue
+            for test in corpus.by_name.get(name, ()):
+                if test.path == row["path"] and combines_expectations(
+                    text, cases(test, row["start_line"], row["end_line"])
+                ):
+                    return False
     # A nearby link in a comment cannot establish a requirement imposed by an external standard.
     if _NORMATIVE.search(text) and all(row["path"].endswith((".py", ".pyi")) for row in rows):
         return False
