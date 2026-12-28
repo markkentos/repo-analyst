@@ -1,0 +1,23 @@
+{
+  "commit": "ff3170d58cfe135d0a2a2cfb705c431a9dab2ff4",
+  "concurrency": 1,
+  "database": "postgres",
+  "dirty": false,
+  "encoder": "qwen",
+  "groups": [
+    "cold"
+  ],
+  "hardware": "Intel Core Ultra 5 125H, 32 GiB RAM, SSD, Windows, PG17 in Docker Desktop, one Uvicorn and one worker thread, local object store, ONNX Runtime CPU 4 threads",
+  "interval": 210,
+  "path": "cold",
+  "planned": 1,
+  "platform": "Windows-11-10.0.26300-SP0",
+  "prompt_version": "evidence-5",
+  "python": "3.12.7",
+  "repo": "pallets/flask",
+  "scope": "src",
+  "sha": "2c1b30d0503cfb064f1cb252e6614a06915a362a",
+  "started": "2026-12-28T11:44:47.971297+00:00",
+  "tool_version": "readonly-4",
+  "visibility": "live"
+}

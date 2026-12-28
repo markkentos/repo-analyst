@@ -1,0 +1,86 @@
+{
+  "below_two_percent": null,
+  "complete_counts": false,
+  "failures": 0,
+  "first": {
+    "max_ms": 68.66,
+    "median_ms": 68.66,
+    "missing": 0,
+    "n": 1,
+    "p95_ms": 68.66,
+    "passed": null,
+    "target_ms": 1000
+  },
+  "groups": {
+    "cold": {
+      "all": {
+        "max_ms": 268999.246,
+        "median_ms": 268999.246,
+        "n": 1,
+        "p95_ms": 268999.246
+      },
+      "answers": {},
+      "completed": 1,
+      "errors": {},
+      "failed": {
+        "max_ms": null,
+        "median_ms": null,
+        "n": 0,
+        "p95_ms": null
+      },
+      "generation": {},
+      "model_only": {
+        "max_ms": null,
+        "median_ms": null,
+        "n": 0,
+        "p95_ms": null
+      },
+      "origin": {
+        "max_ms": 3125,
+        "median_ms": 3125,
+        "n": 1,
+        "p95_ms": 3125
+      },
+      "passed": null,
+      "queue": {
+        "max_ms": 116.16,
+        "median_ms": 116.16,
+        "n": 1,
+        "p95_ms": 116.16
+      },
+      "requested": 1,
+      "result_read": {
+        "max_ms": 28.111,
+        "median_ms": 28.111,
+        "n": 1,
+        "p95_ms": 28.111
+      },
+      "server": {
+        "max_ms": 268798.138,
+        "median_ms": 268798.138,
+        "n": 1,
+        "p95_ms": 268798.138
+      },
+      "success": {
+        "max_ms": 268999.246,
+        "median_ms": 268999.246,
+        "n": 1,
+        "p95_ms": 268999.246
+      },
+      "target_ms": 300000,
+      "unreported_calls": 0,
+      "usage": {
+        "cached_tokens": 0,
+        "generations": 0,
+        "input_tokens": 0,
+        "microdollars": 0,
+        "output_tokens": 0,
+        "tools": 0
+      }
+    }
+  },
+  "interrupted": false,
+  "path": "cold",
+  "samples": 1,
+  "technical_fraction": 0.0
+}
