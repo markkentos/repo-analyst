@@ -5,6 +5,8 @@ from datetime import timedelta
 
 from repomind.access import COOKIE, digest
 from repomind.api.security import PREFIX as ROOT
+from repomind.ingest.service import resolve_import
+from repomind.jobs import Task, claim
 from repomind.store.schema import Guest, Repository, now
 from tests.http import F
 
@@ -158,6 +160,26 @@ def test_scoped_pagination_and_revoked_cache(site, db):
         assert first.get(files).status_code == 404
         assert second.get(site.url).status_code == 404
         assert second.get(ROOT + "/examples").json()["items"] == []
+
+
+def test_internal_import_progress_is_not_an_input_field(site, db):
+    with site.client() as client:
+        body = {"url": "https://github.com/sample/notes", "ref": "main", "scope": "src"}
+        init = client.post(IMPORTS, json=body, headers=key()).json()
+        job_url = JOBS + "/" + init["job_id"]
+        task = Task(db, claim(db, ("import",)))
+        task.reserve_github_read()
+        assert client.get(job_url).json()["requested"] == body
+        resolve_import(task, site.source)
+        assert site.worker.step()
+        finished = client.get(job_url)
+        assert finished.status_code == 200 and finished.json()["status"] == "succeeded"
+        assert finished.json()["requested"] == body
+        assert client.get(JOBS).json()["items"][0]["requested"] == body
+        url = ROOT + "/snapshots/" + finished.json()["snapshot_id"]
+        assert client.get(url).json()["stages"]["resolve"]["requests"] == 1
+        invalid = client.post(IMPORTS, json={**body, "github_requests": 1}, headers=key("reject"))
+        assert invalid.status_code == 422
 
 
 def test_duplicate_import_and_recovery_with_new_key(site):

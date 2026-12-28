@@ -162,7 +162,12 @@ def job_info(ctx: Context, job_id: str) -> Data:
         "started_at": job.started_at,
         "ended_at": job.ended_at,
         "test_run_id": test_id,
-        "requested": job.payload if job.kind == "import" else None,
+        # A lease may add internal accounting data to the durable payload.
+        "requested": (
+            {key: job.payload[key] for key in api.ImportBody.model_fields if key in job.payload}
+            if job.kind == "import"
+            else None
+        ),
     }
 
 

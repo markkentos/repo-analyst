@@ -1,0 +1,88 @@
+{
+  "below_two_percent": null,
+  "complete_counts": false,
+  "failures": 1,
+  "first": {
+    "max_ms": 60.533,
+    "median_ms": 60.533,
+    "missing": 0,
+    "n": 1,
+    "p95_ms": 60.533,
+    "passed": null,
+    "target_ms": 1000
+  },
+  "groups": {
+    "cold": {
+      "all": {
+        "max_ms": 145694.981,
+        "median_ms": 145694.981,
+        "n": 1,
+        "p95_ms": 145694.981
+      },
+      "answers": {},
+      "completed": 0,
+      "errors": {
+        "SERVICE_UNAVAILABLE": 1
+      },
+      "failed": {
+        "max_ms": 145694.981,
+        "median_ms": 145694.981,
+        "n": 1,
+        "p95_ms": 145694.981
+      },
+      "generation": {},
+      "model_only": {
+        "max_ms": null,
+        "median_ms": null,
+        "n": 0,
+        "p95_ms": null
+      },
+      "origin": {
+        "max_ms": null,
+        "median_ms": null,
+        "n": 0,
+        "p95_ms": null
+      },
+      "passed": null,
+      "queue": {
+        "max_ms": null,
+        "median_ms": null,
+        "n": 0,
+        "p95_ms": null
+      },
+      "requested": 1,
+      "result_read": {
+        "max_ms": null,
+        "median_ms": null,
+        "n": 0,
+        "p95_ms": null
+      },
+      "server": {
+        "max_ms": null,
+        "median_ms": null,
+        "n": 0,
+        "p95_ms": null
+      },
+      "success": {
+        "max_ms": null,
+        "median_ms": null,
+        "n": 0,
+        "p95_ms": null
+      },
+      "target_ms": 300000,
+      "unreported_calls": 0,
+      "usage": {
+        "cached_tokens": 0,
+        "generations": 0,
+        "input_tokens": 0,
+        "microdollars": 0,
+        "output_tokens": 0,
+        "tools": 0
+      }
+    }
+  },
+  "interrupted": true,
+  "path": "cold",
+  "samples": 1,
+  "technical_fraction": 1.0
+}
