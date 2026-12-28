@@ -25,7 +25,7 @@ from repomind.models import MODELS
 from repomind.runner.profiles import canonical, checksum
 from repomind.search.corpus import Data
 from repomind.search.encoders import Encoder, QwenReranker, Reranker, make_encoder
-from repomind.search.retrieval import VARIANTS, Retriever
+from repomind.search.retrieval import RANKING_VERSION, VARIANTS, Retriever
 from repomind.store.db import Database
 from repomind.store.schema import now
 
@@ -255,6 +255,7 @@ def session(
         "database": db.engine.dialect.name,
         "index": config.versions,
         "rrf_k": config.rrf_k,
+        "ranking": RANKING_VERSION,
         "encoder": config.encoder,
         "reranker": MODELS["reranker"] if reranker else None,
         "generator": config.model_name if phase == "model" else phase,

@@ -18,7 +18,7 @@ from repomind.errors import Problem, provider_error
 from repomind.ingest.github import GitHub
 from repomind.search.corpus import Corpus, Data
 from repomind.search.lexicon import tokens
-from repomind.search.retrieval import Retriever, Search
+from repomind.search.retrieval import RANKING_VERSION, Retriever, Search
 
 
 @dataclass
@@ -168,7 +168,7 @@ def _gather(f: Findings, history: list[Data], report: Data | None) -> bool:
             [next(iter(f.book.records), None)],
         )
         return True
-    candidates = ambiguous(f.c, intent)
+    candidates = ambiguous(f.c, intent, search)
     if candidates:
         f.tools.invoke("resolve_symbol", name=candidates[0].name)
         f.choices = [f.c.definition(n) for n in candidates]
@@ -234,7 +234,8 @@ def _gather(f: Findings, history: list[Data], report: Data | None) -> bool:
         _empty(f)
         return False
     # Extra context is useful for synthesis, but never let a noisy neighbor displace a required range.
-    f.add_context(search, limit=6)
+    if intent.mode not in {"impact", "plan"} or len(f.book.blocks()) < 4:
+        f.add_context(search, limit=6)
     return True
 
 
@@ -557,7 +558,8 @@ def analyze(
         "tools": tools.trail,
         "retrieval": [query.audit for query in tools.queries],
         "first": _first(c, tools.queries[0]) if tools.queries else [],
-        "context": [book.public(key) for key in book.records],
+        "context": [book.public(key) for key in book.records if key not in book.diagram_only],
+        "diagram_only": [book.public(key) for key in book.records if key in book.diagram_only],
         "omitted": "context_limit" if book.trimmed else "ranking",
     }
     versions = {
@@ -567,6 +569,7 @@ def analyze(
         "tools": TOOL_VERSION,
         "prompt": PROMPT_VERSION,
         "rrf_k": config.rrf_k,
+        "ranking": RANKING_VERSION,
         "prices": {
             "input": config.input_price,
             "cached": config.cached_price,

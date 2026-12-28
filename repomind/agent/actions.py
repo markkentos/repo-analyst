@@ -3,11 +3,13 @@ from __future__ import annotations
 import re
 
 from repomind.agent.findings import Findings
+from repomind.agent.structure import boundaries
 from repomind.analysis.parser import Symbol
-from repomind.search.corpus import Data
+from repomind.search.corpus import Corpus, Data
 from repomind.search.graph import IMPACT, walk
-from repomind.search.lexicon import query_terms
+from repomind.search.lexicon import lexemes, query_terms
 from repomind.search.overview import overview
+from repomind.search.retrieval import IDENTIFIER
 
 
 def _handler_change(f: Findings) -> bool:
@@ -66,12 +68,82 @@ def _handler_change(f: Findings) -> bool:
     return False
 
 
+def _read_tests(f: Findings, node: Symbol) -> list[Data]:
+    """Find the enclosing test and its assertions, including calls inside fixtures or callbacks."""
+    c = f.c
+    related = f.tools.invoke("find_tests", node_id=node.id)["items"]
+    matches: dict[str, tuple[int, Symbol]] = {}
+
+    def include(owner: Symbol | None, bonus: int) -> None:
+        while owner and owner.kind in {"function", "method"}:
+            if owner.name.startswith("test_") or (
+                owner.name.startswith("test") and owner.kind == "method"
+            ):
+                previous = matches.get(owner.id)
+                if not previous or previous[0] < bonus:
+                    matches[owner.id] = (bonus, owner)
+                return
+            owner = c.nodes.get(owner.parent_id or "")
+
+    for row in related:
+        include(c.node(row["id"]), 4 if row["reason"] == "direct" else 1)
+    if f.tools.queries:
+        for frag in f.tools.queries[0].fragments[:20]:
+            if frag.role == "test" and node.name in frag.body:
+                include(c.fragment_node(frag), 3)
+    name = node.name.lower().strip("_")
+    if len(name) > 2:
+        for test in c.nodes.values():
+            if test.name.startswith("test_") and c.file(test.path).role == "test":
+                test_name = test.name.removeprefix("test_").lower()
+                if test_name == name or test_name.startswith(name + "_"):
+                    include(test, 6 if test_name == name else 4)
+    terms = set(lexemes(name))
+
+    def score(row: tuple[int, Symbol]) -> tuple[int, int, str, int]:
+        priority, test = row
+        words = set(lexemes(test.name))
+        return -priority - 2 * len(terms & words), len(words - terms), test.path, test.start_line
+
+    results = []
+    for _, test in sorted(matches.values(), key=score)[:2]:
+        if f.tools.empty_steps >= 2 or len(f.tools.trail) >= f.tools.maximum:
+            break
+        start = test.start_line
+        end = min(test.end_line, start + 23)
+        loc = f.tools.invoke(
+            "read_source", file_id=c.file(test.path).id, start_line=start, end_line=end
+        )
+        results.append(
+            {
+                **c.definition(test),
+                "site": c.location(test.path, start, end),
+                "via": node.name,
+                "reason": "candidate",
+                "evidence_id": loc["evidence_id"],
+            }
+        )
+    return results or related
+
+
+def _use_context(f: Findings, source: Symbol, line: int, end: int) -> str | None:
+    if source.kind in {"module", "file"}:
+        return f.book.add(f.c, source.path, line, end, purpose="reexport")
+    return f.book.add(
+        f.c,
+        source.path,
+        source.start_line if line - source.start_line <= 16 else line - 7,
+        min(source.end_line, end + 5),
+        purpose="caller",
+    )
+
+
 def impact(f: Findings, node: Symbol) -> None:
     c = f.c
     if _handler_change(f):
         return
     f.tools.invoke("neighbors", node_id=node.id, direction="in", depth=2, types=list(IMPACT))
-    tests = f.tools.invoke("find_tests", node_id=node.id)["items"]
+    tests = _read_tests(f, node)
     graph = walk(c, [node.id], "in", 2, IMPACT)
     f.add(
         f.say(
@@ -100,7 +172,7 @@ def impact(f: Findings, node: Symbol) -> None:
         groups[group].append(
             {"node": key, "route": route, "edges": [edge.id for edge in reversed(path)]}
         )
-        if len(groups[group]) > 3:
+        if len(groups[group]) > 3 or (group == "tests" and tests):
             continue
         if group == "tests":
             reason = f.say(
@@ -127,18 +199,24 @@ def impact(f: Findings, node: Symbol) -> None:
                 f"Проверьте совместимость связи {path[0].type}.",
                 f"Check the {path[0].type} dependency for compatibility.",
             )
+        if group in {"direct", "transitive"} and path[-1].type in {
+            "calls",
+            "references",
+            "imports",
+        }:
+            _use_context(f, actor, path[-1].start_line, path[-1].end_line)
         f.add(
             f"{route}. {reason}",
             [f.site(edge) for edge in path],
             group=labels[group],
             kind="inference",
         )
-    if tests and not groups["tests"]:
+    if tests:
         for test in tests[:3]:
             f.add(
                 f.say(
-                    f"Проверьте {test['label']} — в нём встречается {test['via']}.",
-                    f"Inspect {test['label']}, which refers to {test['via']}.",
+                    f"При изменении {node.name} проверьте ожидания {test['label']}. Это кандидат для проверки, покрытие требует подтверждения.",
+                    f"Check the expectations in {test['label']} when changing {node.name}. This is a candidate for review, coverage is unverified.",
                 ),
                 [f.book.from_location(test["site"])],
                 group=labels["tests"],
@@ -176,9 +254,9 @@ def impact(f: Findings, node: Symbol) -> None:
 def plan(f: Findings, node: Symbol) -> None:
     c = f.c
     f.tools.invoke("neighbors", node_id=node.id, direction="in", depth=1, types=list(IMPACT))
-    tests = f.tools.invoke("find_tests", node_id=node.id)["items"]
+    tests = _read_tests(f, node)
     goal = f.intent.question.strip()
-    definition = f.cite(node)
+    definition = f.cite(node, end=node.start_line + 99)
     label = f"{node.qualname} ({node.path})"
     callers = [
         e
@@ -269,6 +347,8 @@ def plan(f: Findings, node: Symbol) -> None:
 
 
 def architecture(f: Findings) -> None:
+    if boundaries(f):
+        return
     c = f.c
     data = overview(c)
     if description := data["purpose"]:
@@ -329,6 +409,74 @@ def _change_score(change: Data, words: set[str]) -> tuple[int, bool, bool, str]:
     )
 
 
+def _named_change(change: Data, names: set[str]) -> Data | None:
+    """Prefer a requested member to its entire class or another edit in the same file."""
+    for symbol in sorted(change["symbols"], key=lambda s: (s["kind"] == "class", -len(s["name"]))):
+        if any(
+            symbol["name"] == name
+            or symbol["name"].endswith("." + name)
+            or name.endswith("." + symbol["name"])
+            for name in names
+        ):
+            return dict(symbol)
+    return None
+
+
+def _change_context(
+    c: Corpus, change: Data, side: str, focus: Data | None, words: set[str]
+) -> Data | None:
+    """Use corresponding context lines for an insertion or deletion on the opposite side."""
+    record = change[side]
+    if not record:
+        return None
+    path = record["path"]
+    length = c.file(path).line_count
+    if not length:
+        return None
+    member = focus and focus[side]
+    lo = member["start_line"] if member else 1
+    hi = member["symbol_end"] if member else length
+    selected = [
+        (line[side + "_line"], line)
+        for line in change["lines"]
+        if line[side + "_line"] and lo <= line[side + "_line"] <= hi
+    ]
+    if member and not words.intersection({"docs", "docstring", "documentation", "документация"}):
+        symbol = c.node(member["id"])
+        statements = symbol.meta.get("blocks", [])
+        if change["truncated"]:
+            # The file-level preview may end before the requested symbol starts.
+            # The per-symbol comparison still has both independent source locations.
+            first = statements[1] if symbol.doc and len(statements) > 1 else lo
+            if hi - first < 48:
+                return c.location(path, first, hi)
+            if not any(n >= first for n, _ in selected):
+                return c.location(path, first, min(hi, first + 47))
+        if symbol.doc and len(statements) > 1:
+            code = [(n, line) for n, line in selected if n >= statements[1]]
+            if code and not (
+                {"signature", "parameters", "decorators"}
+                & set(focus["changed_fields"] if focus else [])
+            ):
+                selected = code
+    if not selected:
+        if member:
+            return c.location(path, lo, min(hi, lo + 24))
+        return c.location(
+            path, record["start_line"], min(record["end_line"], record["start_line"] + 12)
+        )
+    center, max_score = selected[0][0], -1
+    for n, line in selected:
+        score = len(words.intersection(lexemes(line["text"]))) * 2 + int(line["type"] != "context")
+        if score > max_score:
+            center, max_score = n, score
+    margin = 6 if member else 1
+    radius = 24 if member else 6
+    start = max(lo, selected[0][0] - margin, center - radius)
+    end = min(hi, selected[-1][0] + margin, center + radius)
+    return c.location(path, start, end)
+
+
 def differences(f: Findings) -> None:
     f.tools.invoke("get_diff")
     comparison = f.tools.comparison
@@ -343,7 +491,11 @@ def differences(f: Findings) -> None:
             )
         return
     words = set(query_terms(f.intent.question))
+    names = set(IDENTIFIER.findall(f.intent.question))
+    matching = [(ch, focus) for ch in comparison.changes if (focus := _named_change(ch, names))]
     ordered = sorted(comparison.changes, key=lambda change: _change_score(change, words))
+    base = f.book.base
+    assert base is not None
     labels = {
         "added": ("Добавлен", "Added"),
         "deleted": ("Удалён", "Deleted"),
@@ -359,18 +511,23 @@ def differences(f: Findings) -> None:
         "example": f.say("Примеры", "Examples"),
         "configuration": f.say("Конфигурация", "Configuration"),
     }
-    for item in ordered[:6]:
+    preview: list[tuple[Data, Data | None]] = []
+    if matching:
+        preview.extend(sorted(matching, key=lambda pair: _change_score(pair[0], words))[:2])
+    else:
+        preview.extend((ch, None) for ch in ordered[:4])
+    for item, focus in preview:
         if item["status"] == "unverified":
             continue
         status = f.say(*labels[item["status"]])
         path = item["path"]
         if item["old_path"] and item["old_path"] != path:
             path = item["old_path"] + " → " + path
-        ids = [
-            f.book.from_location(item[side], purpose="change")
-            for side in ("base", "target")
-            if item[side]
-        ]
+        ids = []
+        for side, source in (("base", base), ("target", f.c)):
+            loc = _change_context(source, item, side, focus, words)
+            if loc:
+                ids.append(f.book.from_location(loc, purpose="change"))
         f.add(
             f"{status} {path}.",
             ids,
@@ -378,7 +535,7 @@ def differences(f: Findings) -> None:
             kind="inference" if item["hypothesis"] else "fact",
         )
         for symbol in sorted(
-            item["symbols"],
+            [focus] if focus else item["symbols"],
             key=lambda s: (-sum(w in s["name"].lower() for w in words), s["kind"] == "class"),
         )[:2]:
             a, b = symbol["base"], symbol["target"]
@@ -390,6 +547,13 @@ def differences(f: Findings) -> None:
                     f"Explicit raises changed in {symbol['name']}.",
                 )
             elif a and b:
+                if not focus:
+                    continue
+                text = f.say(
+                    f"В {symbol['name']} изменилось тело определения. Сравните отмеченные участки до и после правки.",
+                    f"The body of {symbol['name']} changed. Compare the marked sections before and after the edit.",
+                )
+                f.add(text, ids, group=categories[item["category"]])
                 continue
             else:
                 text = f"{f.say(*labels[symbol['status']])} {symbol['name']}."
@@ -398,6 +562,11 @@ def differences(f: Findings) -> None:
                 [f.book.from_location(x, purpose="change") for x in (a, b) if x],
                 group=categories[item["category"]],
             )
+    if len(comparison.changes) > len(preview):
+        f.limit(
+            f"В кратком ответе выбрано файлов — {len(preview)} из {len(comparison.changes)}. Полный список доступен в изменениях.",
+            f"The summary selects {len(preview)} of {len(comparison.changes)} files. See Changes for the full list.",
+        )
     if comparison.summary["limitations"]:
         f.limit(
             "Сравнение ограничено общим охватом двух индексов. Причины указаны в изменениях.",

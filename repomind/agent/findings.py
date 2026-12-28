@@ -85,9 +85,23 @@ class Findings:
             return self.c.node(self.intent.selected)
         explicit = exact_symbols(self.c, self.intent.question)
         prefers_flow = self.intent.mode == "trace"
-        for symbol in explicit:
-            if not prefers_flow or symbol.kind in {"function", "method"}:
-                return symbol
+        priority = search.audit.get("priority", {})
+        strong = set(priority.get("strong", []))
+        anchors = [
+            s
+            for s in explicit
+            if (s.id in strong or not priority.get("semantic"))
+            and (not prefers_flow or s.kind in {"function", "method"})
+            and (self.c.file(s.path).role == "implementation" or priority.get("role") == "test")
+        ]
+        if anchors:
+            if (
+                search.fragments
+                and (top := self.c.fragment_node(search.fragments[0]))
+                and top in anchors
+            ):
+                return top
+            return anchors[0]
         terms = set(query_terms(self.intent.question))
         candidates = []
         for rank, frag in enumerate(search.fragments[:16]):
@@ -99,10 +113,27 @@ class Findings:
             score = 12 / (rank + 3)
             if frag.role == "implementation":
                 score += 3
+            if self.intent.mode == "ask" and priority.get("semantic"):
+                if node.kind == "function" and re.search(
+                    r"\b(?:function|функци[яию])\b", self.intent.question, re.I
+                ):
+                    score += 2
+                if "NotImplementedError" in frag.body:
+                    score -= 1.5
+                # Literal alternatives and numbers often distinguish a helper from its caller.
+                for literal in re.findall(r"\b[a-zA-Z0-9]{2,}\b", self.intent.question):
+                    if re.search(rf"['\"]{re.escape(literal)}['\"]", frag.body, re.I):
+                        score += 1.3
             if prefers_flow:
                 score += 2 * len(terms.intersection(node.name.lower().split("_")))
+                if priority.get("semantic"):
+                    position = search.audit["channels"]["vector"]
+                    if frag.id in position[:3]:
+                        score += 2.5
                 if any(ref.reason == "dynamic_dispatch" for ref in self.c.unknown.get(node.id, ())):
                     score += 1.2
+            if node.meta.get("overload"):
+                score -= 5
             candidates.append((score, node))
         if candidates:
             return max(candidates, key=lambda pair: pair[0])[1]
@@ -115,7 +146,7 @@ class Findings:
     def add_context(self, search: Search, limit: int = 8) -> None:
         intervals: dict[str, list[tuple[int, int]]] = {}
         for item in self.book.records.values():
-            if item["side"] == "target":
+            if item["side"] == "target" and item["id"] not in self.book.diagram_only:
                 intervals.setdefault(item["path"], []).append(
                     (item["start_line"], item["end_line"])
                 )
@@ -123,6 +154,14 @@ class Findings:
         for frag in search.fragments:
             if len(self.book.blocks()) >= limit:
                 break
+            if frag.node_id and self.selected and frag.node_id != self.selected:
+                selected = self.c.node(self.selected)
+                other = self.c.node(frag.node_id)
+                if other.name == selected.name and (
+                    other.meta.get("overload")
+                    or (self.intent.mode == "ask" and other.kind == selected.kind)
+                ):
+                    continue
             if frag.node_id and frag.node_id in seen:
                 continue
             if any(

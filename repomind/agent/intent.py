@@ -5,8 +5,8 @@ from dataclasses import dataclass
 
 from repomind.analysis.parser import Symbol
 from repomind.search.corpus import Corpus, Data
-from repomind.search.lexicon import russian
-from repomind.search.retrieval import PATH, exact_symbols
+from repomind.search.lexicon import query_terms, russian
+from repomind.search.retrieval import PATH, Search, exact_symbols
 
 MODES = ("auto", "ask", "trace", "impact", "compare", "plan")
 _FOLLOW = re.compile(
@@ -91,7 +91,7 @@ def route(
     )
 
 
-def ambiguous(c: Corpus, intent: Intent) -> list[Symbol]:
+def ambiguous(c: Corpus, intent: Intent, search: Search | None = None) -> list[Symbol]:
     if intent.selected:
         return []
     symbols = exact_symbols(c, intent.question)
@@ -114,4 +114,17 @@ def ambiguous(c: Corpus, intent: Intent) -> list[Symbol]:
         for owner in classes
     ):
         return []
+    if len(equivalents) > 1 and search and len(query_terms(intent.question, expand=False)) >= 3:
+        # A question about behavior can disambiguate homonyms. Only accept agreement
+        # between the top semantic hit and the exact implementation in the final ranking.
+        ids = {n.id for n in equivalents}
+        vector = search.audit["channels"].get("vector", [])
+        if (
+            vector
+            and c.db.settings.encoder == "qwen"
+            and search.fragments
+            and search.fragments[0].node_id in ids
+            and c.fragments[vector[0]].node_id == search.fragments[0].node_id
+        ):
+            return []
     return equivalents[:10] if len(equivalents) > 1 else []

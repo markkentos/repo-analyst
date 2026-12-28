@@ -57,6 +57,7 @@ class EvidenceBook:
         self.by_location: dict[tuple[str, str, int, int], str] = {}
         self.trimmed = False
         self.graph: Data | None = None
+        self.diagram_only: set[str] = set()
 
     def add(
         self, c: Corpus, path: str, start: int, end: int, *, purpose: str = "source"
@@ -66,6 +67,7 @@ class EvidenceBook:
         c.location(path, start, end)
         key = (c.id, path, start, end)
         if key in self.by_location:
+            self.diagram_only.discard(self.by_location[key])
             return self.by_location[key]
         if end - start >= 120:
             end = start + 119
@@ -114,6 +116,8 @@ class EvidenceBook:
         """Union intervals within a file. Never fill gaps between shown sources."""
         sources: dict[tuple[str, str], list[Data]] = defaultdict(list)
         for record in self.records.values():
+            if record["id"] in self.diagram_only:
+                continue
             sources[(record["side"], record["path"])].append(record)
         result: list[Data] = []
         for (side, path), entries in sources.items():
@@ -158,6 +162,7 @@ class EvidenceBook:
         truncated: bool = False,
     ) -> None:
         c = self.target
+        before = set(self.records)
         nodes: dict[str, Data] = {}
         accepted: dict[str, Data] = {}
         unresolved: list[Data] = []
@@ -223,6 +228,9 @@ class EvidenceBook:
                 )
             else:
                 truncated = True
+        # A visual neighbor is not necessarily relevant to generation. Its own exact
+        # evidence stays in the public graph without crowding out the question.
+        self.diagram_only.update(self.records.keys() - before)
         self.graph = {
             "nodes": list(nodes.values()),
             "edges": list(accepted.values()),

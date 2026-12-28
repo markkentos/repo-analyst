@@ -24,36 +24,86 @@ from repomind.telemetry import count, measured
 IDENTIFIER = re.compile(r"(?<!\w)[^\W\d]\w*(?:\.[^\W\d]\w*)*", re.UNICODE)
 PATH = re.compile(r"[\w./-]+\.(?:pyi?|md|rst|txt|js|ts|go|toml|cfg|ya?ml|json)\b")
 VARIANTS = ("B0", "B1", "B2", "B3", "B4")
+RANKING_VERSION = "rrf-focus-2"
+
+
+def name_weight(question: str, name: str) -> int:
+    """Distinguish a code reference from an ordinary word such as 'session'."""
+    if name == question.strip().strip(" ?!."):
+        return 5
+    boundary = re.escape(name)
+    if re.search(rf"[\x60'\"]{boundary}[\x60'\"]|(?<!\w){boundary}\s*\(", question):
+        return 5
+    if "." in name:
+        return 4
+    if "_" in name or re.search(r"[a-z][A-Z]", name):
+        return 3
+    if re.search(
+        rf"(?i)(?:\b(?:function|method|class|of|for|in|to|does|from|via|about|"
+        rf"класс\w*|функци\w*|метод\w*|для|в|у|через|из)\s+{boundary}\b|"
+        rf"\b{boundary}\s+(?:decorator|method|function|class|parameter|defin\w*)\b|"
+        rf"\b{boundary}['’]s\b)",
+        question,
+    ):
+        return 2
+    if name[:1].isupper() or len(question.split()) <= 3:
+        return 2
+    return 1
 
 
 def exact_symbols(corpus: Corpus, question: str) -> list[Symbol]:
-    names = sorted(
-        set(IDENTIFIER.findall(question)), key=lambda name: (-name.count("."), -len(name), name)
-    )
+    names = list(dict.fromkeys(IDENTIFIER.findall(question)))
+    scores: dict[str, tuple[int, int]] = {}
     symbols: dict[str, Symbol] = {}
     for name in names:
         if len(name) <= 1 and question.strip() != name:
             continue
         if name != question.strip() and not query_terms(name, expand=False) and name.islower():
             continue
-        for symbol in corpus.resolve(name):
+        found = corpus.resolve(name)
+        if not found:
+            continue
+        weight = name_weight(question, name)
+        for symbol in found[:50]:
+            if symbol.meta.get("overload") and any(
+                s.qualname == symbol.qualname
+                and s.path == symbol.path
+                and not s.meta.get("overload")
+                for s in found
+            ):
+                continue
+            score = (-weight, names.index(name))
+            if symbol.id in scores and scores[symbol.id] <= score:
+                continue
             symbols[symbol.id] = symbol
-            if len(symbols) >= 50:
-                break
+            scores[symbol.id] = score
     paths = set(PATH.findall(question))
     return sorted(
         symbols.values(),
         key=lambda node: (
             bool(paths) and node.path not in paths,
-            node.qualname not in names,
-            not any("." in name and node.qualname.endswith("." + name) for name in names),
+            scores[node.id][0],
             corpus.file(node.path).role != "implementation",
             node.kind == "variable",
-            -len(node.name),
+            scores[node.id][1],
+            node.qualname not in names,
+            -sum(part in names for part in node.qualname.split(".")[:-1]),
+            node.qualname.count("."),
             node.path,
             node.start_line,
         ),
     )[:10]
+
+
+def explicit_names(c: Corpus, question: str) -> dict[str, int]:
+    result: dict[str, int] = {}
+    for name in dict.fromkeys(IDENTIFIER.findall(question)):
+        if not (nodes := c.resolve(name)):
+            continue
+        strength = name_weight(question, name)
+        for node in nodes[:50]:
+            result[node.id] = max(strength, result.get(node.id, 0))
+    return result
 
 
 def rrf(
@@ -269,6 +319,7 @@ class Retriever:
         merged = rrf(channels, allowed, k)
         audit: dict[str, Any] = {
             "variant": variant,
+            "ranking_version": RANKING_VERSION,
             "channels": channels,
             "terms": terms,
             "rrf_k": k,
@@ -282,27 +333,61 @@ class Retriever:
             # implementations from tests, examples and generated interface declarations.
             requested = (
                 "test"
-                if re.search(r"\b(?:test[s_]*\w*|тест\w*)", question, re.I)
+                if mode == "ask" and re.search(r"\b(?:test[s_]*\w*|тест\w*)", question, re.I)
                 else "documentation"
                 if re.search(r"\b(?:doc[s_]*\w*|readme|докум\w*)", question, re.I)
                 else "implementation"
             )
+            strengths = explicit_names(c, question)
+            strong = {key for key, v in strengths.items() if v >= 2}
+            paths = set(PATH.findall(question))
+            semantic_positions = {key: i for i, key in enumerate(channels.get("vector", []), 1)}
+            # RRF treats a token repeated in boilerplate as another vote. For cross-language
+            # search reserve a larger contribution for high vector *ranks*, never raw scores.
+            semantic = c.db.settings.encoder == "qwen" and bool(semantic_positions)
+            terms_set = set(terms)
+            literal = [
+                value.casefold()
+                for value in re.findall(r"[\x60\"«]([^\x60\"»\r\n]{3,160})[\x60\"»]", question)
+            ]
 
             def priority(pair: tuple[str, float]) -> float:
                 frag = allowed[pair[0]]
                 rank = pair[1]
+                if semantic and pair[0] in semantic_positions:
+                    rank += 0.19 / (semantic_positions[pair[0]] + 2)
+                if any(text in frag.body.casefold() for text in literal):
+                    rank += 0.08
+                if frag.path in paths:
+                    rank += 0.085
+                if frag.node_id:
+                    node = c.node(frag.node_id)
+                    if node.meta.get("overload"):
+                        rank *= 0.35
+                    if node.name.startswith("test_") and requested == "test":
+                        rank += 0.005
+                    if any(term in node.name.lower().split("_") for term in terms_set):
+                        rank += 0.004
                 if frag.role == requested:
-                    rank *= 1.6
+                    rank *= 1.32
                 elif frag.role in {"test", "example", "stub"}:
-                    rank *= 0.65
+                    rank *= 0.85 if mode in {"impact", "plan"} else 0.63
                 if pair[0] in channels["exact"]:
-                    rank += 0.032
+                    if frag.node_id in strong or (selected and frag.node_id == selected):
+                        rank += 0.031 * strengths.get(frag.node_id or "", 3)
+                    elif not semantic:
+                        rank += 0.017
                 if frag.kind in {"method", "function"}:
                     rank *= 1.08
                 return rank
 
             merged.sort(key=priority, reverse=True)
-            audit["priority"] = {"role": requested, "order": [key for key, _ in merged]}
+            audit["priority"] = {
+                "role": requested,
+                "strong": sorted(strong),
+                "semantic": semantic,
+                "order": [key for key, _ in merged],
+            }
         items = [allowed[key] for key, _ in merged]
         if variant in {"B3", "B4"}:
             seeds = _seeds(allowed, merged, selected)

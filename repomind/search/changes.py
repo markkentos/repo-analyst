@@ -217,6 +217,8 @@ def _anchor(c: Corpus, path: str | None, numbers: list[int]) -> Data | None:
     if not path:
         return None
     length = c.file(path).line_count
+    if not length:
+        return None
     if not numbers:
         return c.location(path, 1, min(8, length))
     start = max(numbers[0] - 2, 1)
