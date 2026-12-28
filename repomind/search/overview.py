@@ -72,26 +72,26 @@ def _scripts(c: Corpus) -> list[Data]:
 
 
 def overview(c: Corpus) -> Data:
+    # A scoped import can intentionally consist of examples, tests or interface stubs.
+    # Still show their relationships while keeping each role visible in the overview.
+    roles = {c.file(n.path).role for n in c.nodes.values() if n.kind == "module"}
+    primary = next(
+        (role for role in ("implementation", "example", "stub", "test") if role in roles),
+        "implementation",
+    )
     counts: Counter[str] = Counter()
     for edges in c.outgoing.values():
         for edge in edges:
-            if (
-                edge.type not in {"contains", "tests"}
-                and c.files[edge.path].role == "implementation"
-            ):
+            if edge.type not in {"contains", "tests"} and c.files[edge.path].role == primary:
                 counts[edge.path] += 1
                 counts[c.node(edge.target).path] += 2
-    modules = [
-        s
-        for s in c.nodes.values()
-        if s.kind == "module" and c.file(s.path).role == "implementation"
-    ]
+    modules = [s for s in c.nodes.values() if s.kind == "module" and c.file(s.path).role == primary]
     modules.sort(key=lambda s: (-counts[s.path], s.path))
     public = []
     executable = []
     entry_candidates = []
     for node in c.nodes.values():
-        if c.file(node.path).role != "implementation":
+        if c.file(node.path).role != primary:
             continue
         if node.meta.get("executable"):
             line = node.meta.get("entry_line", 1)
@@ -111,7 +111,11 @@ def overview(c: Corpus) -> Data:
                     and target.kind in {"function", "class"}
                 ):
                     public.append(
-                        {**c.definition(target), "entry_kind": "public_api", "export": c.site(edge)}
+                        {
+                            **c.definition(target),
+                            "entry_kind": "public_api" if primary == "implementation" else primary,
+                            "export": c.site(edge),
+                        }
                     )
         if node.kind in {"function", "method"} and (
             node.name in {"__call__", "main", "run", "start", "create_app", "cli"}

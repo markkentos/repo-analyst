@@ -19,6 +19,7 @@ from repomind.store.schema import Snapshot, uid
 from tests.fakes import SHA
 
 POSTGRES = os.getenv("REPOMIND_TEST_DATABASE")
+pytest_plugins = ["tests.http"]
 
 
 @pytest.fixture(params=["sqlite"] + (["postgres"] if POSTGRES else []))

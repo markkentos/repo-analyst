@@ -100,6 +100,15 @@ def quota(settings: Settings, user: Guest) -> Data:
     }
 
 
+def _duplicate(session: Session, owner: str, route: str, key: str, fingerprint: str) -> Data | None:
+    record = session.get(Idempotency, (owner, route, digest(key)))
+    if not record:
+        return None
+    if record.body_hash != fingerprint:
+        raise Problem("IDEMPOTENCY_CONFLICT", "Ключ уже использован для другого запроса.", 409)
+    return record.response
+
+
 def once(
     db: Database,
     owner: str,
@@ -108,6 +117,8 @@ def once(
     body: Data,
     kind: str,
     create: Callable[[Session], Data],
+    *,
+    preflight: Callable[[], None] | None = None,
 ) -> Data:
     """One linearization point for duplicates, concurrency limits, accounting and enqueue."""
     if not key.strip() or len(key) > 200:
@@ -115,15 +126,17 @@ def once(
     fingerprint = digest(
         json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
     )
+    if preflight:
+        with db.transaction() as session:
+            guest(session, owner)
+            if previous := _duplicate(session, owner, route, key, fingerprint):
+                return previous
+        # Visibility may require network access. Recheck the key under the owner lock below.
+        preflight()
     with db.transaction(write=True) as session:
         user = guest(session, owner, lock=True)
-        record = session.get(Idempotency, (owner, route, digest(key)))
-        if record:
-            if record.body_hash != fingerprint:
-                raise Problem(
-                    "IDEMPOTENCY_CONFLICT", "Ключ уже использован для другого запроса.", 409
-                )
-            return record.response
+        if previous := _duplicate(session, owner, route, key, fingerprint):
+            return previous
         category = {"import": "imports", "run": "runs", "test": "tests"}[kind]
         if getattr(user, category) >= getattr(db.settings.limits, category):
             raise Problem(
