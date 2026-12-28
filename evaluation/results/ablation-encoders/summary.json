@@ -1,0 +1,206 @@
+{
+  "code": {
+    "language": {
+      "en": {
+        "attempts": 15,
+        "duration_ms": {
+          "median": 31.0,
+          "n": 15,
+          "p95": 47.0,
+          "total": 531.0
+        },
+        "eligible": 12,
+        "recall_at_5": 0.25,
+        "rerank_ms": {
+          "median": null,
+          "n": 0,
+          "p95": null
+        }
+      },
+      "ru": {
+        "attempts": 15,
+        "duration_ms": {
+          "median": 63.0,
+          "n": 15,
+          "p95": 93.0,
+          "total": 953.0
+        },
+        "eligible": 12,
+        "recall_at_5": 0.20833333333333334,
+        "rerank_ms": {
+          "median": null,
+          "n": 0,
+          "p95": null
+        }
+      }
+    },
+    "overall": {
+      "attempts": 30,
+      "duration_ms": {
+        "median": 47.0,
+        "n": 30,
+        "p95": 78.0,
+        "total": 1484.0
+      },
+      "eligible": 24,
+      "recall_at_5": 0.22916666666666666,
+      "rerank_ms": {
+        "median": null,
+        "n": 0,
+        "p95": null
+      }
+    },
+    "project": {
+      "pallets/click": {
+        "attempts": 10,
+        "duration_ms": {
+          "median": 47.0,
+          "n": 10,
+          "p95": 78.0,
+          "total": 485.0
+        },
+        "eligible": 8,
+        "recall_at_5": 0.0,
+        "rerank_ms": {
+          "median": null,
+          "n": 0,
+          "p95": null
+        }
+      },
+      "pallets/flask": {
+        "attempts": 10,
+        "duration_ms": {
+          "median": 47.0,
+          "n": 10,
+          "p95": 93.0,
+          "total": 546.0
+        },
+        "eligible": 8,
+        "recall_at_5": 0.375,
+        "rerank_ms": {
+          "median": null,
+          "n": 0,
+          "p95": null
+        }
+      },
+      "psf/requests": {
+        "attempts": 10,
+        "duration_ms": {
+          "median": 47.0,
+          "n": 10,
+          "p95": 63.0,
+          "total": 453.0
+        },
+        "eligible": 8,
+        "recall_at_5": 0.3125,
+        "rerank_ms": {
+          "median": null,
+          "n": 0,
+          "p95": null
+        }
+      }
+    }
+  },
+  "qwen": {
+    "language": {
+      "en": {
+        "attempts": 15,
+        "duration_ms": {
+          "median": 360.0,
+          "n": 15,
+          "p95": 484.0,
+          "total": 5593.0
+        },
+        "eligible": 12,
+        "recall_at_5": 0.4583333333333333,
+        "rerank_ms": {
+          "median": null,
+          "n": 0,
+          "p95": null
+        }
+      },
+      "ru": {
+        "attempts": 15,
+        "duration_ms": {
+          "median": 469.0,
+          "n": 15,
+          "p95": 578.0,
+          "total": 6954.0
+        },
+        "eligible": 12,
+        "recall_at_5": 0.5,
+        "rerank_ms": {
+          "median": null,
+          "n": 0,
+          "p95": null
+        }
+      }
+    },
+    "overall": {
+      "attempts": 30,
+      "duration_ms": {
+        "median": 406.5,
+        "n": 30,
+        "p95": 563.0,
+        "total": 12547.0
+      },
+      "eligible": 24,
+      "recall_at_5": 0.4791666666666667,
+      "rerank_ms": {
+        "median": null,
+        "n": 0,
+        "p95": null
+      }
+    },
+    "project": {
+      "pallets/click": {
+        "attempts": 10,
+        "duration_ms": {
+          "median": 437.5,
+          "n": 10,
+          "p95": 563.0,
+          "total": 4407.0
+        },
+        "eligible": 8,
+        "recall_at_5": 0.4375,
+        "rerank_ms": {
+          "median": null,
+          "n": 0,
+          "p95": null
+        }
+      },
+      "pallets/flask": {
+        "attempts": 10,
+        "duration_ms": {
+          "median": 429.5,
+          "n": 10,
+          "p95": 562.0,
+          "total": 4185.0
+        },
+        "eligible": 8,
+        "recall_at_5": 0.375,
+        "rerank_ms": {
+          "median": null,
+          "n": 0,
+          "p95": null
+        }
+      },
+      "psf/requests": {
+        "attempts": 10,
+        "duration_ms": {
+          "median": 360.0,
+          "n": 10,
+          "p95": 578.0,
+          "total": 3955.0
+        },
+        "eligible": 8,
+        "recall_at_5": 0.625,
+        "rerank_ms": {
+          "median": null,
+          "n": 0,
+          "p95": null
+        }
+      }
+    }
+  }
+}

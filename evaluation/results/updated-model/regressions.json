@@ -1,0 +1,248 @@
+{
+  "current": "dd02c8514523ceb1b072232f9576aa50cd6e7185",
+  "previous": "8649fcf2f751883ec0bb97412af65ef08aef0dfa",
+  "regressions": [
+    {
+      "base": "7fff56f5172c48b6f3aedf17ee14ef5c2533dfd1",
+      "current": {
+        "broken": [],
+        "cited_facts": [
+          true,
+          false
+        ],
+        "context": [
+          {
+            "end": 136,
+            "path": "src/flask/helpers.py",
+            "repo": "pallets/flask",
+            "sha": "7fff56f5172c48b6f3aedf17ee14ef5c2533dfd1",
+            "start": 99
+          },
+          {
+            "end": 143,
+            "path": "src/flask/helpers.py",
+            "repo": "pallets/flask",
+            "sha": "2c1b30d0503cfb064f1cb252e6614a06915a362a",
+            "start": 105
+          }
+        ],
+        "coverage": 1.0,
+        "error": null,
+        "rating": "f386aa74499f96b5",
+        "reasons": [
+          "version",
+          "unsupported"
+        ],
+        "recall_at_5": 0.0,
+        "sequence": 34,
+        "status": "success",
+        "success": 0
+      },
+      "first_suspected_stage": "generation",
+      "id": "flask-08",
+      "issues": [
+        "version"
+      ],
+      "previous": {
+        "broken": [],
+        "cited_facts": [
+          false,
+          false
+        ],
+        "context": [],
+        "coverage": 0.0,
+        "error": "GENERATION_LIMIT",
+        "rating": "e8c0eef62354b388",
+        "reasons": [
+          "budget",
+          "omission"
+        ],
+        "recall_at_5": 0.0,
+        "sequence": 34,
+        "status": "limited",
+        "success": 0
+      },
+      "question": "Compare stream_with_context in Flask 3.1.1 and 3.1.2. Which contexts are pushed before and after the sentinel yield?",
+      "repeat": 1,
+      "repo": "pallets/flask",
+      "sha": "2c1b30d0503cfb064f1cb252e6614a06915a362a",
+      "variant": "B3"
+    },
+    {
+      "base": "7fff56f5172c48b6f3aedf17ee14ef5c2533dfd1",
+      "current": {
+        "broken": [],
+        "cited_facts": [
+          true,
+          false
+        ],
+        "context": [
+          {
+            "end": 136,
+            "path": "src/flask/helpers.py",
+            "repo": "pallets/flask",
+            "sha": "7fff56f5172c48b6f3aedf17ee14ef5c2533dfd1",
+            "start": 99
+          },
+          {
+            "end": 143,
+            "path": "src/flask/helpers.py",
+            "repo": "pallets/flask",
+            "sha": "2c1b30d0503cfb064f1cb252e6614a06915a362a",
+            "start": 105
+          }
+        ],
+        "coverage": 1.0,
+        "error": null,
+        "rating": "3e80f5c9f8169d35",
+        "reasons": [
+          "version",
+          "unsupported"
+        ],
+        "recall_at_5": 0.0,
+        "sequence": 16,
+        "status": "success",
+        "success": 0
+      },
+      "first_suspected_stage": "generation",
+      "id": "flask-08",
+      "issues": [
+        "version"
+      ],
+      "previous": {
+        "broken": [],
+        "cited_facts": [
+          false,
+          false
+        ],
+        "context": [],
+        "coverage": 0.0,
+        "error": "GENERATION_LIMIT",
+        "rating": "81beeef8a2b779ee",
+        "reasons": [
+          "budget",
+          "omission"
+        ],
+        "recall_at_5": 0.0,
+        "sequence": 16,
+        "status": "limited",
+        "success": 0
+      },
+      "question": "Compare stream_with_context in Flask 3.1.1 and 3.1.2. Which contexts are pushed before and after the sentinel yield?",
+      "repeat": 1,
+      "repo": "pallets/flask",
+      "sha": "2c1b30d0503cfb064f1cb252e6614a06915a362a",
+      "variant": "B4"
+    },
+    {
+      "base": null,
+      "current": {
+        "broken": [],
+        "cited_facts": [
+          true
+        ],
+        "context": [
+          {
+            "end": 125,
+            "path": "src/requests/sessions.py",
+            "repo": "psf/requests",
+            "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741",
+            "start": 107
+          },
+          {
+            "end": 221,
+            "path": "src/requests/sessions.py",
+            "repo": "psf/requests",
+            "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741",
+            "start": 221
+          },
+          {
+            "end": 353,
+            "path": "src/requests/sessions.py",
+            "repo": "psf/requests",
+            "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741",
+            "start": 333
+          }
+        ],
+        "coverage": 1.0,
+        "error": null,
+        "rating": "b61f4a1398e7b7a4",
+        "reasons": [
+          "unsupported"
+        ],
+        "recall_at_5": 1.0,
+        "sequence": 48,
+        "status": "success",
+        "success": 0
+      },
+      "first_suspected_stage": "generation",
+      "id": "requests-02",
+      "issues": [
+        "lost_answer"
+      ],
+      "previous": {
+        "broken": [],
+        "cited_facts": [
+          true
+        ],
+        "context": [
+          {
+            "end": 125,
+            "path": "src/requests/sessions.py",
+            "repo": "psf/requests",
+            "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741",
+            "start": 107
+          },
+          {
+            "end": 170,
+            "path": "src/requests/sessions.py",
+            "repo": "psf/requests",
+            "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741",
+            "start": 159
+          },
+          {
+            "end": 175,
+            "path": "src/requests/sessions.py",
+            "repo": "psf/requests",
+            "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741",
+            "start": 175
+          },
+          {
+            "end": 279,
+            "path": "src/requests/sessions.py",
+            "repo": "psf/requests",
+            "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741",
+            "start": 262
+          },
+          {
+            "end": 353,
+            "path": "src/requests/sessions.py",
+            "repo": "psf/requests",
+            "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741",
+            "start": 333
+          },
+          {
+            "end": 27,
+            "path": "src/requests/_internal_utils.py",
+            "repo": "psf/requests",
+            "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741",
+            "start": 25
+          }
+        ],
+        "coverage": 1.0,
+        "error": null,
+        "rating": "424d91779951fc7f",
+        "reasons": [],
+        "recall_at_5": 1.0,
+        "sequence": 48,
+        "status": "success",
+        "success": 1
+      },
+      "question": "Где при перенаправлении POST после ответа 301 заменяется на GET?",
+      "repeat": 1,
+      "repo": "psf/requests",
+      "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741",
+      "variant": "B4"
+    }
+  ]
+}

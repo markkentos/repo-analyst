@@ -1,0 +1,26 @@
+[
+  {
+    "documents": 2219,
+    "index_ms": 127437,
+    "max_tokens": 820,
+    "repo": "pallets/click",
+    "sha": "fd183b2ced1cb5857784fe7fb22f4982f671f098",
+    "tokens": 308080
+  },
+  {
+    "documents": 2606,
+    "index_ms": 198672,
+    "max_tokens": 872,
+    "repo": "pallets/flask",
+    "sha": "2c1b30d0503cfb064f1cb252e6614a06915a362a",
+    "tokens": 374756
+  },
+  {
+    "documents": 1094,
+    "index_ms": 143484,
+    "max_tokens": 756,
+    "repo": "psf/requests",
+    "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741",
+    "tokens": 169296
+  }
+]

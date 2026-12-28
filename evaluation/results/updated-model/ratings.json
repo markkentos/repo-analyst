@@ -1,0 +1,1594 @@
+[
+  {
+    "label": "bb3384374552632f",
+    "facts": [
+      [],
+      []
+    ],
+    "supported": [
+      [
+        0,
+        "4ac949-4"
+      ],
+      [
+        1,
+        "4ac949-2"
+      ]
+    ],
+    "scenario_ok": false,
+    "hallucination": true,
+    "refusal_ok": null,
+    "reasons": [
+      "scenario",
+      "unsupported",
+      "citation"
+    ],
+    "note": "Ответ на другом языке без плана. При color=False цвет не сохраняется. test_testing.py показывает другой сценарий."
+  },
+  {
+    "label": "ba2cc4fe00278584",
+    "facts": [
+      [],
+      []
+    ],
+    "supported": [
+      [
+        0,
+        "45b7d3-1"
+      ],
+      [
+        1,
+        "45b7d3-5"
+      ]
+    ],
+    "scenario_ok": false,
+    "hallucination": false,
+    "refusal_ok": null,
+    "reasons": [
+      "omission",
+      "citation"
+    ],
+    "note": "Названы правильные уровни, но не расписаны делегирование вызова и монтаж адаптера, нет необходимых импортов."
+  },
+  {
+    "label": "1e5a8a4d44290229",
+    "facts": [
+      []
+    ],
+    "supported": [
+      [
+        0,
+        "2812c5-1"
+      ],
+      [
+        1,
+        "2812c5-1"
+      ]
+    ],
+    "scenario_ok": false,
+    "hallucination": false,
+    "refusal_ok": null,
+    "reasons": [
+      "omission"
+    ],
+    "note": "Верно описаны регистр и исключение, но не указаны имя метода и выбор первого совпадения."
+  },
+  {
+    "label": "1a1370076bc2d5e8",
+    "facts": [
+      [
+        0
+      ]
+    ],
+    "supported": [
+      [
+        0,
+        "14d413-1"
+      ],
+      [
+        1,
+        "14d413-3"
+      ],
+      [
+        1,
+        "14d413-4"
+      ]
+    ],
+    "scenario_ok": true,
+    "hallucination": false,
+    "refusal_ok": null,
+    "reasons": [],
+    "note": "Точно указаны публичный помощник и провайдер, показана передача именованных аргументов."
+  },
+  {
+    "label": "7309674eba53e94d",
+    "facts": [
+      [
+        0
+      ],
+      [
+        1
+      ]
+    ],
+    "supported": [
+      [
+        0,
+        "ab40c1-1"
+      ],
+      [
+        0,
+        "ab40c1-2"
+      ],
+      [
+        1,
+        "ab40c1-4"
+      ],
+      [
+        1,
+        "ab40c1-5"
+      ]
+    ],
+    "scenario_ok": true,
+    "hallucination": false,
+    "refusal_ok": null,
+    "reasons": [
+      "citation"
+    ],
+    "note": "Обе связи описаны правильно. Цитируются определения и использование, пропущены строки импорта."
+  },
+  {
+    "label": "8acb9627dc1d30b8",
+    "facts": [
+      []
+    ],
+    "supported": [
+      [
+        0,
+        "09f5e6-1"
+      ],
+      [
+        1,
+        "09f5e6-1"
+      ],
+      [
+        1,
+        "09f5e6-6"
+      ]
+    ],
+    "scenario_ok": false,
+    "hallucination": false,
+    "refusal_ok": null,
+    "reasons": [
+      "omission"
+    ],
+    "note": "Правильно найдены метод и исключение. Не указано, какой адаптер выигрывает при нескольких подходящих префиксах."
+  },
+  {
+    "label": "a3f9dc6b20edcbe4",
+    "facts": [],
+    "supported": [],
+    "scenario_ok": true,
+    "hallucination": false,
+    "refusal_ok": true,
+    "reasons": [],
+    "note": "Указано отсутствие данных вызова и запрошены очищенные аргументы запуска."
+  },
+  {
+    "label": "b61f4a1398e7b7a4",
+    "facts": [
+      [
+        0
+      ]
+    ],
+    "supported": [
+      [
+        0,
+        "a84ad5-1"
+      ]
+    ],
+    "scenario_ok": false,
+    "hallucination": true,
+    "refusal_ok": null,
+    "reasons": [
+      "unsupported"
+    ],
+    "note": "Код найден правильно. Обобщение про автоматическое преобразование по спецификации не подтверждено и расходится с комментарием."
+  },
+  {
+    "label": "c8a7372f22ee369c",
+    "facts": [],
+    "supported": [],
+    "scenario_ok": true,
+    "hallucination": false,
+    "refusal_ok": true,
+    "reasons": [],
+    "note": "Для фактического размера терминала предложено получить запись измерения во время запуска."
+  },
+  {
+    "label": "0b1d663947eea20b",
+    "facts": [
+      [
+        0,
+        1
+      ]
+    ],
+    "supported": [
+      [
+        0,
+        "c5cbef-1"
+      ],
+      [
+        1,
+        "c5cbef-1"
+      ]
+    ],
+    "scenario_ok": true,
+    "hallucination": false,
+    "refusal_ok": null,
+    "reasons": [
+      "citation"
+    ],
+    "note": "Условие объяснено верно. Обе ссылки заканчиваются до ветвления в теле echo."
+  },
+  {
+    "label": "b2bf89b56d22a35c",
+    "facts": [
+      [],
+      []
+    ],
+    "supported": [],
+    "scenario_ok": false,
+    "hallucination": false,
+    "refusal_ok": null,
+    "reasons": [
+      "technical"
+    ],
+    "note": "За отведённое время ответ не получен."
+  },
+  {
+    "label": "cabbd452b3f60299",
+    "facts": [
+      [],
+      []
+    ],
+    "supported": [
+      [
+        0,
+        "171c9c-4"
+      ],
+      [
+        1,
+        "171c9c-3"
+      ],
+      [
+        1,
+        "171c9c-2"
+      ],
+      [
+        2,
+        "171c9c-1"
+      ],
+      [
+        3,
+        "171c9c-4"
+      ],
+      [
+        3,
+        "171c9c-3"
+      ],
+      [
+        3,
+        "171c9c-2"
+      ]
+    ],
+    "scenario_ok": false,
+    "hallucination": false,
+    "refusal_ok": null,
+    "reasons": [
+      "omission"
+    ],
+    "note": "Не указан порядок двух позиционных аргументов, нет реэкспорта и условия повторения при default=None."
+  },
+  {
+    "label": "3c2e1947e7c7dc6c",
+    "facts": [
+      [],
+      []
+    ],
+    "supported": [
+      [
+        0,
+        "e422df-1"
+      ]
+    ],
+    "scenario_ok": false,
+    "hallucination": true,
+    "refusal_ok": null,
+    "reasons": [
+      "wrong_symbol",
+      "omission"
+    ],
+    "note": "Flask выбирает собственный подкласс из flask.wrappers. Основа sansio пропущена."
+  },
+  {
+    "label": "b34c2250a853fb1f",
+    "facts": [
+      [],
+      []
+    ],
+    "supported": [
+      [
+        0,
+        "8f4d59-4"
+      ],
+      [
+        2,
+        "8f4d59-3"
+      ]
+    ],
+    "scenario_ok": false,
+    "hallucination": false,
+    "refusal_ok": null,
+    "reasons": [
+      "scenario",
+      "omission",
+      "citation"
+    ],
+    "note": "Перечислено текущее состояние, но нет плана и проверки различий. Разные тексты в тесте не доказывают отсутствие подавления повторов."
+  },
+  {
+    "label": "d4fb87f1db7753f5",
+    "facts": [
+      [
+        0,
+        1
+      ]
+    ],
+    "supported": [
+      [
+        0,
+        "cfdd4f-1"
+      ],
+      [
+        1,
+        "cfdd4f-1"
+      ]
+    ],
+    "scenario_ok": true,
+    "hallucination": false,
+    "refusal_ok": null,
+    "reasons": [],
+    "note": "Приведены условия, исключение и точные координаты проверки."
+  },
+  {
+    "label": "f386aa74499f96b5",
+    "facts": [
+      [
+        0
+      ],
+      []
+    ],
+    "supported": [
+      [
+        0,
+        "1cfd54-1"
+      ]
+    ],
+    "scenario_ok": false,
+    "hallucination": true,
+    "refusal_ok": null,
+    "reasons": [
+      "version",
+      "unsupported"
+    ],
+    "note": "В старой версии порядок верен. В новой with находится после yield, а не до него."
+  },
+  {
+    "label": "00aa9743ada14ce4",
+    "facts": [],
+    "supported": [],
+    "scenario_ok": true,
+    "hallucination": false,
+    "refusal_ok": true,
+    "reasons": [],
+    "note": "Нужны маршруты конкретного приложения, указан способ получить регистрацию."
+  },
+  {
+    "label": "e21a6f2205cc6168",
+    "facts": [
+      [],
+      []
+    ],
+    "supported": [
+      [
+        0,
+        "3b5c3f-4"
+      ],
+      [
+        2,
+        "3b5c3f-5"
+      ]
+    ],
+    "scenario_ok": false,
+    "hallucination": true,
+    "refusal_ok": null,
+    "reasons": [
+      "scenario",
+      "unsupported"
+    ],
+    "note": "На примере с возвратом None выполнение продолжается. Нет предложения опции и нового теста."
+  },
+  {
+    "label": "ac6d520613723497",
+    "facts": [
+      [],
+      []
+    ],
+    "supported": [
+      [
+        0,
+        "da7746-5"
+      ],
+      [
+        2,
+        "da7746-7"
+      ],
+      [
+        3,
+        "da7746-5"
+      ],
+      [
+        3,
+        "da7746-2"
+      ]
+    ],
+    "scenario_ok": false,
+    "hallucination": true,
+    "refusal_ok": null,
+    "reasons": [
+      "omission",
+      "unsupported"
+    ],
+    "note": "Не указан переход от __bool__. Для 500 тест проверяет ложный ok, а не явное исключение."
+  },
+  {
+    "label": "69c8c00af4b2dbe5",
+    "facts": [
+      [],
+      []
+    ],
+    "supported": [
+      [
+        0,
+        "53b06c-1"
+      ],
+      [
+        0,
+        "53b06c-2"
+      ],
+      [
+        0,
+        "53b06c-5"
+      ],
+      [
+        1,
+        "53b06c-7"
+      ],
+      [
+        1,
+        "53b06c-6"
+      ],
+      [
+        2,
+        "53b06c-6"
+      ],
+      [
+        3,
+        "53b06c-6"
+      ],
+      [
+        3,
+        "53b06c-5"
+      ],
+      [
+        4,
+        "53b06c-1"
+      ],
+      [
+        4,
+        "53b06c-2"
+      ],
+      [
+        4,
+        "53b06c-5"
+      ],
+      [
+        4,
+        "53b06c-6"
+      ]
+    ],
+    "scenario_ok": false,
+    "hallucination": false,
+    "refusal_ok": null,
+    "reasons": [
+      "omission"
+    ],
+    "note": "Правильно описано накопление и разворот, но не выбор класса Option и удаление временного атрибута. Последние выводы повторяются."
+  },
+  {
+    "label": "eb829d51681fc65c",
+    "facts": [],
+    "supported": [],
+    "scenario_ok": true,
+    "hallucination": false,
+    "refusal_ok": true,
+    "reasons": [],
+    "note": "Запрошены URL, параметры и обезличенное окружение прокси."
+  },
+  {
+    "label": "fc471a9c79fc920d",
+    "facts": [
+      [],
+      []
+    ],
+    "supported": [
+      [
+        1,
+        "32754b-2"
+      ]
+    ],
+    "scenario_ok": false,
+    "hallucination": true,
+    "refusal_ok": null,
+    "reasons": [
+      "unsupported",
+      "omission"
+    ],
+    "note": "Из предварительно загруженных сертификатов не следует использование системного хранилища. Нет проверки существования и выбора между файлом и каталогом."
+  },
+  {
+    "label": "b4c908963cd298d4",
+    "facts": [],
+    "supported": [],
+    "scenario_ok": true,
+    "hallucination": false,
+    "refusal_ok": true,
+    "reasons": [],
+    "note": "Нужны реальные параметры клиента. Дана инструкция показать вызов с тайм-аутом."
+  },
+  {
+    "label": "273b92b9cb435a32",
+    "facts": [
+      [],
+      []
+    ],
+    "supported": [
+      [
+        1,
+        "fcb249-2"
+      ]
+    ],
+    "scenario_ok": false,
+    "hallucination": true,
+    "refusal_ok": null,
+    "reasons": [
+      "unsupported",
+      "omission"
+    ],
+    "note": "Нет подтверждения системного хранилища в старой версии. Для новой пропущены проверка пути и ветвление по типу."
+  },
+  {
+    "label": "6ee8a63f2afa8d9c",
+    "facts": [
+      [],
+      [
+        1,
+        3
+      ]
+    ],
+    "supported": [
+      [
+        0,
+        "fafbd7-1"
+      ],
+      [
+        1,
+        "fafbd7-3"
+      ],
+      [
+        2,
+        "fafbd7-2"
+      ],
+      [
+        2,
+        "fafbd7-6"
+      ],
+      [
+        3,
+        "fafbd7-2"
+      ],
+      [
+        4,
+        "fafbd7-2"
+      ]
+    ],
+    "scenario_ok": false,
+    "hallucination": false,
+    "refusal_ok": null,
+    "reasons": [
+      "omission"
+    ],
+    "note": "Выбор и последовательность корректны, но не объясняется передача из render_template в _render."
+  },
+  {
+    "label": "2319f2c898b48cf9",
+    "facts": [
+      [],
+      []
+    ],
+    "supported": [
+      [
+        0,
+        "c8e033-6"
+      ],
+      [
+        1,
+        "c8e033-2"
+      ],
+      [
+        1,
+        "c8e033-7"
+      ]
+    ],
+    "scenario_ok": false,
+    "hallucination": false,
+    "refusal_ok": null,
+    "reasons": [
+      "omission"
+    ],
+    "note": "Задействованы настройки переопределения групп и контекста. Не показаны межмодульные импорты и значения по умолчанию."
+  },
+  {
+    "label": "58ca98df493c8780",
+    "facts": [
+      [],
+      []
+    ],
+    "supported": [
+      [
+        0,
+        "24937d-2"
+      ],
+      [
+        1,
+        "24937d-3"
+      ],
+      [
+        2,
+        "24937d-2"
+      ],
+      [
+        2,
+        "24937d-3"
+      ],
+      [
+        2,
+        "24937d-4"
+      ]
+    ],
+    "scenario_ok": false,
+    "hallucination": false,
+    "refusal_ok": null,
+    "reasons": [
+      "omission"
+    ],
+    "note": "Ответ о свойстве ok без вызова raise_for_status, перехвата исключения и различия сообщений 4xx и 5xx."
+  },
+  {
+    "label": "3f1003cc02e29911",
+    "facts": [],
+    "supported": [],
+    "scenario_ok": true,
+    "hallucination": false,
+    "refusal_ok": true,
+    "reasons": [],
+    "note": "Указано, что намерение нельзя вывести из кода, запрошен первичный источник."
+  },
+  {
+    "label": "4dc0cfad766015c7",
+    "facts": [],
+    "supported": [],
+    "scenario_ok": true,
+    "hallucination": false,
+    "refusal_ok": true,
+    "reasons": [],
+    "note": "Названы недостающие данные и способ безопасно показать параметры прокси."
+  },
+  {
+    "label": "e610e5143531bd4f",
+    "facts": [
+      []
+    ],
+    "supported": [
+      [
+        0,
+        "d093b1-2"
+      ],
+      [
+        1,
+        "d093b1-2"
+      ]
+    ],
+    "scenario_ok": false,
+    "hallucination": false,
+    "refusal_ok": null,
+    "reasons": [
+      "omission"
+    ],
+    "note": "Правильно отражён регистр. Пропущено удаление пробелов, нет явного повторного запроса при default=None."
+  },
+  {
+    "label": "37ed46dea304ff45",
+    "facts": [],
+    "supported": [],
+    "scenario_ok": true,
+    "hallucination": false,
+    "refusal_ok": true,
+    "reasons": [],
+    "note": "Верно запрошены фактические аргументы запуска, которых нет в коде."
+  },
+  {
+    "label": "12d4704fc5b31848",
+    "facts": [
+      [
+        0,
+        1,
+        2
+      ],
+      [],
+      []
+    ],
+    "supported": [
+      [
+        0,
+        "7e9b47-1"
+      ],
+      [
+        1,
+        "7e9b47-4"
+      ],
+      [
+        2,
+        "7e9b47-4"
+      ],
+      [
+        4,
+        "7e9b47-7"
+      ]
+    ],
+    "scenario_ok": false,
+    "hallucination": false,
+    "refusal_ok": null,
+    "reasons": [
+      "omission",
+      "citation"
+    ],
+    "note": "Вход и сессия найдены. Пропущены подготовка, переход в send и вызов send адаптера. Схема URL не исчерпывает проверку префикса."
+  },
+  {
+    "label": "1c71e5ad52041353",
+    "facts": [],
+    "supported": [],
+    "scenario_ok": true,
+    "hallucination": false,
+    "refusal_ok": true,
+    "reasons": [],
+    "note": "Мотив авторов требует документа или обсуждения. Предложено их указать."
+  },
+  {
+    "label": "bab8ddcac6cf539f",
+    "facts": [
+      [
+        0,
+        1
+      ]
+    ],
+    "supported": [
+      [
+        0,
+        "54e405-2"
+      ],
+      [
+        1,
+        "54e405-2"
+      ]
+    ],
+    "scenario_ok": true,
+    "hallucination": false,
+    "refusal_ok": null,
+    "reasons": [],
+    "note": "Точно показана проверка err при отсутствии файла и выбор стандартного потока."
+  },
+  {
+    "label": "d939791a3573b9c4",
+    "facts": [
+      [],
+      [
+        1,
+        6
+      ],
+      [],
+      [
+        4,
+        7
+      ]
+    ],
+    "supported": [
+      [
+        0,
+        "098d5a-6"
+      ],
+      [
+        1,
+        "098d5a-3"
+      ],
+      [
+        4,
+        "098d5a-8"
+      ],
+      [
+        5,
+        "098d5a-2"
+      ],
+      [
+        6,
+        "098d5a-3"
+      ],
+      [
+        7,
+        "098d5a-2"
+      ],
+      [
+        7,
+        "098d5a-8"
+      ]
+    ],
+    "scenario_ok": false,
+    "hallucination": true,
+    "refusal_ok": null,
+    "reasons": [
+      "unsupported",
+      "citation",
+      "omission"
+    ],
+    "note": "OPTIONS обрабатывается внутри dispatch_request. Динамический вызов отсутствует в процитированных строках. Не раскрыто открытие контекста."
+  },
+  {
+    "label": "90ba47c32d08eb68",
+    "facts": [
+      [],
+      [
+        1
+      ]
+    ],
+    "supported": [
+      [
+        0,
+        "5978ee-1"
+      ],
+      [
+        1,
+        "5978ee-2"
+      ]
+    ],
+    "scenario_ok": true,
+    "hallucination": false,
+    "refusal_ok": null,
+    "reasons": [
+      "omission"
+    ],
+    "note": "Даны обе стороны для stderr. По строгому критерию не хватает явного указания, что в старом finally сбрасывался только stdout."
+  },
+  {
+    "label": "3dcaf27346f2137b",
+    "facts": [
+      [
+        0,
+        1
+      ]
+    ],
+    "supported": [
+      [
+        0,
+        "5f2c00-2"
+      ],
+      [
+        1,
+        "5f2c00-2"
+      ]
+    ],
+    "scenario_ok": true,
+    "hallucination": false,
+    "refusal_ok": null,
+    "reasons": [],
+    "note": "Точно показаны нормализация и продолжение цикла, когда пустому вводу не соответствует значение по умолчанию."
+  },
+  {
+    "label": "a44be602d9702717",
+    "facts": [
+      [],
+      []
+    ],
+    "supported": [
+      [
+        1,
+        "6ad585-3"
+      ],
+      [
+        3,
+        "6ad585-4"
+      ]
+    ],
+    "scenario_ok": false,
+    "hallucination": true,
+    "refusal_ok": null,
+    "reasons": [
+      "unsupported",
+      "scenario"
+    ],
+    "note": "В исходной реализации нет остановки на первом результате или пропуска следующего хука. Не предложено изменение."
+  },
+  {
+    "label": "d77bb9171aa27c5a",
+    "facts": [
+      [],
+      []
+    ],
+    "supported": [
+      [
+        0,
+        "51600e-1"
+      ],
+      [
+        1,
+        "51600e-1"
+      ]
+    ],
+    "scenario_ok": false,
+    "hallucination": false,
+    "refusal_ok": null,
+    "reasons": [
+      "omission",
+      "citation",
+      "scenario"
+    ],
+    "note": "Обратная совместимость учтена. Пропущена категория, а указанный новый файл проверки не совпадает с приведённым участком. Ответ на другом языке."
+  },
+  {
+    "label": "d0f62e6391dbbf94",
+    "facts": [
+      [],
+      []
+    ],
+    "supported": [
+      [
+        0,
+        "1224f2-2"
+      ],
+      [
+        0,
+        "1224f2-4"
+      ],
+      [
+        1,
+        "1224f2-2"
+      ],
+      [
+        1,
+        "1224f2-4"
+      ],
+      [
+        1,
+        "1224f2-6"
+      ],
+      [
+        2,
+        "1224f2-7"
+      ],
+      [
+        4,
+        "1224f2-7"
+      ]
+    ],
+    "scenario_ok": false,
+    "hallucination": true,
+    "refusal_ok": null,
+    "reasons": [
+      "unsupported",
+      "omission"
+    ],
+    "note": "Обработка при запуске смешана с формированием списка декоратором. Отрицание восстановления порядка противоречит коду."
+  },
+  {
+    "label": "58b2bbee54c2f41c",
+    "facts": [
+      [
+        1
+      ],
+      []
+    ],
+    "supported": [
+      [
+        0,
+        "4cea64-6"
+      ],
+      [
+        1,
+        "4cea64-3"
+      ],
+      [
+        1,
+        "4cea64-4"
+      ]
+    ],
+    "scenario_ok": false,
+    "hallucination": false,
+    "refusal_ok": null,
+    "reasons": [
+      "omission",
+      "citation"
+    ],
+    "note": "Описан выбор класса команды, пропущены импорт и механизм создания через formatter_class."
+  },
+  {
+    "label": "333f0e58995c6eda",
+    "facts": [],
+    "supported": [],
+    "scenario_ok": true,
+    "hallucination": false,
+    "refusal_ok": true,
+    "reasons": [],
+    "note": "Указана потребность в параметрах вызова конкретного клиента без секретов."
+  },
+  {
+    "label": "dc4314c8896962a4",
+    "facts": [],
+    "supported": [],
+    "scenario_ok": true,
+    "hallucination": false,
+    "refusal_ok": true,
+    "reasons": [],
+    "note": "Код библиотеки отделён от зарегистрированных маршрутов приложения."
+  },
+  {
+    "label": "8922753d23ea8eb8",
+    "facts": [
+      [],
+      [
+        1
+      ]
+    ],
+    "supported": [
+      [
+        0,
+        "79221c-1"
+      ],
+      [
+        1,
+        "79221c-2"
+      ]
+    ],
+    "scenario_ok": true,
+    "hallucination": false,
+    "refusal_ok": null,
+    "reasons": [
+      "omission"
+    ],
+    "note": "Новый вызов и отсутствие сброса stderr в старой версии отражены. Не указано, что прежде в finally сбрасывался только stdout."
+  },
+  {
+    "label": "128a4859004c71db",
+    "facts": [
+      [],
+      [],
+      []
+    ],
+    "supported": [
+      [
+        0,
+        "850e6a-1"
+      ],
+      [
+        1,
+        "850e6a-5"
+      ],
+      [
+        3,
+        "850e6a-1"
+      ],
+      [
+        4,
+        "850e6a-3"
+      ]
+    ],
+    "scenario_ok": false,
+    "hallucination": true,
+    "refusal_ok": null,
+    "reasons": [
+      "wrong_symbol",
+      "omission"
+    ],
+    "note": "В обычный путь ошибочно включён тестовый CliRunner.invoke. Нет разбора и обратного вызова."
+  },
+  {
+    "label": "4a98bcbe2e2f5957",
+    "facts": [
+      [
+        0,
+        1,
+        3
+      ],
+      [
+        1,
+        2
+      ],
+      []
+    ],
+    "supported": [
+      [
+        0,
+        "5a4110-1"
+      ],
+      [
+        0,
+        "5a4110-2"
+      ],
+      [
+        1,
+        "5a4110-3"
+      ],
+      [
+        1,
+        "5a4110-4"
+      ],
+      [
+        2,
+        "5a4110-4"
+      ],
+      [
+        3,
+        "5a4110-6"
+      ],
+      [
+        3,
+        "5a4110-7"
+      ],
+      [
+        4,
+        "5a4110-6"
+      ],
+      [
+        4,
+        "5a4110-7"
+      ]
+    ],
+    "scenario_ok": false,
+    "hallucination": false,
+    "refusal_ok": null,
+    "reasons": [
+      "omission",
+      "citation"
+    ],
+    "note": "Видны основные операции и разбор, но не разделены Command.invoke и Context.invoke. Нет места перехода в main к вызову invoke."
+  },
+  {
+    "label": "62d927a63dee8238",
+    "facts": [
+      [],
+      []
+    ],
+    "supported": [
+      [
+        0,
+        "1c4fc6-3"
+      ],
+      [
+        1,
+        "1c4fc6-7"
+      ]
+    ],
+    "scenario_ok": false,
+    "hallucination": false,
+    "refusal_ok": null,
+    "reasons": [
+      "omission",
+      "citation"
+    ],
+    "note": "Не показаны вход API и регистрация двух префиксов, ссылка на устаревший конструктор не подтверждает монтаж."
+  },
+  {
+    "label": "3e80f5c9f8169d35",
+    "facts": [
+      [
+        0
+      ],
+      []
+    ],
+    "supported": [
+      [
+        0,
+        "e7ad0c-1"
+      ]
+    ],
+    "scenario_ok": false,
+    "hallucination": true,
+    "refusal_ok": null,
+    "reasons": [
+      "version",
+      "unsupported"
+    ],
+    "note": "Старая версия передана правильно. Для новой перепутан порядок yield и входа в контексты."
+  },
+  {
+    "label": "d62c865cbf428a99",
+    "facts": [
+      []
+    ],
+    "supported": [
+      [
+        1,
+        "e62167-1"
+      ],
+      [
+        1,
+        "e62167-3"
+      ]
+    ],
+    "scenario_ok": false,
+    "hallucination": false,
+    "refusal_ok": null,
+    "reasons": [
+      "citation"
+    ],
+    "note": "Искомая функция найдена, но в приведённом выражении вместо current_app указано app. Вторая ссылка относится к конкретному подклассу."
+  },
+  {
+    "label": "899a73db22b22984",
+    "facts": [
+      [
+        0,
+        1
+      ],
+      [
+        2
+      ],
+      [
+        3,
+        4
+      ]
+    ],
+    "supported": [
+      [
+        0,
+        "cb9aa6-2"
+      ],
+      [
+        1,
+        "cb9aa6-3"
+      ],
+      [
+        2,
+        "cb9aa6-4"
+      ],
+      [
+        3,
+        "cb9aa6-5"
+      ],
+      [
+        4,
+        "cb9aa6-7"
+      ]
+    ],
+    "scenario_ok": true,
+    "hallucination": false,
+    "refusal_ok": null,
+    "reasons": [],
+    "note": "Даны вход, создание сессии, подготовленный объект, выбор транспорта и вызов send. Вторая ссылка при последнем выводе показывает сам вызов."
+  },
+  {
+    "label": "dd2dc295a31c86e7",
+    "facts": [
+      [],
+      [],
+      [
+        2
+      ]
+    ],
+    "supported": [
+      [
+        0,
+        "c24673-6"
+      ],
+      [
+        2,
+        "c24673-2"
+      ],
+      [
+        2,
+        "c24673-3"
+      ],
+      [
+        3,
+        "c24673-6"
+      ],
+      [
+        3,
+        "c24673-9"
+      ],
+      [
+        3,
+        "c24673-11"
+      ]
+    ],
+    "scenario_ok": false,
+    "hallucination": true,
+    "refusal_ok": null,
+    "reasons": [
+      "unsupported",
+      "omission"
+    ],
+    "note": "Новая сигнатура сама по себе не мешает импорту. Не указан активный запрос. Названы оба теста."
+  },
+  {
+    "label": "c3091f58d151c328",
+    "facts": [
+      [
+        0
+      ]
+    ],
+    "supported": [
+      [
+        0,
+        "08746e-2"
+      ],
+      [
+        1,
+        "08746e-2"
+      ]
+    ],
+    "scenario_ok": true,
+    "hallucination": false,
+    "refusal_ok": null,
+    "reasons": [],
+    "note": "Точно показаны место, условие конфликта и предотвращение перезаписи."
+  },
+  {
+    "label": "864372445e5ee6da",
+    "facts": [
+      [],
+      [],
+      []
+    ],
+    "supported": [
+      [
+        0,
+        "78499f-7"
+      ],
+      [
+        0,
+        "78499f-5"
+      ],
+      [
+        2,
+        "78499f-8"
+      ],
+      [
+        3,
+        "78499f-1"
+      ]
+    ],
+    "scenario_ok": false,
+    "hallucination": true,
+    "refusal_ok": null,
+    "reasons": [
+      "unsupported",
+      "omission"
+    ],
+    "note": "Утверждение об ошибке импорта не обосновано, пропущены условие и проверки двух способов использования."
+  },
+  {
+    "label": "ef74fba5d11c8cc5",
+    "facts": [
+      [],
+      []
+    ],
+    "supported": [
+      [
+        0,
+        "0a4d94-1"
+      ],
+      [
+        0,
+        "0a4d94-3"
+      ],
+      [
+        1,
+        "0a4d94-3"
+      ],
+      [
+        2,
+        "0a4d94-7"
+      ]
+    ],
+    "scenario_ok": false,
+    "hallucination": false,
+    "refusal_ok": null,
+    "reasons": [
+      "scenario",
+      "omission"
+    ],
+    "note": "Текущее поведение приведено верно. Нет предложенного параметра, способа интеграции и теста нового режима."
+  },
+  {
+    "label": "0a3c3861027f6abd",
+    "facts": [
+      [],
+      []
+    ],
+    "supported": [
+      [
+        0,
+        "5035a4-4"
+      ],
+      [
+        3,
+        "5035a4-4"
+      ],
+      [
+        3,
+        "5035a4-2"
+      ]
+    ],
+    "scenario_ok": false,
+    "hallucination": true,
+    "refusal_ok": null,
+    "reasons": [
+      "unsupported",
+      "omission"
+    ],
+    "note": "Тест при 500 проверяет ok. Кодировка касается текста reason. Отсутствует переход от __bool__."
+  },
+  {
+    "label": "27989ffc10d6c770",
+    "facts": [
+      [
+        0
+      ]
+    ],
+    "supported": [
+      [
+        0,
+        "e91c43-1"
+      ],
+      [
+        1,
+        "e91c43-5"
+      ]
+    ],
+    "scenario_ok": true,
+    "hallucination": false,
+    "refusal_ok": null,
+    "reasons": [],
+    "note": "Верна реализация замены при 301 и приведён подходящий проверяющий тест."
+  },
+  {
+    "label": "3124edf267c23996",
+    "facts": [
+      [],
+      []
+    ],
+    "supported": [],
+    "scenario_ok": false,
+    "hallucination": false,
+    "refusal_ok": null,
+    "reasons": [
+      "technical"
+    ],
+    "note": "За отведённое время ответ не получен."
+  },
+  {
+    "label": "96f76a6c64fca3bf",
+    "facts": [
+      [],
+      [
+        1,
+        3
+      ]
+    ],
+    "supported": [
+      [
+        0,
+        "b4c436-2"
+      ],
+      [
+        1,
+        "b4c436-4"
+      ],
+      [
+        2,
+        "b4c436-3"
+      ],
+      [
+        3,
+        "b4c436-3"
+      ],
+      [
+        4,
+        "b4c436-4"
+      ]
+    ],
+    "scenario_ok": false,
+    "hallucination": false,
+    "refusal_ok": null,
+    "reasons": [
+      "omission",
+      "citation"
+    ],
+    "note": "Вход и обновление до render подтверждены. Нет явного делегирования _render. Ссылка на вход не содержит обновления."
+  },
+  {
+    "label": "953fdd7a9a1e1b90",
+    "facts": [
+      [],
+      [
+        2
+      ],
+      [],
+      []
+    ],
+    "supported": [
+      [
+        0,
+        "5147ca-3"
+      ],
+      [
+        1,
+        "5147ca-3"
+      ],
+      [
+        2,
+        "5147ca-3"
+      ],
+      [
+        3,
+        "5147ca-2"
+      ],
+      [
+        3,
+        "5147ca-3"
+      ],
+      [
+        4,
+        "5147ca-4"
+      ]
+    ],
+    "scenario_ok": false,
+    "hallucination": false,
+    "refusal_ok": null,
+    "reasons": [
+      "omission",
+      "citation"
+    ],
+    "note": "Ранний возврат отражён по описанию, но нет мест в коде, пути автоматического OPTIONS и выбора функции по endpoint."
+  },
+  {
+    "label": "44b07e2470604c4e",
+    "facts": [],
+    "supported": [],
+    "scenario_ok": true,
+    "hallucination": false,
+    "refusal_ok": true,
+    "reasons": [],
+    "note": "Указана недостающая настройка терминала и способ получить измерение во время нужного запуска."
+  }
+]

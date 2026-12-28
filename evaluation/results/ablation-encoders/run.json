@@ -1,0 +1,299 @@
+{
+  "code": {
+    "batch": 4,
+    "dimension": 768,
+    "pooling": "mean of non-padding tokens",
+    "query_instruction": null,
+    "runtime": "NumPy, exact cosine"
+  },
+  "data": "34d7b58b06e82e69135b807acb2106ddd19547284e6ec539fe6cafa917bbc570",
+  "experiment": "encoders",
+  "hardware": "Intel Core Ultra 5 125H, 32 GiB RAM, CPU ONNX Runtime 4 threads, Docker Desktop pgvector 17",
+  "index": {
+    "chunker": "blocks-1",
+    "encoder": "qwen3-0.6b/c25a394dd583836952667c12f008335071b3f43d",
+    "filter": "public-text-1",
+    "linker": "scopes-3",
+    "parser": "cpython-3.12/3",
+    "preprocess": "identifiers-1",
+    "revision": "1"
+  },
+  "inventory": "54b66acbdc793fb799a7a575290abd72bbfae5a5e5d250461711ef38f24b31e2",
+  "models": {
+    "code": {
+      "files": {
+        "onnx/model_quantized.onnx": "ed45870251c9f0cf656e78aab0d37a23489066df8a222bb1c8caf8a45f2cb16d",
+        "tokenizer.json": "b01c78a902aa4facb2f47f95449f48e2f7bbfea5d2472ee2f6ce92323c6f86e5"
+      },
+      "repo": "jinaai/jina-embeddings-v2-base-code",
+      "revision": "516f4baf13dec4ddddda8631e019b5737c8bc250",
+      "upstream": "jinaai/jina-embeddings-v2-base-code"
+    },
+    "encoder": {
+      "files": {
+        "onnx/model_quantized.onnx": "87cd124e0ef1fd1f223ebc283efccbaeac386d0b08344701c46975d0657b591f",
+        "tokenizer.json": "def76fb086971c7867b829c23a26261e38d9d74e02139253b38aeb9df8b4b50a"
+      },
+      "repo": "onnx-community/Qwen3-Embedding-0.6B-ONNX",
+      "revision": "c25a394dd583836952667c12f008335071b3f43d",
+      "upstream": "Qwen/Qwen3-Embedding-0.6B"
+    }
+  },
+  "offline": true,
+  "order": [
+    [
+      "click-07",
+      "code"
+    ],
+    [
+      "flask-03",
+      "code"
+    ],
+    [
+      "requests-03",
+      "qwen"
+    ],
+    [
+      "click-09",
+      "code"
+    ],
+    [
+      "requests-04",
+      "code"
+    ],
+    [
+      "flask-05",
+      "qwen"
+    ],
+    [
+      "click-03",
+      "code"
+    ],
+    [
+      "click-01",
+      "qwen"
+    ],
+    [
+      "requests-10",
+      "qwen"
+    ],
+    [
+      "flask-03",
+      "qwen"
+    ],
+    [
+      "requests-01",
+      "code"
+    ],
+    [
+      "click-08",
+      "code"
+    ],
+    [
+      "flask-09",
+      "qwen"
+    ],
+    [
+      "flask-04",
+      "code"
+    ],
+    [
+      "flask-04",
+      "qwen"
+    ],
+    [
+      "flask-08",
+      "code"
+    ],
+    [
+      "click-05",
+      "qwen"
+    ],
+    [
+      "requests-01",
+      "qwen"
+    ],
+    [
+      "click-10",
+      "code"
+    ],
+    [
+      "click-06",
+      "qwen"
+    ],
+    [
+      "click-03",
+      "qwen"
+    ],
+    [
+      "requests-06",
+      "qwen"
+    ],
+    [
+      "requests-05",
+      "qwen"
+    ],
+    [
+      "flask-07",
+      "qwen"
+    ],
+    [
+      "flask-09",
+      "code"
+    ],
+    [
+      "click-07",
+      "qwen"
+    ],
+    [
+      "flask-10",
+      "code"
+    ],
+    [
+      "requests-08",
+      "qwen"
+    ],
+    [
+      "click-02",
+      "code"
+    ],
+    [
+      "flask-01",
+      "code"
+    ],
+    [
+      "click-04",
+      "qwen"
+    ],
+    [
+      "click-06",
+      "code"
+    ],
+    [
+      "requests-09",
+      "code"
+    ],
+    [
+      "flask-08",
+      "qwen"
+    ],
+    [
+      "requests-09",
+      "qwen"
+    ],
+    [
+      "click-10",
+      "qwen"
+    ],
+    [
+      "requests-02",
+      "qwen"
+    ],
+    [
+      "requests-03",
+      "code"
+    ],
+    [
+      "click-04",
+      "code"
+    ],
+    [
+      "click-08",
+      "qwen"
+    ],
+    [
+      "requests-10",
+      "code"
+    ],
+    [
+      "flask-01",
+      "qwen"
+    ],
+    [
+      "requests-06",
+      "code"
+    ],
+    [
+      "requests-08",
+      "code"
+    ],
+    [
+      "flask-05",
+      "code"
+    ],
+    [
+      "flask-07",
+      "code"
+    ],
+    [
+      "click-05",
+      "code"
+    ],
+    [
+      "requests-02",
+      "code"
+    ],
+    [
+      "requests-07",
+      "code"
+    ],
+    [
+      "flask-10",
+      "qwen"
+    ],
+    [
+      "flask-06",
+      "code"
+    ],
+    [
+      "flask-02",
+      "code"
+    ],
+    [
+      "click-02",
+      "qwen"
+    ],
+    [
+      "flask-06",
+      "qwen"
+    ],
+    [
+      "requests-05",
+      "code"
+    ],
+    [
+      "requests-07",
+      "qwen"
+    ],
+    [
+      "requests-04",
+      "qwen"
+    ],
+    [
+      "flask-02",
+      "qwen"
+    ],
+    [
+      "click-09",
+      "qwen"
+    ],
+    [
+      "click-01",
+      "code"
+    ]
+  ],
+  "platform": "Windows-11-10.0.26300-SP0",
+  "product": "ffcaa30c7adc117deaf66328549c0213b1dc79fa",
+  "python": "3.12.7",
+  "query_instruction": "Retrieve Python code and documentation supporting an answer to a developer question.",
+  "qwen": {
+    "dimension": 1024,
+    "pooling": "last token",
+    "runtime": "pgvector, exact cosine"
+  },
+  "ranking": "rrf-focus-2",
+  "rerank_depth": null,
+  "rrf_k": 60,
+  "seed": 1729,
+  "time": "2026-12-28T10:23:41.608883+00:00"
+}
