@@ -469,6 +469,49 @@ def test_signature_edit_alone_does_not_establish_a_failed_import(db):
     assert out["claims"] == claims["claims"][:1]
 
 
+def test_conditional_calls_need_more_than_a_citation_to_the_predicate(db):
+    engine = retriever(
+        db,
+        {
+            "ops.py": """\
+def charge(amount):
+    return amount
+
+def buy(amount, enabled):
+    if enabled:
+        return charge(amount)
+
+def checkout(amount):
+    return buy(amount, True)
+"""
+        },
+    )
+
+    class Model:
+        def __init__(self, explanation):
+            self.explanation = explanation
+
+        def generate(self, payload, *args, **kwargs):
+            ids = [key for block in payload["sources"] for key in block["ranges"]]
+            return answer(fact(self.explanation, *ids))
+
+    for mode, question in [
+        ("trace", "Trace checkout through buy to charge."),
+        ("impact", "What would a change in charge affect?"),
+    ]:
+        text = "checkout uses buy with enabled, and buy uses charge(amount)."
+        out = analyze(engine, question, mode=mode, generator=Model(text))
+        assert out.answer["status"] == "answered"
+        added = [row for row in out.answer["claims"] if row.get("origin") == "static"]
+        assert any("enabled" in row["text"] and "charge(amount)" in row["text"] for row in added)
+        explained = "checkout uses buy. If enabled, buy uses charge(amount)."
+        full = analyze(engine, question, mode=mode, generator=Model(explained))
+        assert not any(
+            row.get("origin") and "enabled" in row["text"] and "charge(amount)" in row["text"]
+            for row in full.answer["claims"]
+        )
+
+
 def test_supplement_reports_missing_operations_but_never_turns_a_refusal_into_success(db):
     engine = retriever(
         db,

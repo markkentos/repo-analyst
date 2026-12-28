@@ -6,6 +6,7 @@ import re
 
 from repomind.agent.evidence import verify
 from repomind.agent.findings import Findings
+from repomind.analysis.conditions import guard_labels
 from repomind.search.corpus import Data
 
 _CODE = re.compile(
@@ -13,6 +14,7 @@ _CODE = re.compile(
     r"\w+(?=\()|\d{2,}|continue|break|assert|except|yield)\b"
 )
 _RECEIVER = re.compile(r"(?<![\w.])(?:[^\W\d]\w*\.)+[^\W\d]\w*(?=\s*\()")
+_CONDITION = re.compile(r"\b(?:if|when|unless|guard|если|когда|при|услови\w+)\b", re.I)
 
 
 def _covers(f: Findings, ids: list[str], key: str) -> bool:
@@ -24,6 +26,34 @@ def _covers(f: Findings, ids: list[str], key: str) -> bool:
         and row["end_line"] >= required["end_line"]
         for eid in ids
     )
+
+
+def _unexplained(f: Findings, answer: Data) -> list[tuple[list[str], list[str]]]:
+    """A reference to a branch does not mean its predicate was explained."""
+    graph = answer.get("graph")
+    if not graph or f.intent.mode not in {"trace", "impact"}:
+        return []
+    missing = []
+    for edge in graph["edges"]:
+        guards = [label for label in guard_labels(edge["guards"]) if label and label != "…"]
+        keys = edge["evidence_ids"]
+        if not guards or not keys:
+            continue
+        nearby = [
+            claim["text"]
+            for claim in answer["claims"]
+            if all(_covers(f, claim["evidence_ids"], key) for key in keys)
+        ]
+        if not all(
+            any(
+                re.search(rf"(?<!\w){re.escape(guard)}(?!\w)", line)
+                and (not guard.isidentifier() or _CONDITION.search(line))
+                for line in nearby
+            )
+            for guard in guards
+        ):
+            missing.append((keys, guards))
+    return missing
 
 
 def _discussed(f: Findings, item: Data, claims: list[Data]) -> bool:
@@ -62,16 +92,7 @@ def supplement(f: Findings, answer: Data) -> None:
         or answer["status"] not in {"answered", "partial"}
     ):
         return
-    graph = answer.get("graph")
-    guarded = []
-    if graph and f.intent.mode == "trace":
-        guarded = [
-            key
-            for edge in graph["edges"]
-            if edge["guards"]
-            for key in edge["evidence_ids"]
-            if not any(_covers(f, claim["evidence_ids"], key) for claim in answer["claims"])
-        ]
+    guarded = _unexplained(f, answer)
     if not f.highlights and not guarded:
         return
     # Only independently verified observations enter the answer. A model cannot set origin.
@@ -79,14 +100,19 @@ def supplement(f: Findings, answer: Data) -> None:
     priority = {item["text"]: weight for weight, item in f.highlights}
     candidates = []
     for index, item in enumerate(proof["claims"]):
-        matched = [key for key in guarded if _covers(f, item["evidence_ids"], key)]
+        matched = [
+            (keys, conditions)
+            for keys, conditions in guarded
+            if all(_covers(f, item["evidence_ids"], key) for key in keys)
+            and all(guard in item["text"] for guard in conditions)
+        ]
         weight = 10 if matched else priority.get(item["text"], 0)
-        if not weight or _discussed(f, item, answer["claims"]):
+        if not weight or (not matched and _discussed(f, item, answer["claims"])):
             continue
         if matched:
             guarded = [key for key in guarded if key not in matched]
         candidates.append((-weight, index, item))
-    limit = 5 if f.intent.mode == "plan" else 4
+    limit = 5 if f.intent.mode in {"plan", "impact"} else 4
     chosen = sorted(candidates)[: max(0, min(limit, 32 - len(answer["claims"])))]
     used = {ev["id"] for ev in answer["evidence"]}
     for _, _, item in sorted(chosen, key=lambda row: row[1]):

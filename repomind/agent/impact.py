@@ -288,21 +288,21 @@ def impact(f: Findings, node: Symbol) -> None:
             detail += ". "
         else:
             detail = ""
+        priority = 0
+        if group == "direct":
+            if edge.guards or "except " in detail or actor.path.rsplit("/", 1)[-1] == "__init__.py":
+                priority = 5
+            elif edge.type == "calls":
+                priority = 3
+        elif group == "transitive":
+            # Keep one path through a conditional caller even when many siblings share it.
+            priority = 4 if path[0].guards and len(groups[group]) == 1 else 2
         f.add(
             f"{route}. {detail}{reason}",
             ids,
             group=labels[group],
             kind="inference",
-            priority=(
-                5
-                if group == "direct"
-                and (edge.guards or "except " in detail or actor.path.endswith("/__init__.py"))
-                else 3
-                if group == "direct" and edge.type == "calls"
-                else 2
-                if group == "transitive"
-                else 0
-            ),
+            priority=priority,
         )
     if tests:
         for test in tests[:3]:

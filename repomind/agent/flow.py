@@ -47,7 +47,7 @@ def _receiver(owner: Symbol, ref: Unknown) -> Data | None:
 def boundary_priority(owner: Symbol, ref: Unknown) -> int:
     """Prefer a returned call or a selected implementation to incidental helper calls."""
     item = operation(owner, ref)
-    if _receiver(owner, ref):
+    if _receiver(owner, ref) and item and item["kind"] in {"assign", "return", "yield"}:
         return 6
     if (item and item["kind"] == "return") or ref.reason == "parameter" or feeds_result(owner, ref):
         return 5

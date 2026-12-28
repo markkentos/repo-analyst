@@ -22,7 +22,7 @@ CHUNKER_VERSION = "blocks-1"
 FILTER_VERSION = "public-text-1"
 PREPROCESS_VERSION = "identifiers-1"
 PROMPT_VERSION = "evidence-6"
-TOOL_VERSION = "readonly-5"
+TOOL_VERSION = "readonly-6"
 QWEN_REVISION = MODELS["encoder"]["revision"]
 EMBED_DIM = 1024
 
