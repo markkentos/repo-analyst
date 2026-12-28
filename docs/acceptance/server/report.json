@@ -1,0 +1,292 @@
+{
+  "below_two_percent": true,
+  "complete_counts": true,
+  "failures": 0,
+  "first": {
+    "max_ms": 232.866,
+    "median_ms": 55.539,
+    "missing": 0,
+    "n": 200,
+    "p95_ms": 102.254,
+    "passed": true,
+    "target_ms": 1000
+  },
+  "groups": {
+    "complex": {
+      "all": {
+        "max_ms": 1698.369,
+        "median_ms": 778.5105,
+        "n": 100,
+        "p95_ms": 1170.679
+      },
+      "answers": {
+        "answered": 100
+      },
+      "completed": 100,
+      "errors": {},
+      "failed": {
+        "max_ms": null,
+        "median_ms": null,
+        "n": 0,
+        "p95_ms": null
+      },
+      "generation": {
+        "extractive": 100
+      },
+      "model_only": {
+        "max_ms": null,
+        "median_ms": null,
+        "n": 0,
+        "p95_ms": null
+      },
+      "origin": {
+        "max_ms": null,
+        "median_ms": null,
+        "n": 0,
+        "p95_ms": null
+      },
+      "passed": true,
+      "queue": {
+        "max_ms": 958.277,
+        "median_ms": 336.568,
+        "n": 100,
+        "p95_ms": 614.145
+      },
+      "requested": 100,
+      "result_read": {
+        "max_ms": 70.866,
+        "median_ms": 26.5405,
+        "n": 100,
+        "p95_ms": 46.023
+      },
+      "server": {
+        "max_ms": 1490.375,
+        "median_ms": 510.67100000000005,
+        "n": 100,
+        "p95_ms": 815.599
+      },
+      "success": {
+        "max_ms": 1698.369,
+        "median_ms": 778.5105,
+        "n": 100,
+        "p95_ms": 1170.679
+      },
+      "target_ms": 45000,
+      "unreported_calls": 0,
+      "usage": {
+        "cached_tokens": 0,
+        "generations": 0,
+        "input_tokens": 0,
+        "microdollars": 0,
+        "output_tokens": 0,
+        "tools": 425
+      }
+    },
+    "direct": {
+      "all": {
+        "max_ms": 2032.574,
+        "median_ms": 772.7655,
+        "n": 100,
+        "p95_ms": 1134.818
+      },
+      "answers": {
+        "answered": 100
+      },
+      "completed": 100,
+      "errors": {},
+      "failed": {
+        "max_ms": null,
+        "median_ms": null,
+        "n": 0,
+        "p95_ms": null
+      },
+      "generation": {
+        "extractive": 100
+      },
+      "model_only": {
+        "max_ms": null,
+        "median_ms": null,
+        "n": 0,
+        "p95_ms": null
+      },
+      "origin": {
+        "max_ms": null,
+        "median_ms": null,
+        "n": 0,
+        "p95_ms": null
+      },
+      "passed": true,
+      "queue": {
+        "max_ms": 1481.215,
+        "median_ms": 382.92650000000003,
+        "n": 100,
+        "p95_ms": 635.263
+      },
+      "requested": 100,
+      "result_read": {
+        "max_ms": 73.783,
+        "median_ms": 26.268,
+        "n": 100,
+        "p95_ms": 46.815
+      },
+      "server": {
+        "max_ms": 1623.629,
+        "median_ms": 519.515,
+        "n": 100,
+        "p95_ms": 816.758
+      },
+      "success": {
+        "max_ms": 2032.574,
+        "median_ms": 772.7655,
+        "n": 100,
+        "p95_ms": 1134.818
+      },
+      "target_ms": 15000,
+      "unreported_calls": 0,
+      "usage": {
+        "cached_tokens": 0,
+        "generations": 0,
+        "input_tokens": 0,
+        "microdollars": 0,
+        "output_tokens": 0,
+        "tools": 200
+      }
+    },
+    "read": {
+      "all": {
+        "max_ms": 137.735,
+        "median_ms": 65.425,
+        "n": 100,
+        "p95_ms": 106.354
+      },
+      "answers": {},
+      "completed": 100,
+      "errors": {},
+      "failed": {
+        "max_ms": null,
+        "median_ms": null,
+        "n": 0,
+        "p95_ms": null
+      },
+      "generation": {},
+      "model_only": {
+        "max_ms": null,
+        "median_ms": null,
+        "n": 0,
+        "p95_ms": null
+      },
+      "origin": {
+        "max_ms": null,
+        "median_ms": null,
+        "n": 0,
+        "p95_ms": null
+      },
+      "passed": true,
+      "queue": {
+        "max_ms": null,
+        "median_ms": null,
+        "n": 0,
+        "p95_ms": null
+      },
+      "requested": 100,
+      "result_read": {
+        "max_ms": null,
+        "median_ms": null,
+        "n": 0,
+        "p95_ms": null
+      },
+      "server": {
+        "max_ms": null,
+        "median_ms": null,
+        "n": 0,
+        "p95_ms": null
+      },
+      "success": {
+        "max_ms": 137.735,
+        "median_ms": 65.425,
+        "n": 100,
+        "p95_ms": 106.354
+      },
+      "target_ms": 500,
+      "unreported_calls": 0,
+      "usage": {
+        "cached_tokens": 0,
+        "generations": 0,
+        "input_tokens": 0,
+        "microdollars": 0,
+        "output_tokens": 0,
+        "tools": 0
+      }
+    },
+    "search": {
+      "all": {
+        "max_ms": 213.666,
+        "median_ms": 151.52050000000003,
+        "n": 100,
+        "p95_ms": 200.309
+      },
+      "answers": {},
+      "completed": 100,
+      "errors": {},
+      "failed": {
+        "max_ms": null,
+        "median_ms": null,
+        "n": 0,
+        "p95_ms": null
+      },
+      "generation": {},
+      "model_only": {
+        "max_ms": null,
+        "median_ms": null,
+        "n": 0,
+        "p95_ms": null
+      },
+      "origin": {
+        "max_ms": null,
+        "median_ms": null,
+        "n": 0,
+        "p95_ms": null
+      },
+      "passed": true,
+      "queue": {
+        "max_ms": null,
+        "median_ms": null,
+        "n": 0,
+        "p95_ms": null
+      },
+      "requested": 100,
+      "result_read": {
+        "max_ms": null,
+        "median_ms": null,
+        "n": 0,
+        "p95_ms": null
+      },
+      "server": {
+        "max_ms": null,
+        "median_ms": null,
+        "n": 0,
+        "p95_ms": null
+      },
+      "success": {
+        "max_ms": 213.666,
+        "median_ms": 151.52050000000003,
+        "n": 100,
+        "p95_ms": 200.309
+      },
+      "target_ms": 2000,
+      "unreported_calls": 0,
+      "usage": {
+        "cached_tokens": 0,
+        "generations": 0,
+        "input_tokens": 0,
+        "microdollars": 0,
+        "output_tokens": 0,
+        "tools": 0
+      }
+    }
+  },
+  "interrupted": false,
+  "path": "extractive",
+  "samples": 400,
+  "technical_fraction": 0.0
+}

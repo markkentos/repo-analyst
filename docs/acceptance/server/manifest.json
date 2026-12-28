@@ -1,0 +1,100 @@
+{
+  "base": "7fff56f5172c48b6f3aedf17ee14ef5c2533dfd1",
+  "capabilities": {
+    "encoder": "features",
+    "external_generation": false,
+    "generator": "extractive",
+    "history": true,
+    "model": null,
+    "modes": [
+      "auto",
+      "ask",
+      "trace",
+      "impact",
+      "compare",
+      "plan"
+    ],
+    "test_runner": false
+  },
+  "commit": "62b38af7522e1304bc0e3ff0c09ae196d928eb60",
+  "complex": [
+    [
+      "trace",
+      "Как запрос проходит от WSGI-входа до обработчика маршрута? Укажи ранний выход."
+    ],
+    [
+      "impact",
+      "Which direct callers, imports and tests could a new required parameter of stream_with_context affect?"
+    ],
+    [
+      "plan",
+      "Предложи план добавления флага для подавления повторных сообщений в flash. Что нужно проверить?"
+    ],
+    [
+      "compare",
+      "Compare stream_with_context in the two versions. Which contexts are pushed and when?"
+    ]
+  ],
+  "concurrency": 5,
+  "direct": [
+    "Где определён Flask.dispatch_request и что он возвращает?",
+    "Which exception does Flask.raise_routing_exception raise outside debug mode?",
+    "Где функция jsonify получает провайдера JSON?",
+    "How does Flask.create_url_adapter bind a URL map for a request?",
+    "В какой метод передаёт управление Flask.__call__?"
+  ],
+  "dirty": false,
+  "groups": [
+    "read",
+    "search",
+    "direct",
+    "complex"
+  ],
+  "hardware": "Intel Core Ultra 5 125H, 32 GiB RAM, SSD, Windows, Docker Desktop Compose app with Nginx, Uvicorn, one answer worker and PG17 on the same host, feature hashing",
+  "index_version": "466daa69f617817bb195",
+  "limits": {
+    "archive_bytes": 52428800,
+    "archive_entries": 20000,
+    "corpus_tokens": 1000000,
+    "expanded_bytes": 209715200,
+    "file_bytes": 524288,
+    "generations": 5,
+    "github_requests": 100,
+    "graph_edges": 40,
+    "graph_nodes": 25,
+    "history_tokens": 1500,
+    "import_seconds": 600,
+    "imports": 3,
+    "input_tokens": 32000,
+    "max_files": 3000,
+    "output_tokens": 4000,
+    "parser_memory_mb": 384,
+    "parser_seconds": 8,
+    "requests_per_minute": 240,
+    "run_seconds": 60,
+    "runs": 20,
+    "service_per_minute": 2400,
+    "source_tokens": 10000,
+    "test_seconds": 60,
+    "tests": 3,
+    "tools": 8
+  },
+  "path": "extractive",
+  "planned": 400,
+  "platform": "Windows-11-10.0.26300-SP0",
+  "prompt_version": "evidence-5",
+  "python": "3.12.7",
+  "sha": "2c1b30d0503cfb064f1cb252e6614a06915a362a",
+  "started": "2026-12-28T11:40:13.617756+00:00",
+  "tool_version": "readonly-4",
+  "versions": {
+    "chunker": "blocks-1",
+    "encoder": "features-1",
+    "filter": "public-text-1",
+    "linker": "scopes-3",
+    "parser": "cpython-3.12/4",
+    "preprocess": "identifiers-1",
+    "revision": "1"
+  },
+  "visibility": "live"
+}
