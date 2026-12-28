@@ -158,6 +158,31 @@ def choose(tag):
     assert guard_labels(actions[1]["guards"]) == ["not (enabled and forward())"]
 
 
+def test_context_managers_keep_acquisition_order_without_quoting_the_body():
+    snippet = """\
+async def stream(app, request):
+    'with fake: yield None'
+    yield None
+    async with (
+        app as a,
+        request as r,
+    ):
+        yield r
+    del a.tmp
+    with closer():
+        return
+"""
+    node = parse("core.py", snippet, len(snippet.splitlines())).symbols[-1]
+    assert [(a["line"], a["end"], a["text"]) for a in node.meta["actions"]] == [
+        (3, 3, "yield None"),
+        (4, 6, "async with app as a, request as r"),
+        (8, 8, "yield r"),
+        (9, 9, "del a.tmp"),
+        (10, 10, "with closer()"),
+        (11, 11, "return"),
+    ]
+
+
 def test_control_metadata_is_bounded_and_keeps_scope():
     text = "def deep(a):\n" + "".join("    " * i + "if a:\n" for i in range(1, 7))
     text += "    " * 7 + "return a()\n"

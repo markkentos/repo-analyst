@@ -223,24 +223,27 @@ class Visitor(ast.NodeVisitor):
             nearest[0] = {**nearest[0], "outer_omitted": True}
         return nearest
 
-    def _action(self, node: ast.stmt | ast.expr, kind: str) -> None:
+    def _action(
+        self, node: ast.stmt | ast.expr, kind: str, *, header: str = "", end: int | None = None
+    ) -> None:
         """Record short executable statements separately from comments and docstrings."""
         if self.owner.kind not in {"method", "function"} or self.hidden:
             return
-        if last(node) - node.lineno > 5:
+        finish = end if end is not None else last(node)
+        if finish - node.lineno > 5:
             return
         items = self.owner.meta.setdefault("actions", [])
         if len(items) >= 128:
             self.owner.meta["actions_truncated"] = True
             return
-        text = render(node, 225)
+        text = header or render(node, 225)
         if len(text) > 224 or "\n" in text:
             return
         items.append(
             {
                 "kind": kind,
                 "line": node.lineno,
-                "end": last(node),
+                "end": finish,
                 "text": text,
                 "guards": self._guards(),
             }
@@ -371,6 +374,17 @@ class Visitor(ast.NodeVisitor):
             self._use(node, "imports", name=target, reason="wildcard" if item.name == "*" else "")
 
     def visit_With(self, node: ast.With | ast.AsyncWith) -> None:
+        # Preserve acquisition order, including multiple context managers in one statement.
+        # A header does not include the body or imply that a manager was entered at runtime.
+        if len(node.items) <= 8:
+            prefix = "async with " if isinstance(node, ast.AsyncWith) else "with "
+            final = node.items[-1]
+            self._action(
+                node,
+                "with",
+                header=prefix + ", ".join(render(item, 225) for item in node.items),
+                end=last(final.optional_vars or final.context_expr),
+            )
         for item in node.items:
             ctx = item.context_expr
             self.visit(ctx)
@@ -442,6 +456,10 @@ class Visitor(ast.NodeVisitor):
 
     def visit_Assert(self, node: ast.Assert) -> None:
         self._action(node, "assert")
+        self.generic_visit(node)
+
+    def visit_Delete(self, node: ast.Delete) -> None:
+        self._action(node, "delete")
         self.generic_visit(node)
 
     def visit_NamedExpr(self, node: ast.NamedExpr) -> None:
