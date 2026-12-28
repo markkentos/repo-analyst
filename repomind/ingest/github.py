@@ -132,6 +132,7 @@ class GitHub:
         self.check = check
         self.deadline = deadline or (time.monotonic() + config.limits.import_seconds)
         self.requests = 0
+        self.transfer_ms = 0.0
 
     @measured("github", "read")
     def _read(
@@ -159,14 +160,14 @@ class GitHub:
             if token := self.config.github_token:
                 headers["Authorization"] = "Bearer " + token.get_secret_value()
         for attempt in range(1, 4):
+            if self.requests >= self.config.limits.github_requests:
+                raise import_limit("github_requests")
             if self.check:
                 self.check()
-            self.requests += 1
-            if self.requests > self.config.limits.github_requests:
-                raise import_limit("github_requests")
             left = self.deadline - time.monotonic()
             if left <= 0:
                 raise timed_out()
+            self.requests += 1
             started = time.monotonic()
             status = None
             retry_after = None
@@ -214,6 +215,8 @@ class GitHub:
                 raise
             finally:
                 # Record the whole transfer, including DNS and a failed body read after headers.
+                elapsed = (time.monotonic() - started) * 1000
+                self.transfer_ms += elapsed
                 log.info(
                     "github.read",
                     extra={
@@ -224,7 +227,7 @@ class GitHub:
                         "http_status": status,
                         "code": code,
                         "retry_after": retry_after,
-                        "duration_ms": round((time.monotonic() - started) * 1000, 3),
+                        "duration_ms": round(elapsed, 3),
                     },
                 )
             delay = retry_after or (0.25 * 2 ** (attempt - 1) + random.uniform(0, 0.15))

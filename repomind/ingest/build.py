@@ -126,7 +126,14 @@ class Builder:
             self.report("embed", done=len(vectors), total=len(unique), reused=counters["reused"])
         return vectors
 
-    def build(self, entries: Iterable[Entry], scope: str, tree_complete: bool = True) -> Build:
+    def build(
+        self,
+        entries: Iterable[Entry],
+        scope: str,
+        tree_complete: bool = True,
+        *,
+        lazy_reads: Callable[[], dict[str, int]] | None = None,
+    ) -> Build:
         with self.stage("filter") as counters:
             docs, cov = filter_entries(
                 entries,
@@ -137,6 +144,8 @@ class Builder:
                     "filter", done=c.entries, admitted=c.admitted, skipped=len(c.skips)
                 ),
             )
+            if lazy_reads:
+                counters.update(lazy_reads())
             counters.update(
                 entries=cov.entries,
                 admitted=len(docs),

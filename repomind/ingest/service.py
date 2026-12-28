@@ -18,7 +18,9 @@ from repomind.store.schema import Job, Repository, Snapshot
 
 
 def github_for_task(settings: Settings, task: Task) -> GitHub:
-    return GitHub(settings, check=task.check, deadline=time.monotonic() + task.remaining())
+    return GitHub(
+        settings, check=task.reserve_github_read, deadline=time.monotonic() + task.remaining()
+    )
 
 
 def resolve_import(task: Task, github: GitHub) -> None:
@@ -34,7 +36,13 @@ def resolve_import(task: Task, github: GitHub) -> None:
         )
         job.snapshot_id = snapshot.id
         job.last_stage = "resolve"
-        job.counters = {"sha": revision.sha, "repo": revision.project.name, "duration_ms": elapsed}
+        requests = job.payload.get("github_requests", github.requests)
+        job.counters = {
+            "sha": revision.sha,
+            "repo": revision.project.name,
+            "duration_ms": elapsed,
+            "requests": requests,
+        }
         emit(session, job, "progress", stage="resolve", complete=True, **job.counters)
         if snapshot.status in PUBLISHED:
             job.stage = "publish"
@@ -50,9 +58,7 @@ def resolve_import(task: Task, github: GitHub) -> None:
                 request_id=job.request_id,
                 deadline=job.deadline,
                 snapshot_id=snapshot.id,
-                payload={
-                    "resolve": {"duration_ms": elapsed, "requests": github.requests, "warnings": 0}
-                },
+                payload={"resolve": {"duration_ms": elapsed, "requests": requests, "warnings": 0}},
             )
         else:
             existing = session.scalar(
@@ -93,8 +99,20 @@ def build_import(
     builder.progress = task.progress
     with builder.stage("acquire") as info:
         entries, complete = github.acquire(revision, scope)
-        info.update(requests=github.requests)
-    result = builder.build(entries, scope, complete)
+        acquired = github.requests
+        info.update(
+            requests=acquired, previous_requests=task.lease.payload.get("github_requests", 0)
+        )
+    # A fallback tree and its eligible blobs are fetched as the filter consumes entries.
+    before = 0.0 if complete else github.transfer_ms
+
+    def lazy_reads() -> dict[str, int]:
+        return {
+            "requests": github.requests - acquired,
+            "transfer_ms": round(github.transfer_ms - before),
+        }
+
+    result = builder.build(entries, scope, complete, lazy_reads=None if complete else lazy_reads)
     task.progress("publish")
     with task.db.transaction(write=True) as session:
         job = owned(session, task.lease)

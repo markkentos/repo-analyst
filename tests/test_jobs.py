@@ -10,12 +10,13 @@ from sqlalchemy import func, select
 from repomind.errors import Problem
 from repomind.ingest.content import Entry
 from repomind.ingest.github import Project, Revision
-from repomind.ingest.service import build_import, resolve_import
+from repomind.ingest.service import build_import, github_for_task, resolve_import
 from repomind.jobs import LostLease, Task, cancel, claim, enqueue, finish, owned
 from repomind.search.encoders import FeatureEncoder
 from repomind.store.blobs import storage
 from repomind.store.schema import Access, Event, Guest, Job, Snapshot, SourceFile, now, uid
 from tests.fakes import SHA
+from tests.test_upstream import REV, tree_reader
 
 
 class Source:
@@ -52,6 +53,62 @@ def expire(db, lease):
     with db.transaction(write=True) as session:
         job = session.get(Job, lease.id)
         job.lease_until = now() - timedelta(seconds=1)
+
+
+def test_lazy_subtree_reads_are_reported_and_capped_across_leases(db):
+    class Resolve:
+        requests = 2
+
+        def resolve(self, url, ref):
+            return REV
+
+    job = queue(db)
+    with db.transaction(write=True) as session:
+        row = session.get(Job, job.id)
+        row.payload = {**row.payload, "scope": "lib/src"}
+    resolve_import(Task(db, claim(db)), Resolve())
+    first = claim(db, ("build",))
+    Task(db, first).reserve_github_read()
+    expire(db, first)
+    with pytest.raises(LostLease):
+        Task(db, first).reserve_github_read()
+    # 2 resolution reads, one before lease loss, two for the initial archive
+    # and five to traverse the subtree and read one eligible file.
+    db.settings.limits = db.settings.limits.model_copy(update={"github_requests": 10})
+    task = Task(db, claim(db, ("build",)))
+    client = tree_reader()
+    client.check = task.reserve_github_read
+    build_import(task, client, storage(db.settings))
+    with db.transaction() as session:
+        snap = session.get(Snapshot, session.get(Job, job.id).snapshot_id)
+        stages = snap.manifest["stages"]
+        assert snap.status == "partial"
+        assert stages["resolve"]["requests"] == 2
+        assert stages["acquire"]["requests"] == 2
+        assert stages["acquire"]["previous_requests"] == 1
+        assert stages["filter"]["requests"] == 5
+        assert 0 <= stages["filter"]["transfer_ms"] <= stages["filter"]["duration_ms"] + 1
+        assert session.get(Job, task.lease.id).payload["github_requests"] == 8
+        done = list(session.scalars(select(Event).where(Event.job_id == job.id)))
+        assert any(e.data.get("stage") == "filter" and e.data.get("requests") == 5 for e in done)
+
+
+def test_exhausted_source_budget_prevents_the_next_attempt_after_recovery(db):
+    db.settings.limits = db.settings.limits.model_copy(update={"github_requests": 2})
+    job = queue(db)
+    first = claim(db)
+    Task(db, first).reserve_github_read()
+    expire(db, first)
+    task = Task(db, claim(db))
+    reader = github_for_task(db.settings, task)
+    reader.transport = tree_reader().transport
+    with pytest.raises(Problem, match="IMPORT_LIMIT_EXCEEDED") as err:
+        reader.acquire(REV, "lib/src")
+    assert err.value.details == {"limit": "github_requests"}
+    assert reader.requests == 1
+    with db.transaction() as session:
+        assert session.get(Job, job.id).payload["github_requests"] == 2
+        assert not session.scalar(select(func.count()).select_from(Snapshot))
 
 
 def test_one_live_lease_and_recovery(db):

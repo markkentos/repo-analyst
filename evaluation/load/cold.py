@@ -72,8 +72,12 @@ async def sample(runtime: Runtime, example: Example, index: int) -> Data:
                 chunks=source["chunks"],
                 status=source["status"],
                 index_version=source["index_version"],
-                external_ms=sum(stages[k]["duration_ms"] for k in ("resolve", "acquire")),
-                github_requests=sum(stages[k]["requests"] for k in ("resolve", "acquire")),
+                external_ms=sum(stages[k]["duration_ms"] for k in ("resolve", "acquire"))
+                + stages["filter"].get("transfer_ms", 0),
+                github_requests=sum(
+                    stages[k].get("requests", 0) for k in ("resolve", "acquire", "filter")
+                )
+                + stages["acquire"].get("previous_requests", 0),
                 stages_ms={
                     stage: v["duration_ms"] for stage, v in stages.items() if "duration_ms" in v
                 },

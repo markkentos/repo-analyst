@@ -14,7 +14,7 @@ from typing import Any
 from sqlalchemy import and_, or_, select, update
 from sqlalchemy.orm import Session
 
-from repomind.errors import Problem, expired, not_found, timed_out
+from repomind.errors import Problem, expired, import_limit, not_found, timed_out
 from repomind.store.db import Database
 from repomind.store.schema import (
     Access,
@@ -354,17 +354,31 @@ class Task:
         self.last_report = 0.0
         self.last_stage = ""
 
-    def check(self) -> None:
+    def _active(self, session: Session, *, lock: bool) -> Job:
         if self.remaining() <= 0:
             raise timed_out()
         if self.stopped.is_set():
             raise LostLease
+        job = owned(session, self.lease, lock=lock)
+        if self.lease.session_id:
+            user = session.get(Guest, self.lease.session_id)
+            if not user or user.expires_at <= now() or user.revoked_at is not None:
+                raise expired()
+        return job
+
+    def check(self) -> None:
         with self.db.transaction() as session:
-            owned(session, self.lease, lock=False)
-            if self.lease.session_id:
-                user = session.get(Guest, self.lease.session_id)
-                if not user or user.expires_at <= now() or user.revoked_at is not None:
-                    raise expired()
+            self._active(session, lock=False)
+
+    def reserve_github_read(self) -> None:
+        """A new lease or a switch from resolution to a shared build must not reset the cap."""
+        with self.db.transaction(write=True) as session:
+            job = self._active(session, lock=True)
+            previous = job.payload.get("resolve", {}).get("requests", 0)
+            used = job.payload.get("github_requests", 0)
+            if previous + used >= self.db.settings.limits.github_requests:
+                raise import_limit("github_requests")
+            job.payload = {**job.payload, "github_requests": used + 1}
 
     def remaining(self) -> float:
         return max(0, (self.lease.deadline - now()).total_seconds())
