@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-WyXMPoV1RwmU/rUz8j94QIeVgRUmF4Nsk0kpRmqd/Ys='; style-src 'sha256-tmgzWBbn/AfLPMRfb7C8l2zmGeIEH4vkJaEzkyeUXp8='; base-uri 'none'; form-action 'none'">
+  <title>Как Flask выбирает обработчик · RepoMind</title>
+  <style>:root {
+  --ink: #132d29;
+  --quiet: #536961;
+  --green: #075846;
+  --mint: #e4f4eb;
+  --border: #d7e3db;
+  --paper: #f7faf7;
+  --mono: "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+  color: var(--ink);
+  background: var(--paper);
+  font: 16px/1.5 "Segoe UI", -apple-system, system-ui, sans-serif;
+}
+* { box-sizing: border-box }
+body, h1, h2, p, ol { margin: 0 }
+a { color: var(--green); text-underline-offset: 3px }
+a:focus-visible, summary:focus-visible, button:focus-visible, .code:focus-visible { outline: 3px solid #23af86; outline-offset: 3px }
+[hidden] { display: none !important }
+button, summary { cursor: pointer; font: inherit }
+.wrap { width: min(1280px, 94%); margin: 0 auto }
+header { background: white; border-bottom: 1px solid var(--border) }
+.bar, .brand, .version, .meta, .file, .source, footer, .links, .calls a, li h2 { display: flex; align-items: center }
+.bar { min-height: 70px; gap: 20px }
+.brand { font-size: 21px; font-weight: 720; gap: 10px; letter-spacing: -.8px }
+.brand svg { width: 35px; height: auto }
+.project { border-left: 1px solid var(--border); padding-left: 20px; font-weight: 560 }
+.project b { padding: 3px 6px; background: var(--paper); color: var(--green); font: 13px var(--mono); margin-left: 5px }
+.flag { margin-left: auto; padding: 5px 11px; border-radius: 6px; color: var(--green); font-size: 14px; font-weight: 600; background: var(--mint) }
+.meta { margin: 38px 0 11px; flex-wrap: wrap; gap: 0 12px; color: var(--green); font-size: 14px; font-weight: 600 }
+h1 { max-width: 1030px; font-weight: 650; font-size: clamp(26px, 2.45vw, 37px); letter-spacing: -.032em; line-height: 1.17; text-wrap: balance }
+.version { color: var(--quiet); font-size: 14px; flex-wrap: wrap; gap: 5px 20px; margin: 18px 0 28px }
+.version a, code, pre { font-family: var(--mono) }
+.version a { font-size: 13px; overflow-wrap: anywhere }
+.layout { display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); gap: 26px; align-items: start }
+.left, .reader { border: 1px solid var(--border); border-radius: 16px; background: white; overflow: hidden }
+ol { padding: 0; list-style: none }
+li { padding: 20px 24px; border-bottom: 1px solid var(--border) }
+li.current { background: #f1faf3; box-shadow: inset 4px 0 #0c8764 }
+h2 { font-size: 18px; letter-spacing: -.25px; line-height: 1.3; font-weight: 650 }
+li h2 { gap: 12px }
+li h2 span { color: var(--green); font: 600 14px var(--mono) }
+li p, .limit p, .follow p { margin-top: 7px; overflow-wrap: anywhere }
+.links { flex-wrap: wrap; gap: 7px; margin-top: 12px }
+.lines { border-radius: 6px; background: #eaf5ee; padding: 6px 9px; font: 13px var(--mono); text-decoration: none }
+.lines:hover, .calls a:hover { background: #d2eeda }
+.lines[aria-current] { color: white; background: var(--green) }
+.limit, .follow { padding: 21px 24px }
+.limit { background: #f5f8f6; color: #35564a }
+.follow { border-top: 1px solid var(--border) }
+.follow h2 { margin-bottom: 14px }
+.follow strong { font-size: 14px; color: #805100 }
+aside { min-width: 0 }
+.reader { scroll-margin-block: 10px; outline: none }
+.clip { scroll-margin-block: 10px }
+.clip + .clip { border-top: 1px solid var(--border) }
+.file, .source { padding: 14px 20px; justify-content: space-between; gap: 6px; font-size: 14px; color: var(--quiet) }
+.file { font-family: var(--mono); color: var(--ink) }
+.file span { color: var(--quiet) }
+.source a { font-weight: 600; text-decoration: none }
+.source a:hover { text-decoration: underline }
+.code { overflow: auto; max-height: 50vh; padding: 15px 0; color: #edfbf8; background: #112d2a; font: 14px/1.78 var(--mono); tab-size: 4 }
+.code div { display: grid; grid-template-columns: 58px 1fr; min-width: min-content; padding-right: 20px; border-left: 3px solid transparent }
+.code div::before { content: attr(data-line); text-align: right; padding-right: 14px; color: #94b5af; user-select: none }
+.code code { white-space: pre }
+.code .hot { background: #244b3e; border-color: #baf286 }
+.code .hot::before { color: #cbfea0 }
+.keyword { color: #ecbcfe }
+.string { color: #ffda92 }
+.method { color: #baf286 }
+.comment { color: #a0bcb2 }
+.graph { border-top: 1px solid var(--border); padding: 16px 20px }
+summary { font-weight: 600; color: var(--green); width: fit-content }
+summary::marker { font-size: 11px }
+.calls { margin: 13px -6px 9px }
+.calls a { text-decoration: none; line-height: 1.38; padding: 7px 8px; border-radius: 6px; justify-content: space-between; font: 13px/1.4 var(--mono); gap: 8px; color: var(--ink); overflow-wrap: anywhere }
+.calls a[aria-current] { background: var(--mint); box-shadow: inset 3px 0 #0c8764 }
+.calls i { font: 17px/1 sans-serif; color: var(--green) }
+.calls small { color: var(--quiet); font-size: 12px; white-space: nowrap; flex: none }
+.calls em { font-style: normal; text-decoration: underline dashed #0d896b; text-underline-offset: 4px }
+.graph p { font-size: 14px; color: var(--quiet) }
+.back { text-align: left; padding: 12px 15px; border: 0; color: var(--green); background: var(--mint); width: 100%; font-weight: 600 }
+footer { align-items: flex-start; justify-content: space-between; gap: 14px; margin: 38px 0; padding: 25px 0; color: var(--quiet); font-size: 14px; border-top: 1px solid var(--border) }
+footer a { flex-shrink: 0 }
+footer details { max-width: 840px }
+footer pre, footer p { margin-top: 12px; white-space: pre-wrap; overflow-wrap: anywhere }
+@media (min-width: 941px) {
+  .active aside { position: sticky; top: 14px }
+  .active .reader { max-height: calc(100vh - 28px); overflow: auto; scrollbar-color: #cad9d2 transparent; scrollbar-width: thin }
+  .back { display: none }
+}
+@media (max-width: 940px) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 16px }
+  .wrap { max-width: 730px }
+  footer { flex-direction: column }
+  .meta { margin-top: 26px }
+}
+@media (max-width: 590px) {
+  :root { font-size: 15px }
+  .wrap { width: calc(100% - 28px) }
+  .bar { flex-wrap: wrap; gap: 7px; padding: 11px 0; min-height: 0 }
+  .brand { font-size: 19px; gap: 7px }
+  .brand svg { width: 29px }
+  .project { order: 2; width: 100%; font-size: 14px; padding: 0; border: 0 }
+  .flag { font-size: 12px; padding: 4px 7px }
+  .meta { gap: 0 7px; font-size: 12px; margin-top: 22px }
+  .version { gap: 3px 10px; font-size: 13px; margin: 12px 0 21px }
+  .version a { font-size: 12px; margin-bottom: 4px }
+  h1 { font-size: 24px; line-height: 1.22 }
+  h2 { font-size: 17px }
+  li, .limit, .follow, .file, .source, .graph { padding: 16px }
+  .lines { font-size: 12px; padding: 9px 7px }
+  .code { font-size: 12px; line-height: 1.65 }
+  .code div { grid-template-columns: 46px minmax(0, 1fr); min-width: 0; padding-right: 10px }
+  .code code { white-space: pre-wrap; overflow-wrap: anywhere; padding-left: 1ch; text-indent: -1ch }
+  .code div::before { padding-right: 8px }
+  .calls a { font-size: 12px; padding: 10px 6px }
+}
+@media print {
+  .layout { display: block }
+  .clip[hidden] { display: block !important }
+  .clip, li { break-inside: avoid }
+  .code { color: black; font-size: 10px; max-height: none; overflow: visible }
+  .code span { color: black }
+  aside { position: static !important }
+  .reader { max-height: none !important; overflow: visible !important }
+  .back { display: none }
+}
+</style>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <div class="brand"><svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40">
+  <rect x="1" y="1" width="38" height="38" rx="11" fill="#075846"/>
+  <g fill="none" stroke="#f4fff9" stroke-width="2.6" stroke-linecap="round">
+    <path d="M12 12v15m0-4c0-7 12-1 12-9"/>
+    <circle cx="12" cy="11.5" r="2.8" fill="#075846"/>
+    <circle cx="12" cy="27.5" r="2.8" fill="#075846"/>
+    <circle cx="24.5" cy="12.5" r="4.3" fill="#075846" stroke="#baf286"/>
+    <path d="m22 23 6 6" stroke="#baf286" stroke-width="3.2"/>
+  </g>
+</svg>
+ RepoMind</div>
+      <span class="project">pallets/flask <b>3.1.2</b></span>
+      <span class="flag">Сохранённый разбор</span>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="meta">Цепочка вызовов <span>·</span> Статический анализ <span>·</span> Без генератора</div>
+    <h1>Как входящий HTTP-запрос доходит до обработчика маршрута во Flask? Всегда ли будет вызвана функция приложения?</h1>
+    <div class="version">
+      <a href="https://github.com/pallets/flask/tree/2c1b30d0503cfb064f1cb252e6614a06915a362a" target="_blank" rel="noopener noreferrer">2c1b30d0503cfb064f1cb252e6614a06915a362a</a>
+      <span>В индексе 184 файлов</span>
+      <span>Разобрано через AST ‒ 79</span>
+      <span>Исключено ‒ 50</span>
+    </div>
+    <div class="layout">
+      <div class="left">
+        <ol><li><h2><span>01</span>Условие вызова</h2><p>Обработчик маршрута вызывается не при каждом запросе. Flask переходит к dispatch_request, только если preprocess_request вернул None. Готовый ответ от before_request пропускает этот шаг.</p><div class="links"><a class="lines" href="#L913-920">app.py 913–920</a><a class="lines" href="#L1288-1296">app.py 1288–1296</a></div></li><li><h2><span>02</span>Вход</h2><p>WSGI-сервер обращается к экземпляру Flask. Метод __call__ передаёт управление wsgi_app, где создаётся и активируется контекст запроса, затем выполняется full_dispatch_request.</p><div class="links"><a class="lines" href="#L1529-1536">app.py 1529–1536</a><a class="lines" href="#L1506-1513">app.py 1506–1513</a></div></li><li><h2><span>03</span>Альтернативы</h2><p>Внутри dispatch_request сначала проверяется ошибка маршрутизации. Для OPTIONS при включённом provide_automatic_options возвращается автоматический ответ.</p><div class="links"><a class="lines" href="#L889-900">app.py 889–900</a></div></li><li><h2><span>04</span>Динамический выбор</h2><p>На обычном пути Flask выбирает функцию из view_functions по rule.endpoint, оборачивает её через ensure_sync и передаёт аргументы маршрута.</p><div class="links"><a class="lines" href="#L901-902">app.py 901–902</a></div></li><li><h2><span>05</span>Завершение</h2><p>Результат попадает в finalize_request. Там make_response формирует ответ, затем process_response выполняет постобработку.</p><div class="links"><a class="lines" href="#L913-920">app.py 913–920</a><a class="lines" href="#L939-943">app.py 939–943</a></div></li></ol>
+        <div class="limit"><strong>Что зависит от приложения</strong><p>Конкретную функцию определяет регистрация маршрутов приложения. Для проверки URL нужны его правила и view_functions.</p></div>
+        <section class="follow">
+          <h2>А какой обработчик запустится на /orders в моём приложении?</h2>
+          <strong>Недостаточно данных</strong>
+          <p>Нужны правила маршрутизации и зарегистрированные обработчики вашего приложения. Откройте снимок с кодом регистрации. Укажите HTTP-метод.</p>
+        </section>
+      </div>
+      <aside aria-label="Свидетельства в коде">
+        <div class="reader" id="reader" tabindex="-1">
+          <div class="clips"><section class="clip" id="L913-920" aria-label="Строки 913–920"><div class="file"><b>src/flask/app.py</b> <span>#01</span></div><div class="code" tabindex="0"><div data-line="913"><code>        <span class="keyword">try</span>:</code></div>
+<div data-line="914"><code>            request_started.<span class="method">send</span>(self, _async_wrapper=self.ensure_sync)</code></div>
+<div data-line="915"><code>            rv = self.<span class="method">preprocess_request</span>()</code></div>
+<div data-line="916"><code>            <span class="keyword">if</span> rv <span class="keyword">is</span> <span class="keyword">None</span>:</code></div>
+<div data-line="917"><code>                rv = self.<span class="method">dispatch_request</span>()</code></div>
+<div data-line="918"><code>        <span class="keyword">except</span> Exception <span class="keyword">as</span> e:</code></div>
+<div data-line="919"><code>            rv = self.<span class="method">handle_user_exception</span>(e)</code></div>
+<div data-line="920"><code>        <span class="keyword">return</span> self.<span class="method">finalize_request</span>(rv)</code></div></div><div class="source"><span>Строки 913–920</span><a href="https://github.com/pallets/flask/blob/2c1b30d0503cfb064f1cb252e6614a06915a362a/src/flask/app.py#L913-L920" rel="noopener noreferrer" target="_blank">На GitHub ↗</a></div></section><section class="clip" id="L1288-1296" aria-label="Строки 1288–1296"><div class="file"><b>src/flask/app.py</b> <span>#02</span></div><div class="code" tabindex="0"><div data-line="1288"><code>        <span class="keyword">for</span> name <span class="keyword">in</span> names:</code></div>
+<div data-line="1289"><code>            <span class="keyword">if</span> name <span class="keyword">in</span> self.before_request_funcs:</code></div>
+<div data-line="1290"><code>                <span class="keyword">for</span> before_func <span class="keyword">in</span> self.before_request_funcs[name]:</code></div>
+<div data-line="1291"><code>                    rv = self.<span class="method">ensure_sync</span>(before_func)()</code></div>
+<div data-line="1292"><code></code></div>
+<div data-line="1293"><code>                    <span class="keyword">if</span> rv <span class="keyword">is</span> <span class="keyword">not</span> <span class="keyword">None</span>:</code></div>
+<div data-line="1294"><code>                        <span class="keyword">return</span> rv  <span class="comment"># type: ignore[no-any-return]</span></code></div>
+<div data-line="1295"><code></code></div>
+<div data-line="1296"><code>        <span class="keyword">return</span> <span class="keyword">None</span></code></div></div><div class="source"><span>Строки 1288–1296</span><a href="https://github.com/pallets/flask/blob/2c1b30d0503cfb064f1cb252e6614a06915a362a/src/flask/app.py#L1288-L1296" rel="noopener noreferrer" target="_blank">На GitHub ↗</a></div></section><section class="clip" id="L1529-1536" aria-label="Строки 1529–1536"><div class="file"><b>src/flask/app.py</b> <span>#03</span></div><div class="code" tabindex="0"><div data-line="1529"><code>    <span class="keyword">def</span> <span class="method">__call__</span>(</code></div>
+<div data-line="1530"><code>        self, environ: WSGIEnvironment, start_response: StartResponse</code></div>
+<div data-line="1531"><code>    ) -&gt; cabc.Iterable[bytes]:</code></div>
+<div data-line="1532"><code>        <span class="string">&quot;&quot;</span>&quot;The WSGI server calls the Flask application object <span class="keyword">as</span> the</code></div>
+<div data-line="1533"><code>        WSGI application. This calls :meth:`wsgi_app`, which can be</code></div>
+<div data-line="1534"><code>        wrapped to apply middleware.</code></div>
+<div data-line="1535"><code>        <span class="string">&quot;&quot;</span>&quot;</code></div>
+<div data-line="1536"><code>        <span class="keyword">return</span> self.<span class="method">wsgi_app</span>(environ, start_response)</code></div></div><div class="source"><span>Строки 1529–1536</span><a href="https://github.com/pallets/flask/blob/2c1b30d0503cfb064f1cb252e6614a06915a362a/src/flask/app.py#L1529-L1536" rel="noopener noreferrer" target="_blank">На GitHub ↗</a></div></section><section class="clip" id="L1506-1513" aria-label="Строки 1506–1513"><div class="file"><b>src/flask/app.py</b> <span>#04</span></div><div class="code" tabindex="0"><div data-line="1506"><code>        ctx = self.<span class="method">request_context</span>(environ)</code></div>
+<div data-line="1507"><code>        error: BaseException | <span class="keyword">None</span> = <span class="keyword">None</span></code></div>
+<div data-line="1508"><code>        <span class="keyword">try</span>:</code></div>
+<div data-line="1509"><code>            <span class="keyword">try</span>:</code></div>
+<div data-line="1510"><code>                ctx.<span class="method">push</span>()</code></div>
+<div data-line="1511"><code>                response = self.<span class="method">full_dispatch_request</span>()</code></div>
+<div data-line="1512"><code>            <span class="keyword">except</span> Exception <span class="keyword">as</span> e:</code></div>
+<div data-line="1513"><code>                error = e</code></div></div><div class="source"><span>Строки 1506–1513</span><a href="https://github.com/pallets/flask/blob/2c1b30d0503cfb064f1cb252e6614a06915a362a/src/flask/app.py#L1506-L1513" rel="noopener noreferrer" target="_blank">На GitHub ↗</a></div></section><section class="clip" id="L889-900" aria-label="Строки 889–900"><div class="file"><b>src/flask/app.py</b> <span>#05</span></div><div class="code" tabindex="0"><div data-line="889"><code>        req = request_ctx.request</code></div>
+<div data-line="890"><code>        <span class="keyword">if</span> req.routing_exception <span class="keyword">is</span> <span class="keyword">not</span> <span class="keyword">None</span>:</code></div>
+<div data-line="891"><code>            self.<span class="method">raise_routing_exception</span>(req)</code></div>
+<div data-line="892"><code>        rule: Rule = req.url_rule  <span class="comment"># type: ignore[assignment]</span></code></div>
+<div data-line="893"><code>        <span class="comment"># if we provide automatic options for this URL and the</span></code></div>
+<div data-line="894"><code>        <span class="comment"># request came with the OPTIONS method, reply automatically</span></code></div>
+<div data-line="895"><code>        <span class="keyword">if</span> (</code></div>
+<div data-line="896"><code>            <span class="method">getattr</span>(rule, <span class="string">&quot;provide_automatic_options&quot;</span>, <span class="keyword">False</span>)</code></div>
+<div data-line="897"><code>            <span class="keyword">and</span> req.method == <span class="string">&quot;OPTIONS&quot;</span></code></div>
+<div data-line="898"><code>        ):</code></div>
+<div data-line="899"><code>            <span class="keyword">return</span> self.<span class="method">make_default_options_response</span>()</code></div>
+<div data-line="900"><code>        <span class="comment"># otherwise dispatch to the handler for that endpoint</span></code></div></div><div class="source"><span>Строки 889–900</span><a href="https://github.com/pallets/flask/blob/2c1b30d0503cfb064f1cb252e6614a06915a362a/src/flask/app.py#L889-L900" rel="noopener noreferrer" target="_blank">На GitHub ↗</a></div></section><section class="clip" id="L901-902" aria-label="Строки 901–902"><div class="file"><b>src/flask/app.py</b> <span>#06</span></div><div class="code" tabindex="0"><div data-line="901"><code>        view_args: dict[str, t.Any] = req.view_args  <span class="comment"># type: ignore[assignment]</span></code></div>
+<div data-line="902"><code>        <span class="keyword">return</span> self.<span class="method">ensure_sync</span>(self.view_functions[rule.endpoint])(**view_args)  <span class="comment"># type: ignore[no-any-return]</span></code></div></div><div class="source"><span>Строки 901–902</span><a href="https://github.com/pallets/flask/blob/2c1b30d0503cfb064f1cb252e6614a06915a362a/src/flask/app.py#L901-L902" rel="noopener noreferrer" target="_blank">На GitHub ↗</a></div></section><section class="clip" id="L939-943" aria-label="Строки 939–943"><div class="file"><b>src/flask/app.py</b> <span>#07</span></div><div class="code" tabindex="0"><div data-line="939"><code>        response = self.<span class="method">make_response</span>(rv)</code></div>
+<div data-line="940"><code>        <span class="keyword">try</span>:</code></div>
+<div data-line="941"><code>            response = self.<span class="method">process_response</span>(response)</code></div>
+<div data-line="942"><code>            request_finished.<span class="method">send</span>(</code></div>
+<div data-line="943"><code>                self, _async_wrapper=self.ensure_sync, response=response</code></div></div><div class="source"><span>Строки 939–943</span><a href="https://github.com/pallets/flask/blob/2c1b30d0503cfb064f1cb252e6614a06915a362a/src/flask/app.py#L939-L943" rel="noopener noreferrer" target="_blank">На GitHub ↗</a></div></section></div>
+          <button type="button" class="back" hidden>↑ К выбранной ссылке</button>
+          <details class="graph" open>
+            <summary>Места вызовов</summary>
+            <div class="calls"><a href="#L1529-1536" data-start="1536" data-end="1536"><span>__call__ <i>→</i> wsgi_app</span><small>1536</small></a><a href="#L1506-1513" data-start="1511" data-end="1511"><span>wsgi_app <i>→</i> full_dispatch_request</span><small>1511</small></a><a href="#L913-920" data-start="915" data-end="915"><span>full_dispatch_request <i>→</i> preprocess_request</span><small>915</small></a><a href="#L913-920" data-start="916" data-end="917"><span>full_dispatch_request <i>→</i> dispatch_request</span><small>916</small></a><a href="#L889-900" data-start="890" data-end="891"><span>dispatch_request <i>→</i> raise_routing_exception</span><small>890</small></a><a href="#L889-900" data-start="895" data-end="899"><span>dispatch_request <i>→</i> make_default_options_response</span><small>895</small></a><a href="#L913-920" data-start="920" data-end="920"><span>full_dispatch_request <i>→</i> finalize_request</span><small>920</small></a><a href="#L939-943" data-start="939" data-end="939"><span>finalize_request <i>→</i> make_response</span><small>939</small></a><a href="#L939-943" data-start="941" data-end="941"><span>finalize_request <i>→</i> process_response</span><small>941</small></a><a href="#L901-902" data-start="902" data-end="902"><span>dispatch_request <i>→</i> <em>self.ensure_sync(self.view_functions[rule.endpoint])</em></span><small>902</small></a></div>
+            <p>Выберите переход, чтобы найти его в коде. Пунктиром обозначен динамический выбор.</p>
+          </details>
+        </div>
+      </aside>
+    </div>
+    <footer>
+      <details>
+        <summary>О записи и лицензии</summary>
+        <p>Разбор сохранён 2026-12-28 15:24 UTC. Оба вопроса заданы в одном диалоге через локальный API RepoMind. Режим извлечения по правилам, эмбеддинги локальных признаков, SQLite. Использован архив публичной версии. Ответы GitHub при проверке доступности воспроизведены локально. Приложение Flask и его тесты не запускались.</p>
+        <p>Коммит RepoMind <code>975c2ed371e4563a31663f284fcb68b509410065</code> · Индекс <code>466daa69f617817bb195</code></p>
+        <p>Все показанные фрагменты взяты из <a href="https://github.com/pallets/flask/blob/2c1b30d0503cfb064f1cb252e6614a06915a362a/src/flask/app.py" target="_blank" rel="noopener noreferrer">src/flask/app.py</a>. Исходный код Flask распространяется на условиях BSD-3-Clause.</p>
+        <pre lang="en">Copyright 2010 Pallets
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+1.  Redistributions of source code must retain the above copyright
+    notice, this list of conditions and the following disclaimer.
+
+2.  Redistributions in binary form must reproduce the above copyright
+    notice, this list of conditions and the following disclaimer in the
+    documentation and/or other materials provided with the distribution.
+
+3.  Neither the name of the copyright holder nor the names of its
+    contributors may be used to endorse or promote products derived from
+    this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+&quot;AS IS&quot; AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A
+PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED
+TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
+NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.</pre>
+      </details>
+      <a href="https://github.com/markkentos/repo-analyst" target="_blank" rel="noopener noreferrer">Код RepoMind ↗</a>
+    </footer>
+  </main>
+  <script>(() => {
+  const links = [...document.querySelectorAll('a[href^="#L"]')];
+  const clips = [...document.querySelectorAll('.clip')];
+  const reader = document.querySelector('#reader');
+  const back = reader.querySelector('.back');
+  const mobile = window.matchMedia('(max-width: 940px)');
+  let last = links[0];
+
+  function show(link, jump) {
+    const target = document.getElementById(link.hash.slice(1));
+    if (!clips.includes(target)) return;
+    if (link.matches('.lines')) last = link;
+    else if (last.hash !== link.hash)
+      last = links.find(item => item.matches('.lines') && item.hash === link.hash);
+    back.hidden = false;
+    for (const clip of clips) clip.hidden = clip !== target;
+    for (const item of links) {
+      if (item === link || item === last)
+        item.setAttribute('aria-current', 'location');
+      else item.removeAttribute('aria-current');
+    }
+    for (const item of document.querySelectorAll('ol li')) {
+      item.classList.toggle('current', !!item.querySelector('[aria-current]'));
+    }
+    for (const row of target.querySelectorAll('[data-line]')) {
+      const n = Number(row.dataset.line);
+      row.classList.toggle('hot', n >= Number(link.dataset.start) && n <= Number(link.dataset.end));
+    }
+    const code = target.querySelector('.code');
+    const line = code.querySelector('.hot');
+    code.scrollTo(0, 0);
+    if (line && line.getBoundingClientRect().bottom > code.getBoundingClientRect().bottom) {
+      code.scrollTop = line.getBoundingClientRect().top - code.getBoundingClientRect().top - 32;
+    }
+    reader.scrollTop = 0;
+    if (!jump) return;
+    const top = reader.getBoundingClientRect().top;
+    if (mobile.matches || top < 0 || top + target.offsetHeight > window.innerHeight) {
+      reader.scrollIntoView({ block: 'start' });
+    }
+    reader.focus({ preventScroll: true });
+  }
+  for (const link of links) {
+    link.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+      event.preventDefault();
+      show(link, true);
+    });
+  }
+  back.addEventListener('click', () => {
+    last.scrollIntoView({ block: 'center' });
+    last.focus({ preventScroll: true });
+  });
+  document.body.classList.add('active');
+  show(links.find(link => link.hash === location.hash) || links[0], false);
+})();
+</script>
+</body>
+</html>
