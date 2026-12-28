@@ -524,8 +524,15 @@ def analyze(
             usage["rejected"] = len(defects)
             answer["generation"] = "extractive" if use_generator else "system"
     except Problem as exc:
+        usage.update(
+            tools=len(tools.trail),
+            source_tokens=book.consumed,
+            duration_ms=round((time.monotonic() - start) * 1000),
+        )
         if tools.queries:
             exc.details = {"materials": tools.queries[0].rows(c)[:5], "usage": usage}
+        else:
+            exc.details = {"usage": usage}
         raise
     if on_event:
         on_event("progress", "validate", {"evidence_count": len(answer["evidence"])})

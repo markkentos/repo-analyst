@@ -13,6 +13,7 @@ from repomind.analysis.parser import Symbol
 from repomind.ingest.content import redact
 from repomind.search.corpus import Corpus, Data
 from repomind.search.lexicon import tokens
+from repomind.telemetry import count, measured
 
 type Status = Literal["answered", "partial", "insufficient_evidence", "needs_clarification"]
 type Kind = Literal["fact", "inference", "proposal"]
@@ -291,6 +292,7 @@ def _cites_call(book: EvidenceBook, eid: str, name: str, fact: bool) -> bool:
     return False
 
 
+@measured("agent", "verify")
 def verify(
     raw: Any,
     book: EvidenceBook,
@@ -374,4 +376,5 @@ def verify(
     if book.graph and claims:
         result["graph"] = book.graph
         result["unresolved"] = book.graph["unresolved"]
+    count(claims=len(claims), sources=len(used), defects=len(defects))
     return result, defects

@@ -2,28 +2,34 @@
 
 from __future__ import annotations
 
+import secrets
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Any
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
+from fastapi.responses import PlainTextResponse
 from sqlalchemy import select
 from starlette.exceptions import HTTPException
 
 from repomind.api import checks, contracts, dialogs, events, operations, snapshots
 from repomind.api.security import PREFIX, Boundary, http_error, invalid_request, problem_response
 from repomind.config import Settings
-from repomind.errors import Problem
+from repomind.errors import Problem, not_found
+from repomind.ops import metrics, report
 from repomind.runtime import Runtime
 from repomind.store.db import Database
 from repomind.store.schema import Snapshot
+from repomind.telemetry import configure
 
 
 def create_app(runtime: Runtime | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         rt = runtime or Runtime(Database(Settings()))
+        if runtime is None:
+            configure(rt.settings, "api")
         app.state.runtime = rt
         try:
             yield
@@ -71,6 +77,19 @@ def create_app(runtime: Runtime | None = None) -> FastAPI:
         with app.state.runtime.db.transaction() as session:
             session.execute(select(Snapshot.id).limit(1))
         return {"status": "ready"}
+
+    @app.get("/metrics", include_in_schema=False)
+    def monitoring(request: Request) -> PlainTextResponse:
+        rt: Runtime = app.state.runtime
+        token = rt.settings.metrics_token
+        value = request.headers.get("authorization", "")
+        if not (
+            token
+            and value.isascii()
+            and secrets.compare_digest(value, "Bearer " + token.get_secret_value())
+        ):
+            raise not_found()
+        return PlainTextResponse(metrics(report(rt.db)), media_type="text/plain; version=0.0.4")
 
     for module in (operations, snapshots, dialogs, events, checks):
         app.include_router(module.router, prefix=PREFIX)

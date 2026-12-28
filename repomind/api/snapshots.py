@@ -22,6 +22,7 @@ from repomind.search.corpus import Data
 from repomind.search.graph import RELATIONS, local_graph, related_tests
 from repomind.search.overview import overview
 from repomind.store.schema import Access, Repository, Snapshot
+from repomind.telemetry import count
 
 router = APIRouter(tags=["Snapshots"])
 
@@ -213,6 +214,7 @@ def search(
         raise Problem("INVALID_FIELD", "Введите текст для поиска.", field="q")
     engine = ctx.runtime.search(ctx.owner, snapshot_id)
     result = engine.run(query, kind=kind, prefix=_prefix(prefix))
+    count(searches=1, empty=int(not result.audit["ranked"]))
     return {
         **paging.page(result.rows(engine.corpus), "search", snapshot_id, query, kind, prefix),
         "warnings": result.warnings,

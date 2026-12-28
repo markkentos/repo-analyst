@@ -254,7 +254,11 @@ def _publish(task: Task, record: Run, result: Result, summary: str) -> None:
                 stage=result.mode,
                 result=result.answer["status"],
                 duration_ms=result.usage["duration_ms"],
-                counters={k: v for k, v in result.usage.items() if isinstance(v, int)},
+                counters={
+                    **{k: v for k, v in result.usage.items() if isinstance(v, int)},
+                    "searches": len(result.audit["retrieval"]),
+                    "empty": sum(not q["ranked"] for q in result.audit["retrieval"]),
+                },
             )
         )
         session.flush()

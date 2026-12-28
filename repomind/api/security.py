@@ -21,7 +21,8 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 from repomind.access import COOKIE, csrf, digest, expired, guest, rate_limit
 from repomind.errors import Problem, not_found
 from repomind.runtime import Runtime
-from repomind.store.schema import uid
+from repomind.store.schema import Observation, uid
+from repomind.telemetry import Sample, clean, observe
 
 log = logging.getLogger(__name__)
 MAX_REQUEST = 65536
@@ -35,6 +36,7 @@ def clear_cookie(response: Response) -> None:
 
 
 def problem_response(request: Request, problem: Problem) -> JSONResponse:
+    request.state.problem_code = problem.code
     response = JSONResponse(
         {"error": problem.public(request.state.request_id)}, status_code=problem.status
     )
@@ -167,6 +169,22 @@ async def _inspect(req: Request, receive: Receive) -> Receive:
     return replay
 
 
+def _record(runtime: Runtime, sample: Sample) -> None:
+    try:
+        with runtime.db.transaction(write=True) as session:
+            session.add(
+                Observation(
+                    operation="http",
+                    stage=sample.stage,
+                    result=sample.code or sample.result,
+                    duration_ms=sample.duration_ms,
+                    counters=clean(sample.counts),
+                )
+            )
+    except Exception as exc:
+        log.warning("telemetry.unavailable", extra={"exception_type": type(exc).__name__})
+
+
 class Boundary:
     def __init__(self, app: ASGIApp):
         self.app = app
@@ -177,6 +195,48 @@ class Boundary:
             return
         req = Request(scope)
         req.state.request_id = uid()
+        with observe("http", "request", request_id=req.state.request_id) as record:
+
+            async def monitor(message: Message) -> None:
+                if message["type"] == "http.response.start":
+                    status = message["status"]
+                    record.counts["http_status"] = status
+                    if status >= 400:
+                        record.result = "error" if status >= 500 else "rejected"
+                        record.code = getattr(req.state, "problem_code", str(status))
+                    record.counts["technical"] = int(
+                        status >= 500 or record.code == "INDEX_INTEGRITY_ERROR"
+                    )
+                await send(message)
+
+            try:
+                await self._process(req, scope, receive, monitor)
+            finally:
+                record.stage = getattr(scope.get("route"), "name", "unmatched")
+        # Count completed synchronous work, plus errors before any job could be enqueued.
+        # Polling, event streams and admissions must not inflate the success denominator.
+        if scope["path"].startswith(PREFIX) and (
+            record.counts.get("technical")
+            or (
+                record.result == "ok"
+                and record.stage
+                in {
+                    "source",
+                    "search",
+                    "graph",
+                    "related",
+                    "history",
+                    "project_overview",
+                    "symbols",
+                    "files",
+                    "export_run",
+                    "changes",
+                }
+            )
+        ):
+            await run_in_threadpool(_record, req.app.state.runtime, record)
+
+    async def _process(self, req: Request, scope: Scope, receive: Receive, send: Send) -> None:
         started = False
 
         async def safe_send(message: Message) -> None:

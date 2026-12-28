@@ -15,6 +15,7 @@ from repomind.search.changes import Comparison, compare
 from repomind.search.corpus import Corpus, Data
 from repomind.search.graph import RELATIONS, related_tests, trace_paths, walk
 from repomind.search.retrieval import Retriever, Search
+from repomind.telemetry import observe
 
 
 class Args(BaseModel):
@@ -167,7 +168,11 @@ class Toolbox:
         start = time.monotonic()
         old = len(self.book.records)
         try:
-            data = self._execute(corpus, args)
+            with observe("tool", action) as sample:
+                data = self._execute(corpus, args)
+                sample.counts.update(
+                    evidence=len(self.book.records), added=len(self.book.records) - old
+                )
             markers = set(self._markers(data))
             gained = len(markers - self.discovered)
             self.discovered.update(markers)

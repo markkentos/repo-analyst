@@ -23,11 +23,13 @@ from repomind.store.schema import (
     Job,
     Observation,
     Reservation,
+    Run,
     Snapshot,
     TestRun,
     now,
     uid,
 )
+from repomind.telemetry import propagation
 
 ACTIVE = ("queued", "running")
 TERMINAL = ("succeeded", "failed", "cancelled")
@@ -57,6 +59,7 @@ class Lease:
     snapshot_id: str | None
     deadline: datetime
     payload: dict[str, Any]
+    traceparent: str | None = None
 
 
 def own_job(
@@ -94,6 +97,7 @@ def enqueue(
         payload=payload or {},
         snapshot_id=snapshot_id,
         request_id=request_id,
+        traceparent=propagation(),
         deadline=deadline,
     )
     session.add(job)
@@ -159,9 +163,33 @@ def finish(
             stage=job.stage,
             result=error.code if error else status,
             duration_ms=(job.ended_at - job.created_at).total_seconds() * 1000,
-            counters={"attempts": job.generation},
+            counters={
+                "attempts": job.generation,
+                "technical": int(
+                    bool(error and (error.status >= 500 or error.code == "INDEX_INTEGRITY_ERROR"))
+                ),
+                "failed": int(status == "failed"),
+            },
         )
     )
+    if (
+        job.kind == "run"
+        and error
+        and error.details
+        and isinstance(error.details.get("usage"), dict)
+    ):
+        run = session.get(Run, job.id)
+        if run:
+            run.usage = error.details["usage"]
+            session.add(
+                Observation(
+                    operation="analysis",
+                    stage=run.effective_mode,
+                    result="failed",
+                    duration_ms=(job.ended_at - job.created_at).total_seconds() * 1000,
+                    counters={k: v for k, v in run.usage.items() if isinstance(v, int)},
+                )
+            )
     if job.kind == "test" and status != "succeeded":
         test = session.scalar(select(TestRun).where(TestRun.job_id == job.id))
         if test and not test.report:
@@ -292,6 +320,7 @@ def claim(
             job.snapshot_id,
             job.deadline,
             job.payload,
+            job.traceparent,
         )
 
 

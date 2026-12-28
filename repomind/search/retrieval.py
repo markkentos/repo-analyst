@@ -19,6 +19,7 @@ from repomind.search.graph import IMPACT, walk
 from repomind.search.lexicon import lexemes, query_terms, russian
 from repomind.store.index import embedding_key
 from repomind.store.schema import Chunk, Embedding
+from repomind.telemetry import count, measured
 
 IDENTIFIER = re.compile(r"(?<!\w)[^\W\d]\w*(?:\.[^\W\d]\w*)*", re.UNICODE)
 PATH = re.compile(r"[\w./-]+\.(?:pyi?|md|rst|txt|js|ts|go|toml|cfg|ya?ml|json)\b")
@@ -213,6 +214,7 @@ class Retriever:
             "reason": walked.reason or ("candidates" if len(candidates) > 20 else None),
         }
 
+    @measured("retrieval", "search")
     def run(
         self,
         question: str,
@@ -347,6 +349,7 @@ class Retriever:
         audit.update(
             ranked=[item.id for item in items], duration_ms=round((time.monotonic() - t0) * 1000)
         )
+        count(candidates=len(items), channels=len(channels), warnings=len(warnings))
         return Search(items, audit, warnings)
 
 

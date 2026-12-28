@@ -18,9 +18,10 @@ from repomind.runner.client import execute_test
 from repomind.runs import execute_run
 from repomind.runtime import Runtime
 from repomind.store.db import Database
+from repomind.telemetry import configure, observe
 
 KINDS: Final = ("run", "import", "build", "test")
-log = logging.getLogger(__name__)
+log = logging.getLogger("repomind.worker")
 
 
 class Worker:
@@ -44,7 +45,13 @@ class Worker:
             "attempt": lease.generation,
         }
         try:
-            with task.heartbeat():
+            with (
+                observe(
+                    "worker", lease.kind, request_id=lease.request_id, parent=lease.traceparent
+                ) as sample,
+                task.heartbeat(),
+            ):
+                sample.counts["attempt"] = lease.generation
                 task.check()
                 if lease.kind == "import":
                     resolve_import(task, self.runtime.github_for(task))
@@ -122,6 +129,7 @@ def main() -> None:
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
     db = Database(Settings())
+    configure(db.settings, "worker")
     try:
         worker = Worker(Runtime(db), tuple(args.kinds))
         for sig in (signal.SIGINT, signal.SIGTERM):

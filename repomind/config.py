@@ -153,6 +153,27 @@ class Settings(BaseSettings):
                 raise ValueError(
                     "A runner requires HTTPS and a dedicated token of at least 32 characters"
                 )
+        if self.otlp_endpoint:
+            collector = urlsplit(self.otlp_endpoint)
+            if (
+                not collector.hostname
+                or collector.username is not None
+                or collector.fragment
+                or collector.query
+                or (
+                    collector.scheme != "https"
+                    and not (
+                        collector.scheme == "http"
+                        and collector.hostname in {"127.0.0.1", "::1", "localhost", "collector"}
+                    )
+                )
+            ):
+                raise ValueError("Use HTTPS or a private collector for telemetry")
+        if self.metrics_token and (
+            len(self.metrics_token.get_secret_value()) < 32
+            or not self.metrics_token.get_secret_value().isascii()
+        ):
+            raise ValueError("Use a dedicated monitoring token of at least 32 ASCII characters")
         if self.heartbeat_seconds >= self.lease_seconds:
             raise ValueError("The heartbeat must renew the lease before it expires")
         return self

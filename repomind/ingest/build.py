@@ -20,6 +20,7 @@ from repomind.errors import Problem, import_limit, integrity_error
 from repomind.ingest.content import Coverage, Document, Entry, Skip, filter_entries, lines
 from repomind.search.encoders import Encoder, Vector, make_encoder
 from repomind.search.lexicon import tokens
+from repomind.telemetry import observe
 
 log = logging.getLogger(__name__)
 type Progress = Callable[[str, dict[str, Any]], None]
@@ -62,7 +63,9 @@ class Builder:
         start = time.monotonic()
         before = len(self.warnings)
         counters: dict[str, Any] = {}
-        yield counters
+        with observe("index", name) as sample:
+            yield counters
+            sample.counts.update(counters)
         self.stages[name] = {
             "duration_ms": round((time.monotonic() - start) * 1000),
             "warnings": len(self.warnings) - before,

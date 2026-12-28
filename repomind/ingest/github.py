@@ -24,6 +24,7 @@ from repomind.config import GITHUB_API_VERSION, MIB, Settings
 from repomind.errors import Problem, import_limit, integrity_error, missing_scope, timed_out
 from repomind.ingest.content import Entry, archive_entries, redact
 from repomind.ingest.paths import full_sha, normalize_ref, relative_path, repository_name
+from repomind.telemetry import measured
 
 log = logging.getLogger(__name__)
 _API = "https://api.github.com"
@@ -109,6 +110,7 @@ class GitHub:
         self.deadline = deadline or (time.monotonic() + config.limits.import_seconds)
         self.requests = 0
 
+    @measured("github", "read")
     def _read(
         self,
         url: str,

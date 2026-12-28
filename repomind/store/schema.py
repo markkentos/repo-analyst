@@ -302,6 +302,7 @@ class Job(Created, Base):
         ForeignKey("snapshots.id", ondelete="SET NULL"), index=True
     )
     request_id: Mapped[str]
+    traceparent: Mapped[str | None]
     kind: Mapped[str]
     payload: Mapped[dict[str, Any]] = mapped_column(default=dict)
     status: Mapped[str] = mapped_column(default="queued")
