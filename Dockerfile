@@ -20,6 +20,8 @@ COPY web/index.html web/tsconfig.json web/*.ts ./
 RUN npm run build
 
 FROM nginx@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce AS web
+ARG REVISION=unknown
+LABEL org.opencontainers.image.revision=$REVISION
 COPY deploy/nginx.conf /etc/nginx/nginx.conf
 COPY --from=assets /web/dist/ /var/www/
 EXPOSE 8080
@@ -37,5 +39,7 @@ COPY repomind/ repomind/
 COPY profiles/ profiles/
 USER 10001:10001
 RUN python -c "import onnxruntime, psycopg, tokenizers; onnxruntime.disable_telemetry_events(); import repomind.api.app, repomind.worker"
+ARG REVISION=unknown
+LABEL org.opencontainers.image.revision=$REVISION
 EXPOSE 8000
 CMD ["python", "-m", "uvicorn", "repomind.api.app:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000", "--no-access-log", "--no-server-header"]

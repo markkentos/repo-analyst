@@ -27,7 +27,12 @@ log = logging.getLogger("repomind.cli")
 
 
 def seed_examples(
-    db: Database, *, base: bool, only: str | None = None, archives: Path | None = None
+    db: Database,
+    *,
+    base: bool,
+    only: str | None = None,
+    archives: Path | None = None,
+    include: set[tuple[int, str]] | None = None,
 ) -> None:
     settings = db.settings
     store = storage(settings)
@@ -41,6 +46,8 @@ def seed_examples(
         if base:
             editions.append((item.base_tag, item.base_sha))
         for tag, sha in editions:
+            if include is not None and (item.github_id, sha) not in include:
+                continue
             log.info("Preparing %s %s (%s)", item.repo, tag, sha)
             github = GitHub(settings)
             if archives:

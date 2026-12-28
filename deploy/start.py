@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import re
 import secrets
 import subprocess
 import sys
@@ -47,6 +48,21 @@ def compose(*args: str) -> None:
     subprocess.run(["docker", "compose", *args], cwd=ROOT, check=True)
 
 
+def revision() -> str:
+    try:
+        commit = subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=ROOT, stderr=subprocess.DEVNULL, text=True
+        ).strip()
+        changes = subprocess.check_output(
+            ["git", "status", "--porcelain", "--untracked-files=normal"], cwd=ROOT
+        )
+    except (OSError, subprocess.CalledProcessError):
+        return "unknown"
+    if not re.fullmatch("[a-f0-9]{40}", commit):
+        return "unknown"
+    return commit + ("-dirty" if changes else "")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -58,6 +74,7 @@ def main() -> None:
     create_secrets(SECRET_DIR)
     if args.init_only:
         return
+    os.environ["REPOMIND_BUILD_SHA"] = revision()
     try:
         if not args.skip_build:
             compose("build", "migrate", "web")

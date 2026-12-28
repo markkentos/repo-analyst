@@ -60,6 +60,7 @@ services:
     build:
       context: .
       target: app
+      args: {REVISION: "${REPOMIND_BUILD_SHA:-unknown}"}
     networks: [backend]
     restart: "no"
     command: ["python", "-m", "repomind.cli", "migrate"]
@@ -108,6 +109,7 @@ services:
     build:
       context: .
       target: web
+      args: {REVISION: "${REPOMIND_BUILD_SHA:-unknown}"}
     depends_on:
       api:
         condition: service_healthy
