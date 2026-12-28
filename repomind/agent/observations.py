@@ -82,7 +82,7 @@ def test_checks(c: Corpus, test: Data) -> list[str]:
         for deco in node.decorators:
             if (
                 name
-                and re.search(rf"\b{re.escape(name)}\b", deco)
+                and (re.search(rf"\b{re.escape(name)}\b", deco) or ".parametrize(" in deco)
                 and node.meta.get("def_line", hi + 1) <= hi
             ):
                 checks.append((3, node.start_line, "@" + deco))

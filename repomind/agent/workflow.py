@@ -14,6 +14,7 @@ from repomind.agent.intent import ambiguous, route
 from repomind.agent.planning import plan
 from repomind.agent.provider import Generator, default_usage
 from repomind.agent.structure import architecture
+from repomind.agent.supplement import supplement
 from repomind.agent.tools import EventCallback, StopGathering, Toolbox
 from repomind.agent.trace import trace
 from repomind.analysis.conditions import guard_labels
@@ -440,46 +441,6 @@ def _first(c: Corpus, search: Search) -> list[Data]:
     ]
 
 
-def _guarded_steps(f: Findings, answer: Data) -> None:
-    """Keep actual branch conditions visible if synthesis skipped a guarded edge."""
-    graph = answer.get("graph")
-    if not graph or f.intent.mode != "trace" or f.intent.short or answer["status"] != "answered":
-        return
-    guarded = [
-        f.book.records[k] for edge in graph["edges"] if edge["guards"] for k in edge["evidence_ids"]
-    ]
-    if not guarded:
-        return
-
-    def covers(claim: Data, guard: Data) -> bool:
-        return any(
-            (row := f.book.records[eid])["snapshot_id"] == guard["snapshot_id"]
-            and row["path"] == guard["path"]
-            and row["start_line"] <= guard["start_line"]
-            and row["end_line"] >= guard["end_line"]
-            for eid in claim["evidence_ids"]
-        )
-
-    missing = [row for row in guarded if not any(covers(claim, row) for claim in answer["claims"])]
-    if not missing:
-        return
-    supplement, _ = verify(f.draft(), f.book, f.intent.ru)
-    added: list[Data] = []
-    used = {ev["id"] for ev in answer["evidence"]}
-    for item in supplement["claims"]:
-        if len(added) >= 4 or len(added) + len(answer["claims"]) >= 32:
-            break
-        if not any(covers(item, row) for row in missing):
-            continue
-        missing = [row for row in missing if not covers(item, row)]
-        added.append({**item, "origin": "static"})
-        for eid in item["evidence_ids"]:
-            if eid not in used:
-                used.add(eid)
-                answer["evidence"].append(f.book.public(eid))
-    answer["claims"] = added + answer["claims"]
-
-
 def analyze(
     retriever: Retriever,
     question: str,
@@ -585,8 +546,8 @@ def analyze(
                 answer, _ = verify(f.draft(), book, intent.ru, notes=notes)
                 answer["generation"] = "limited"
             answer.setdefault("generation", "model")
-            if answer["generation"] == "model":
-                _guarded_steps(f, answer)
+            if answer["generation"] == "model" and not usage.get("rejected"):
+                supplement(f, answer)
         else:
             if config.generator == "disabled" and use_generator:
                 raise provider_error()

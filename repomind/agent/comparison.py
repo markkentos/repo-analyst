@@ -175,6 +175,7 @@ def differences(f: Findings) -> None:
                     ),
                     [key],
                     group=group,
+                    priority=3,
                 )
         for symbol in sorted(
             [focus] if focus else item["symbols"],

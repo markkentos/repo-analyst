@@ -29,9 +29,9 @@ empty and follow_up null unless essential."""
 
 MODE_RULES = {
     "trace": "Walk from entry to requested result. Name each intermediate function and what it passes to the next. Include guards, early returns, exceptions and their consequence. Cite the transitions. Dynamic dispatch and unresolved targets are conditional, not observed.",
-    "impact": "Identify direct uses with exact arguments or caught exceptions, indirect effects or re-exports, and specific related tests by name with exact assertions. Explain which contract each relies on. A changed signature alone need not break an import.",
+    "impact": "Start with the exact call and how the supplied arguments or caught exception could be affected. Name indirect users. Quote a named test and what it asserts. An import proves visibility only. Signature changes can affect callers, not the import statement itself. Keep risks conditional.",
     "compare": "Give two claims, first base, then target. Cite each side separately. Read statements in source order. Quote the key operations, their guards and effect on each side. Distinguish storing an object from using it. Avoid assumptions about external behavior.",
-    "plan": "Write three ordered proposals. (1) Design a minimal API change preserving the current default. (2) Specify where to implement it and how to handle edge cases. (3) Extend a real named test with inputs and explicit old and new expectations. Cite the extension points and test. The requested feature need not exist yet.",
+    "plan": "Give exactly three short proposals with checks. (1) Specify a minimal opt-in change, preserve existing parameter names, order and default. (2) Explain the precise code edit, guard and boundary cases. (3) Extend one cited test. Use one concrete input and show exact old vs new expected outputs plus an edge case. Cite the implementation for steps 1-2, the test for step 3. Missing new behavior is expected. No need to ask permission.",
     "ask": "Give one or two precise claims. Name the definition and the actual operation or delegation. Include the relevant conditions, conversions, selection order, fallback and what happens next. Preserve literal arguments. Omit unrelated examples.",
     "architecture": "Describe each requested boundary in a separate claim. Name the import, configured object and actual use. Cite the import, definition and use together.",
 }
@@ -217,8 +217,7 @@ class ChatGenerator:
             allowed, list(aliases), mode=mode, compact=config.generator == "local"
         )
         instructions = INSTRUCTIONS + "\n" + MODE_RULES.get(mode, "")
-        if data_for_model.get("source_notes"):
-            instructions += "\nUse the static source notes as navigation hints. Check the original lines. Cite the supporting IDs from those notes."
+        instructions += "\nIf present, use static source notes as navigation hints. Check the original lines. Cite their supporting IDs."
         language = "Russian" if payload.get("language") == "ru" else "English"
         instructions += f"\nWrite every sentence in {language}."
         if allowed:

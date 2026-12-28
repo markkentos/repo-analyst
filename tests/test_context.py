@@ -266,6 +266,33 @@ def test_charge():
     assert "find_tests" in [t["name"] for t in out.audit["tools"]]
 
 
+def test_plan_keeps_positional_order_and_names_forwarded_keyword_risk(db):
+    engine = retriever(
+        db,
+        {
+            "stream.py": """\
+def publish(events, sink, **options):
+    for event in events:
+        if event:
+            sink.write(event, **options)
+""",
+            "tests/test_stream.py": """\
+from stream import publish
+def test_publish(sink):
+    publish(['a'], sink)
+    assert sink.data == ['a']
+""",
+        },
+    )
+    out = analyze(engine, "Propose adding optional parameter suffix to publish", mode="plan")
+    answer = out.answer
+    content = " ".join(row["text"] for row in answer["claims"])
+    assert "events, sink" in content and "keyword-only parameter suffix" in content
+    assert "sink.write(event, **options)" in content and "assert sink.data" in content
+    assert any("arbitrary keyword" in item for item in answer["limitations"])
+    assert all(len(item["evidence_ids"]) <= 16 for item in answer["claims"])
+
+
 def test_requested_edit_outweighs_docstring_and_unrelated_early_hunks(db):
     def files(value):
         return {

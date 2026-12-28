@@ -29,6 +29,7 @@ class Findings:
     partial: bool = False
     extra: Data = field(default_factory=dict)
     hints: list[Data] = field(default_factory=list)
+    highlights: list[tuple[int, Data]] = field(default_factory=list)
 
     @property
     def book(self) -> EvidenceBook:
@@ -57,7 +58,13 @@ class Findings:
         self.hints.append({"text": text, "evidence_ids": keys})
 
     def add(
-        self, text: str, ids: Iterable[str | None], *, group: str | None = None, kind: Kind = "fact"
+        self,
+        text: str,
+        ids: Iterable[str | None],
+        *,
+        group: str | None = None,
+        kind: Kind = "fact",
+        priority: int = 0,
     ) -> None:
         unique = list(dict.fromkeys(k for k in ids if k))
         if not unique:
@@ -67,6 +74,8 @@ class Findings:
         if group:
             claim["group"] = group
         self.claims.append(claim)
+        if priority:
+            self.highlights.append((priority, claim))
 
     def cite(self, node: Symbol, *, end: int | None = None) -> str | None:
         return self.book.add(
@@ -272,7 +281,10 @@ def ask(f: Findings, node: Symbol | None, search: Search) -> None:
             continue
         ids = [f.book.add(c, node.path, start, end, purpose="operation") for start, end in ranges]
         if all(ids):
-            f.add(description(item, f.intent.ru), ids)
+            high = item["kind"] in {"continue", "break"} or (
+                item["kind"] == "return" and not item["guards"] and len(operations) == 1
+            )
+            f.add(description(item, f.intent.ru), ids, priority=2 if high else 0)
             f.hint(f"{node.name} | {description(item, False)}", ids)
     if node.meta.get("actions_truncated"):
         f.limit(

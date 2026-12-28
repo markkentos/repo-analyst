@@ -127,8 +127,8 @@ def read_tests(f: Findings, node: Symbol) -> list[Data]:
         for test in c.nodes.values():
             if test.name.startswith("test_") and c.file(test.path).role == "test":
                 test_name = test.name.removeprefix("test_").lower()
-                if test_name == name or test_name.startswith(name + "_"):
-                    include(test, 6 if test_name == name else 4)
+                if test_name in {name, name + "s", name + "es"} or test_name.startswith(name + "_"):
+                    include(test, 7 if test_name in {name, name + "s", name + "es"} else 4)
     terms = set(lexemes(name))
 
     def score(row: tuple[int, Symbol]) -> tuple[int, int, str, int]:
@@ -292,6 +292,16 @@ def impact(f: Findings, node: Symbol) -> None:
             ids,
             group=labels[group],
             kind="inference",
+            priority=(
+                5
+                if group == "direct"
+                and (edge.guards or "except " in detail or actor.path.endswith("/__init__.py"))
+                else 3
+                if group == "direct" and edge.type == "calls"
+                else 2
+                if group == "transitive"
+                else 0
+            ),
         )
     if tests:
         for test in tests[:3]:
@@ -307,6 +317,7 @@ def impact(f: Findings, node: Symbol) -> None:
                 [anchor],
                 group=labels["tests"],
                 kind="inference",
+                priority=4 if checks else 0,
             )
     unknown = [
         ref

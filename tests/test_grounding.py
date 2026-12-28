@@ -166,3 +166,51 @@ def test_model_schema_preserves_proposals_and_citation_budget():
     assert ask["tool"]["enum"] == ["", "read_source"]
     assert "maxItems" not in ask["claims"]
     assert ask["claims"]["items"]["properties"]["kind"]["enum"] == ["fact", "inference"]
+
+
+def test_signature_edit_alone_does_not_establish_a_failed_import(db):
+    c = retriever(db, {"m.py": "from .helper import choose"}).corpus
+    book = EvidenceBook(c)
+    key = book.add(c, "m.py", 1, 1)
+    claims = answer(
+        fact("Changing a signature does not break the import.", key),
+        fact("The import would break because the signature changes.", key),
+        fact("Смена сигнатуры сломает импорт.", key),
+    )
+    out, issues = verify(claims, book, False)
+    assert issues == ["claim-2", "claim-3"]
+    assert out["claims"] == claims["claims"][:1]
+
+
+def test_supplement_reports_missing_operations_but_never_turns_a_refusal_into_success(db):
+    engine = retriever(
+        db,
+        {
+            "p.py": "def pay(): return 10\ndef order(): return pay()",
+            "tests/test_p.py": "from p import pay\ndef test_amount():\n    assert pay() == 10",
+        },
+    )
+
+    class Model:
+        def __init__(self, use_source=True):
+            self.use_source = use_source
+
+        def generate(self, payload, *args, **kwargs):
+            if not self.use_source:
+                return {
+                    "status": "insufficient_evidence",
+                    "claims": [],
+                    "limitations": ["Missing data."],
+                }
+            key = next(iter(payload["sources"][0]["ranges"]))
+            return answer(fact("The code defines pay.", key))
+
+    question = "Which callers would a change in pay affect?"
+    out = analyze(engine, question, mode="impact", generator=Model())
+    added = [row for row in out.answer["claims"] if row.get("origin") == "static"]
+    assert any("assert pay() == 10" in row["text"] for row in added)
+    refs = {row["id"] for row in out.answer["evidence"]}
+    assert all(set(row["evidence_ids"]) <= refs for row in added)
+    refused = analyze(engine, question, mode="impact", generator=Model(False))
+    assert refused.answer["status"] == "insufficient_evidence"
+    assert not refused.answer["claims"]

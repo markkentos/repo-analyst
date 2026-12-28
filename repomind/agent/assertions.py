@@ -17,6 +17,11 @@ _LINE = re.compile(
     r"\b(?:line[s]?|строк(?:а|е|и|ах|у))\s+(\d{1,8})(?:\s*[-–—]\s*(\d{1,8}))?\b",
     re.I,
 )
+_IMPORT_BREAK = re.compile(
+    r"(?:\bimports?\b|импорт\w*)(?:.{0,75})(?:\bbreak\b|\bfail\b|сломает\w*|перестан\w* работать)"
+    r"|(?:\bbreak\b|\bfail\b|сломает\w*|нарушит\w*)(?:.{0,45})(?:\bimports?\b|импорт\w*)",
+    re.I,
+)
 _NORMATIVE = re.compile(
     r"\b(?:according to|as (?:required|mandated|specified) by|(?:complies|conforms) (?:with|to)|"
     r"consistent with|per|following)\s+(?:the\s+)?(?:[\w.-]+\s+){0,2}(?:RFC|standard|specification|PEP)\b"
@@ -104,6 +109,16 @@ def consistent(text: str, ids: list[str], book: EvidenceBook) -> bool:
             return False
     # A nearby link in a comment cannot establish a requirement imposed by an external standard.
     if _NORMATIVE.search(text) and all(row["path"].endswith((".py", ".pyi")) for row in rows):
+        return False
+    if (
+        _IMPORT_BREAK.search(text)
+        and not _NEGATED.search(text)
+        and re.search(
+            r"signature|parameter order|argument order|сигнатур|порядк\w* (?:параметр|аргумент)",
+            text,
+            re.I,
+        )
+    ):
         return False
     if book.base is not None:
         sides = {row["side"] for row in rows}

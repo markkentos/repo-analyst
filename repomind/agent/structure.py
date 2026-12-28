@@ -216,6 +216,7 @@ def boundaries(f: Findings) -> bool:
             ids,
             group=f"{source.qualname} → {target.qualname}"[:120],
             kind="inference" if edge.resolution == "candidate" else "fact",
+            priority=4,
         )
         for ref in _field_uses(c, edge)[:1]:
             dynamic.append(ref)
@@ -228,6 +229,7 @@ def boundaries(f: Findings) -> bool:
                 ),
                 usage,
                 kind="inference",
+                priority=2,
             )
     f.book.diagram(graph, unknown=dynamic)
     f.limit(
