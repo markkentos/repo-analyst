@@ -66,6 +66,9 @@ def _discussed(f: Findings, item: Data, claims: list[Data]) -> bool:
     supplied = [key for claim in matching for key in claim["evidence_ids"]]
     if not all(_covers(f, supplied, key) for key in item["evidence_ids"]):
         return False
+    if f.intent.mode == "ask" and f.claims and item == f.claims[0] and not f.intent.architecture:
+        # A separate header citation need not restate every parameter in the signature.
+        return True
     text = " ".join(claim["text"] for claim in matching)
     if re.search(r"\b(?:first iteration|первой итерации)\b", item["text"], re.I) and not re.search(
         r"\b(?:first|перв\w+)\b", text, re.I

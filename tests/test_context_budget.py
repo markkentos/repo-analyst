@@ -7,7 +7,7 @@ import pytest
 from repomind.agent.context import conversation_context, source_cost
 from repomind.agent.evidence import EvidenceBook
 from repomind.agent.workflow import analyze
-from tests.test_agent import retriever
+from tests.test_agent import answer, fact, retriever
 
 
 def encoded(data):
@@ -70,3 +70,38 @@ def test_oversize_literal_never_reaches_a_generator(db):
     out = analyze(engine, "Where is lookup() defined?", generator=Model())
     assert out.answer["status"] == "insufficient_evidence"
     assert out.usage["source_tokens"] == 0 and out.usage["stop"] == "CONTEXT_LIMIT"
+
+
+def test_direct_read_keeps_a_multiline_header_and_executable_body_separate(db):
+    source = (
+        "def duration(\n    days: int,\n) -> int:\n"
+        '    """Time interval.\n'
+        + "    Unrelated example.\n" * 25
+        + '    """\n    return days * 24\n'
+    )
+    engine = retriever(db, {"timebox.py": source, "README.md": "Example for duration()."})
+
+    class Model:
+        def generate(self, payload, *args, **kwargs):
+            self.received = payload["sources"]
+            key = next(
+                key
+                for block in self.received
+                for key, (first, last) in block["ranges"].items()
+                if first <= 31 <= last
+            )
+            return answer(fact("duration multiplies days by 24.", key))
+
+    generator = Model()
+    result = analyze(engine, "Where does duration() convert days?", generator=generator)
+    assert "Unrelated example" not in repr(generator.received)
+    assert "days: int" in repr(generator.received) and "return days * 24" in repr(
+        generator.received
+    )
+    assert result.answer["status"] == "answered"
+    assert any(item.get("origin") == "static" for item in result.answer["claims"])
+    refs = result.answer["evidence"]
+    assert any(item["start_line"] == 1 for item in refs)
+    assert any(item["start_line"] == 31 for item in refs)
+    analyze(engine, "Show examples from the duration() docstring.", generator=generator)
+    assert "Unrelated example" in repr(generator.received)

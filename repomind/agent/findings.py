@@ -15,6 +15,56 @@ from repomind.search.lexicon import query_terms
 from repomind.search.retrieval import Search, exact_symbols
 
 
+@dataclass(frozen=True)
+class RoutineRead:
+    """A direct question may need just the header, implementation and one call site."""
+
+    header_end: int
+    body_start: int | None = None
+
+
+_RELATED_MATERIAL = re.compile(
+    r"\b(?:docs?|documentation|examples?|tests?|callers|caller of|readme|docstrings?|usage|"
+    r"документаци\w*|пример\w*|тест\w*|вызывающ\w*|докстринг\w*)\b",
+    re.I,
+)
+
+
+def routine_read(f: Findings, node: Symbol, search: Search) -> RoutineRead | None:
+    """Do not fill a focused answer with unrelated search neighbors or long doc examples."""
+    if (
+        f.intent.mode != "ask"
+        or f.intent.history
+        or node.kind not in {"function", "method"}
+        or node.path.endswith(".pyi")
+        or not node.meta.get("actions")
+        or node.meta.get("actions_truncated")
+        or _RELATED_MATERIAL.search(f.intent.question)
+        or f.c.file(node.path).role != "implementation"
+    ):
+        return None
+    if not f.intent.selected and not any(
+        f.c.fragment_node(hit) == node for hit in search.fragments[:2]
+    ):
+        return None
+    strong = set(search.audit.get("priority", {}).get("strong", []))
+    if strong and node.id not in strong:
+        return None
+    if any(
+        other.id in strong and other.name != node.name and other.kind in {"function", "method"}
+        for other in exact_symbols(f.c, f.intent.question)
+    ):
+        return None
+    blocks = node.meta.get("blocks", [])
+    if node.doc and len(blocks) > 1 and blocks[1] - blocks[0] >= 10:
+        end = f.c.definition(node)["end_line"]
+        if blocks[1] > end + 1 and node.end_line - blocks[1] < 120:
+            return RoutineRead(end, blocks[1])
+    if node.end_line - node.start_line < 100:
+        return RoutineRead(node.end_line)
+    return None
+
+
 @dataclass
 class Findings:
     """A local extractive baseline, also used to choose sources before model synthesis."""
@@ -207,7 +257,7 @@ class Findings:
                 intervals.setdefault(frag.path, []).append((frag.start_line, frag.end_line))
 
 
-def ask(f: Findings, node: Symbol | None, search: Search) -> None:
+def ask(f: Findings, node: Symbol | None, search: Search, focus: RoutineRead | None = None) -> None:
     c = f.c
     if not node:
         if search.fragments:
@@ -227,9 +277,8 @@ def ask(f: Findings, node: Symbol | None, search: Search) -> None:
                 partial=True,
             )
         return
-    definition = f.cite(
-        node, end=node.start_line + 99 if node.kind in {"method", "function"} else None
-    )
+    end = node.start_line + 99 if node.kind in {"method", "function"} else None
+    definition = f.cite(node, end=focus.header_end if focus else end)
     label = node.signature or node.qualname
     f.add(
         f.say(
@@ -237,6 +286,7 @@ def ask(f: Findings, node: Symbol | None, search: Search) -> None:
             f"{node.qualname} is defined in {node.path} at line {node.start_line}. Signature — {label}.",
         ),
         [definition],
+        priority=1 if focus and focus.body_start else 0,
     )
     if node.path.endswith(".pyi"):
         f.limit(

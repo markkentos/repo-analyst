@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 from repomind.agent.comparison import differences
 from repomind.agent.context import conversation_context, source_cost
 from repomind.agent.evidence import EvidenceBook, verify
-from repomind.agent.findings import Findings, ask
+from repomind.agent.findings import Findings, ask, routine_read
 from repomind.agent.impact import impact
 from repomind.agent.intent import ambiguous, route
 from repomind.agent.planning import plan
@@ -229,17 +229,26 @@ def _gather(f: Findings, history: list[Data], report: Data | None) -> bool:
         architecture(f)
         return bool(f.claims)
     node = f.pick(search)
+    focus = routine_read(f, node, search) if node else None
     if node:
         f.selected = node.id
         # Always read the selected implementation again in this run.
+        end = f.c.definition(node)["end_line"]
+        if intent.mode == "ask":
+            end = focus.header_end if focus else min(node.end_line, node.start_line + 39)
         f.tools.invoke(
             "read_source",
             file_id=f.c.file(node.path).id,
             start_line=node.start_line,
-            end_line=min(node.end_line, node.start_line + 39)
-            if intent.mode == "ask"
-            else f.c.definition(node)["end_line"],
+            end_line=end,
         )
+        if focus and focus.body_start:
+            f.tools.invoke(
+                "read_source",
+                file_id=f.c.file(node.path).id,
+                start_line=focus.body_start,
+                end_line=node.end_line,
+            )
     if intent.history:
         path = node.path if node else search.fragments[0].path if search.fragments else None
         if not path or not f.tools.github:
@@ -274,7 +283,9 @@ def _gather(f: Findings, history: list[Data], report: Data | None) -> bool:
     elif intent.mode == "plan" and node:
         plan(f, node)
     else:
-        ask(f, node, search)
+        ask(f, node, search, focus)
+    if focus and f.claims and not f.partial:
+        return True
     if not f.claims:
         _empty(f)
         return False
