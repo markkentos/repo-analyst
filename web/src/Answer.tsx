@@ -104,7 +104,7 @@ function Rating({ run, answer }: { run: Run; answer: Answer }) {
               }
             >
               <option value="">Без уточнения</option>
-              <option value="wrong_source">Ошибочная ссылка</option>
+              {answer.evidence.length > 0 && <option value="wrong_source">Ошибочная ссылка</option>}
               <option value="incorrect_claim">Неверный вывод</option>
               <option value="incomplete">Неполный ответ</option>
               <option value="other">Другое</option>

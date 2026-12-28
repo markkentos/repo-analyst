@@ -16,7 +16,7 @@
     "format:check": "prettier --check src tests *.ts *.js index.html",
     "contracts": "openapi-typescript ../docs/openapi.json -o src/contract.d.ts && prettier --write src/contract.d.ts",
     "test": "vitest run",
-    "e2e": "playwright test"
+    "e2e": "npm run build && playwright test"
   },
   "dependencies": {
     "@codemirror/lang-javascript": "6.2.5",

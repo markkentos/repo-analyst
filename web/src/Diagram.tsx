@@ -49,8 +49,12 @@ function Label({ data: { box, expand } }: NodeProps<BoxNode>) {
       <Handle type="target" position={Position.Top} />
       <button
         className="node-name nopan nodrag"
+        id={`definition-${box.id}`}
         type="button"
-        onClick={() => open(box.definition)}
+        onClick={(event) => {
+          event.currentTarget.focus({ preventScroll: true })
+          open(box.definition)
+        }}
         aria-label={`Определение ${box.label}`}
         title={box.label + " · " + locationLabel(box.definition)}
       >
@@ -92,11 +96,16 @@ function Wire({ data, id, markerEnd }: EdgeProps<PathEdge>) {
       <EdgeLabelRenderer>
         <button
           type="button"
+          id={`site-${edge.id}`}
           className={`edge-label nodrag nopan ${possible ? "possible" : ""}`}
           style={{ transform: `translate(-50%, -50%) translate(${edge.x}px,${edge.y}px)` }}
           aria-label={`${edge.caption} · ${edge.expression} · ${locationLabel(edge.site)}`}
           title={`${edge.expression} · ${locationLabel(edge.site)}`}
-          onClick={() => (group ? data.members(edge) : open(edge.site))}
+          onClick={(event) => {
+            event.currentTarget.focus({ preventScroll: true })
+            if (group) data.members(edge)
+            else open(edge.site)
+          }}
         >
           {edge.caption}
         </button>

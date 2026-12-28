@@ -29,7 +29,7 @@ async function syntax(language: string) {
 }
 
 const highlights = HighlightStyle.define([
-  { tag: [tags.comment, tags.meta], color: "#62746c", fontStyle: "italic" },
+  { tag: [tags.comment, tags.meta], color: "#50635b", fontStyle: "italic" },
   { tag: [tags.keyword, tags.operatorKeyword, tags.modifier], color: "#7739a6", fontWeight: "600" },
   { tag: [tags.number, tags.bool, tags.null, tags.atom], color: "#985106" },
   { tag: [tags.string, tags.regexp, tags.special(tags.string)], color: "#087451" },
@@ -57,7 +57,7 @@ const theme = EditorView.theme({
   },
   ".cm-content": { paddingBlock: "12px" },
   ".cm-line": { paddingInline: "12px 20px" },
-  ".cm-gutters": { color: "#647971", backgroundColor: "#f2f6f3", borderRight: "1px solid #e4ede7" },
+  ".cm-gutters": { color: "#50665d", backgroundColor: "#f2f6f3", borderRight: "1px solid #e4ede7" },
   ".cm-lineNumbers .cm-gutterElement": { padding: "0 11px 0 10px", minWidth: "44px" },
   ".cm-cited": { background: "#fff0bc", boxShadow: "inset 3px 0 #e8ad30" },
   ".cm-panels": { background: "var(--mint)", color: "var(--ink)" },

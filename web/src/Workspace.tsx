@@ -179,7 +179,25 @@ function Desk({
     view(handoff.pane)
     const trigger = handoff.origin
     setHandoff(undefined)
-    requestAnimationFrame(() => trigger?.focus({ preventScroll: true }))
+    // Fit and resize can replace a React Flow label when the diagram becomes visible again.
+    const restore = (remaining: number) => {
+      if (!trigger) return
+      const current = trigger.isConnected
+        ? trigger
+        : trigger.id
+          ? document.getElementById(trigger.id)
+          : null
+      if (current) current.focus({ preventScroll: true })
+      if (
+        remaining &&
+        trigger.id &&
+        handoff.tab === "graph" &&
+        (!current || document.activeElement === current)
+      ) {
+        requestAnimationFrame(() => restore(remaining - 1))
+      }
+    }
+    requestAnimationFrame(() => restore(3))
   }
   function ask(value?: Question) {
     if (value) compose({ ...value })
