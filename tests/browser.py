@@ -22,7 +22,9 @@ from tests.examples import ARCHIVES, fetch
 
 EXAMPLE_FIXTURE = {
     "src/cart/one.py": "def duplicate():\r\n    return 'первая'\r\n",
-    "src/cart/two.py": "def duplicate():\r\n    return 'вторая'\r\n",
+    "src/cart/two.py": (
+        "def wrap(fn): return fn\r\n\r\n@wrap\r\ndef duplicate():\r\n    return 'вторая'\r\n"
+    ),
     "src/cart/discount.py": (
         "def discount(amount):\n    return amount * 0.05\n\n"
         "def price(amount):\n    return amount - discount(amount)\n"

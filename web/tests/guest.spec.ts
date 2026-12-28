@@ -55,10 +55,17 @@ test("guest can follow and return from evidence, continue in English and delete 
   page,
 }) => {
   await open(page)
-  await ask(page, undefined, "trace")
+  await ask(
+    page,
+    "Как входящий HTTP-запрос доходит до обработчика маршрута во Flask? Всегда ли будет вызвана функция приложения?",
+  )
   await expect(page.locator(".answer")).toContainText("preprocess_request")
   await expect(page.locator(".answer")).toContainText("OPTIONS")
   await expect(page.locator(".answer")).toContainText("view_functions")
+  await expect(page.locator(".answer")).toContainText("full_dispatch_request")
+  await expect(page.locator(".answer")).toContainText("finalize_request")
+  await expect(page.locator(".answer")).toContainText("rule.endpoint")
+  await expect(page.locator(".answer")).toContainText("только если")
   await fits(page)
   await field(page).fill("Черновик")
   const link = page.locator(".claim .citation").first()
@@ -83,6 +90,10 @@ test("guest can follow and return from evidence, continue in English and delete 
   await expect(field(page)).toHaveValue("Черновик")
   await ask(page, "Show only the branches there in English.")
   await expect(page.locator(".exchange").last().locator(".claims")).toHaveAttribute("lang", "en")
+  await expect(page.locator(".exchange").last().locator(".claims")).toContainText(
+    "dispatch_request",
+  )
+  await expect(page.locator(".repo .sha")).toHaveAttribute("title", new RegExp(sha))
   await page.reload()
   await expect(page.locator(".exchange")).toHaveCount(2)
   await btn(page, "История сессии").click()
@@ -180,7 +191,15 @@ test("a scoped tag import retains its version and separates filtering, parse fai
   await expect(last.locator(".claims")).toHaveAttribute("lang", "en")
   await expect(last.locator(".claims .citation").first()).toContainText("two.py")
   await last.locator(".claims .citation").first().click()
-  await expect(page.locator(".cm-content")).toContainText("вторая")
+  await expect(page.locator(".cm-cited")).toHaveText([
+    "@wrap",
+    "def duplicate():",
+    "return 'вторая'",
+  ])
+  await expect(page.locator(".file-location a")).toHaveAttribute(
+    "href",
+    /^https:\/\/github\.com\/sample\/cart\/blob\/f{40}\/src\/cart\/two\.py#L3-L5$/,
+  )
   await fits(page)
 })
 
@@ -350,8 +369,38 @@ test("invalid roots and unknown refs are correctable without losing scope", asyn
   await expect(page.getByLabel("Версия", { exact: true })).toHaveAttribute("aria-invalid", "true")
   await expect(page.getByLabel("Область анализа", { exact: true })).toHaveValue("src/cart")
   await page.getByLabel("Версия", { exact: true }).fill("v1")
+  const scope = page.getByLabel("Область анализа", { exact: true })
+  await scope.fill("src/missing")
+  await btn(page, "Импортировать").click()
+  await expect(scope).toHaveAttribute("aria-invalid", "true")
+  await expect(scope).toHaveValue("src/missing")
+  await expect(btn(page, "Открыть снимок")).toHaveCount(0)
+  await scope.fill("src/cart")
   await btn(page, "Импортировать").click()
   await expect(btn(page, "Открыть снимок")).toBeVisible()
+})
+
+test("disabled generation offers cited search results without spending a run", async ({ page }) => {
+  let submissions = 0
+  await page.route("**/api/v1/session", async (route) => {
+    const response = await route.fetch()
+    const data = await response.json()
+    data.capabilities.generator = "disabled"
+    await route.fulfill({ response, json: data })
+  })
+  page.on("request", (req) => {
+    if (req.url().endsWith("/runs") && req.method() === "POST") submissions++
+  })
+  await open(page)
+  await field(page).fill("dispatch_request")
+  await btn(page, "Найти материалы").click()
+  await expect(page.locator(".thread")).toContainText("Сервис генерации отключён")
+  await expect(page.locator(".found")).toContainText("dispatch_request")
+  await expect(page.locator(".answer")).toHaveCount(0)
+  await page.locator(".found .citation").first().click()
+  await expect(page.locator(".cm-cited").first()).toBeVisible()
+  await expect(page.locator(".file-location a")).toHaveAttribute("href", new RegExp(sha))
+  expect(submissions).toBe(0)
 })
 
 test("core screens expose accessible names and legible contrast", async ({ page }) => {

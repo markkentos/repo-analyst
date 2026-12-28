@@ -6,6 +6,37 @@ from repomind.search.retrieval import exact_symbols, name_weight
 from tests.test_agent import retriever
 
 
+def test_same_method_in_two_classes_is_disambiguated_with_a_fresh_citation(db):
+    engine = retriever(
+        db,
+        {
+            "m.py": """\
+class Load:
+    def select(self):
+        return "input"
+
+class Save:
+    def select(self):
+        return "output"
+"""
+        },
+    )
+    q = "Where is select?"
+    options = analyze(engine, q).answer
+    assert options["status"] == "needs_clarification" and not options["claims"]
+    assert {row["label"] for row in options["choices"]} == {"m.Load.select", "m.Save.select"}
+    chosen = next(row for row in options["choices"] if "Save" in row["label"])
+    for out in (
+        analyze(engine, q, selected=chosen["id"]),
+        analyze(engine, "Where is Save.select?"),
+    ):
+        assert out.answer["status"] == "answered" and out.selected == chosen["id"]
+        refs = {e["id"]: e for e in out.answer["evidence"]}
+        for item in out.answer["claims"]:
+            assert "input" not in item["text"] and "Load.select" not in item["text"]
+            assert all(refs[key]["start_line"] >= 6 for key in item["evidence_ids"])
+
+
 def test_only_concrete_overload_is_selected(db):
     engine = retriever(
         db,
