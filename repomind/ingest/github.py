@@ -19,9 +19,11 @@ from typing import Any
 from urllib.parse import quote, urlsplit
 
 import httpx
+from pydantic import ValidationError
 
 from repomind.config import GITHUB_API_VERSION, MIB, Settings
 from repomind.errors import Problem, import_limit, integrity_error, missing_scope, timed_out
+from repomind.ingest import upstream
 from repomind.ingest.content import Entry, archive_entries, redact
 from repomind.ingest.paths import full_sha, normalize_ref, relative_path, repository_name
 from repomind.telemetry import measured
@@ -57,6 +59,13 @@ def github_error(delay: int | None = None) -> Problem:
         503,
         retry_after=delay,
     )
+
+
+def parse[T: upstream.Payload](schema: type[T], value: Any) -> T:
+    try:
+        return schema.model_validate(value)
+    except ValidationError:
+        raise github_error() from None
 
 
 def missing_ref() -> Problem:
@@ -229,7 +238,7 @@ class GitHub:
         if repo and status == 301:
             location = headers.get("location", "")
             if not re.fullmatch(r"https://api\.github\.com/repositories/[0-9]+", location):
-                raise unavailable()
+                raise github_error()
             status, body, _ = self._read(location)
         if status == 409:
             raise Problem("EMPTY_REPOSITORY", "В репозитории нет коммитов.", field="url")
@@ -237,32 +246,32 @@ class GitHub:
             if missing:
                 return None
             if repo:
+                if status == 422:
+                    raise github_error()
                 raise unavailable()
             raise missing_ref()
         if status != 200:
             raise github_error()
         try:
-            return json.loads(body)
+            data = json.loads(body)
+            if data is None:
+                raise github_error()
+            return data
         except (ValueError, RecursionError):
             raise github_error() from None
 
     def project(self, name: str) -> Project:
         clean = repository_name("https://github.com/" + name)
-        metadata = self._json(f"/repos/{clean}", repo=True)
-        if (
-            not isinstance(metadata, dict)
-            or metadata.get("private") is not False
-            or metadata.get("disabled")
-            or metadata.get("visibility", "public") != "public"
-        ):
+        # A malformed success response is not evidence that a repository became private.
+        metadata = parse(upstream.Repository, self._json(f"/repos/{clean}", repo=True))
+        if metadata.private or metadata.disabled or metadata.visibility != "public":
             raise unavailable()
         try:
-            canonical = repository_name("https://github.com/" + metadata["full_name"])
-            return Project(
-                int(metadata["id"]), canonical, str(metadata.get("default_branch") or "main")
-            )
-        except (TypeError, KeyError, ValueError, Problem):
+            canonical = repository_name("https://github.com/" + metadata.full_name)
+            normalize_ref("refs/heads/" + metadata.default_branch)
+        except Problem:
             raise github_error() from None
+        return Project(metadata.id, canonical, metadata.default_branch)
 
     def resolve(self, url: str, ref: str | None = None) -> Revision:
         project = self.project(repository_name(url))
@@ -270,8 +279,8 @@ class GitHub:
         assert ref is not None
         root = f"/repos/{project.name}"
         if full_sha(ref):
-            obj = self._json(f"{root}/git/commits/{ref}")
-            if not isinstance(obj, dict) or obj.get("sha") != ref:
+            commit = parse(upstream.Object, self._json(f"{root}/git/commits/{ref}"))
+            if commit.sha != ref:
                 raise integrity_error()
             return Revision(project, ref)
 
@@ -279,8 +288,11 @@ class GitHub:
         matches = []
         for candidate in refs:
             match = self._json(f"{root}/git/ref/{quote(candidate, safe='/')}", missing=True)
-            if isinstance(match, dict) and match.get("ref") == "refs/" + candidate:
-                matches.append(match["object"])
+            if match is not None:
+                target = parse(upstream.Ref, match)
+                if target.ref != "refs/" + candidate:
+                    raise integrity_error()
+                matches.append(target.object)
         if not matches:
             raise missing_ref()
         if len(matches) > 1:
@@ -292,13 +304,14 @@ class GitHub:
             )
         obj = matches[0]
         for _ in range(8):
-            if not isinstance(obj, dict) or not full_sha(str(obj.get("sha", ""))):
-                raise integrity_error()
-            if obj.get("type") == "commit":
-                return Revision(project, obj["sha"])
-            if obj.get("type") != "tag":
+            if obj.type == "commit":
+                return Revision(project, obj.sha)
+            if obj.type != "tag":
                 raise missing_ref()
-            obj = self._json(f"{root}/git/tags/{obj['sha']}").get("object")
+            tag = parse(upstream.Tag, self._json(f"{root}/git/tags/{obj.sha}"))
+            if tag.sha is not None and tag.sha != obj.sha:
+                raise integrity_error()
+            obj = tag.object
         raise missing_ref()
 
     def acquire(self, rev: Revision, scope: str) -> tuple[Iterator[Entry], bool]:
@@ -338,49 +351,56 @@ class GitHub:
         """Fallback for a small directory in a repository with an oversized archive."""
         root = f"/repos/{rev.project.name}/git"
 
-        def tree(oid: str) -> list[dict[str, Any]]:
-            if not full_sha(oid):
-                raise integrity_error()
-            result = self._json(f"{root}/trees/{oid}")
-            if result.get("truncated"):
+        def tree(oid: str) -> dict[str, upstream.Member]:
+            data = self._json(f"{root}/trees/{oid}")
+            if isinstance(data, dict) and data.get("truncated") is True:
                 raise import_limit("tree_truncated")
-            if result.get("sha") != oid or not isinstance(result.get("tree"), list):
+            result = parse(upstream.Tree, data)
+            if result.sha != oid:
                 raise integrity_error()
-            return list(result["tree"])
+            children: dict[str, upstream.Member] = {}
+            for entry in result.tree:
+                try:
+                    name = relative_path(entry.path)
+                except Problem:
+                    raise integrity_error() from None
+                if "/" in name or name in children:
+                    raise integrity_error()
+                children[name] = entry
+            return children
 
-        commit = self._json(f"{root}/commits/{rev.sha}")
-        if commit.get("sha") != rev.sha:
+        commit = parse(upstream.Commit, self._json(f"{root}/commits/{rev.sha}"))
+        if commit.sha != rev.sha:
             raise integrity_error()
-        oid = commit["tree"]["sha"]
+        oid = commit.tree.sha
         for part in relative_path(scope).split("/"):
-            nxt = next(
-                (item for item in tree(oid) if item["type"] == "tree" and item["path"] == part),
-                None,
-            )
-            if not nxt:
+            nxt = tree(oid).get(part)
+            if not nxt or nxt.type != "tree":
                 raise missing_scope()
-            oid = nxt["sha"]
+            oid = nxt.sha
         pending = deque([(scope, oid)])
         while pending:
             prefix, oid = pending.popleft()
             yield Entry(prefix, "directory", 0)
-            for record in tree(oid):
-                name = relative_path(record["path"])
-                if "/" in name or not full_sha(record["sha"]):
-                    raise integrity_error()
+            for name, record in tree(oid).items():
                 path = f"{prefix}/{name}"
-                if record["type"] == "tree":
-                    pending.append((path, record["sha"]))
-                elif record["type"] == "blob" and record["mode"] in ("100644", "100755"):
+                if record.type == "tree":
+                    pending.append((path, record.sha))
+                elif record.type == "blob" and record.mode in ("100644", "100755"):
+                    if record.size is None:
+                        raise integrity_error()
 
-                    def read(blob_id: str = record["sha"]) -> bytes:
-                        blob = self._json(f"{root}/blobs/{blob_id}")
-                        if blob.get("sha") != blob_id or blob.get("encoding") != "base64":
+                    def read(blob_id: str = record.sha) -> bytes:
+                        blob = parse(upstream.Blob, self._json(f"{root}/blobs/{blob_id}"))
+                        if blob.sha != blob_id or blob.encoding != "base64":
                             raise integrity_error()
-                        return base64.b64decode(blob["content"].replace("\n", ""), validate=True)
+                        try:
+                            return base64.b64decode(blob.content.replace("\n", ""), validate=True)
+                        except ValueError:
+                            raise integrity_error() from None
 
                     # Only allowlisted files need a network request.
-                    yield Entry(path, "file", record["size"], read)
+                    yield Entry(path, "file", record.size, read)
                 else:
                     yield Entry(path, "other", 0)
 
@@ -396,12 +416,18 @@ class GitHub:
         if since:
             query["since"] = since.astimezone(UTC).isoformat()
         result = self._json(f"/repos/{rev.project.name}/commits?{httpx.QueryParams(query)}")
-        return [
-            {
-                "sha": row["sha"],
-                "message": redact(row["commit"]["message"])[:1000],
-                "date": row["commit"]["committer"]["date"],
-            }
-            for row in result[:20]
-            if full_sha(row["sha"])
-        ]
+        if not isinstance(result, list) or len(result) > 20:
+            raise github_error()
+        history = []
+        for item in result:
+            row = parse(upstream.HistoryItem, item)
+            date = row.commit.committer.date
+            try:
+                if datetime.fromisoformat(date).tzinfo is None:
+                    raise ValueError
+            except ValueError:
+                raise github_error() from None
+            history.append(
+                {"sha": row.sha, "message": redact(row.commit.message)[:1000], "date": date}
+            )
+        return history
