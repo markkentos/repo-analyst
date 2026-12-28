@@ -171,6 +171,9 @@ def source_order(
             overlap = len(terms.intersection(lexemes(value)))
             changed = not edited.isdisjoint(range(start, end + 1))
             score = 6 * overlap + 5 * changed + 5 * (kind in {"yield", "with"})
+            if not edited and kind == "call":
+                # On the unchanged side of a pure insertion, retain the surrounding effects.
+                score += 3
             if kind == "if" and changed:
                 score += 1
             if edited:

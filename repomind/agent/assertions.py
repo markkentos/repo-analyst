@@ -62,7 +62,7 @@ def _declared_order(text: str) -> bool | None:
     return None
 
 
-def _manager_order(book: EvidenceBook, rows: list[Data], text: str) -> bool | None:
+def manager_order(book: EvidenceBook, rows: list[Data], text: str) -> bool | None:
     """Compare only unambiguous statements in one lexical scope and revision."""
     spans: dict[tuple[str, str], list[tuple[int, int]]] = defaultdict(list)
     for row in rows:
@@ -130,7 +130,7 @@ def consistent(text: str, ids: list[str], book: EvidenceBook) -> bool:
             return False
         declared = _declared_order(text)
         if declared is not None and len(sides) == 1:
-            actual = _manager_order(book, rows, text)
+            actual = manager_order(book, rows, text)
             if actual is not None and actual != declared:
                 return False
     return True

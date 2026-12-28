@@ -20,6 +20,7 @@ from repomind.agent.trace import trace
 from repomind.analysis.conditions import guard_labels
 from repomind.config import PROMPT_VERSION, TOOL_VERSION
 from repomind.errors import Problem, provider_error
+from repomind.ingest.content import redact
 from repomind.ingest.github import GitHub
 from repomind.search.corpus import Corpus, Data
 from repomind.search.lexicon import tokens
@@ -297,6 +298,8 @@ def _payload(f: Findings, history: list[Data], prior_summary: str) -> Data:
         body["earlier_selections"] = prior_summary[:400]
     if f.selected:
         body["selected_symbol"] = f.c.node(f.selected).qualname
+    if f.intent.short:
+        body["brief"] = True
     if f.intent.mode == "trace" and f.book.graph:
         body["static_calls"] = [
             [
@@ -356,9 +359,11 @@ def _generate(
 ) -> Data:
     tools = f.tools
     correction = None
+    prior_claims: list[str] = []
     tool_results: list[Data] = []
     max_calls = f.c.db.settings.limits.generations
     checked: Data | None = None
+    rejected = 0
     for attempt in range(max_calls):
         if tools.check:
             tools.check()
@@ -384,11 +389,27 @@ def _generate(
         payload = _payload(f, history, summary)
         if tool_results:
             payload["recent_tool_results"] = tool_results[-2:]
+        if correction and prior_claims:
+            # Only data from this attempt may appear in a repair. No model output enters
+            # the instruction message and no previous source ID is granted citation rights.
+            payload["previous_draft"] = prior_claims
         if len(json.dumps(payload, ensure_ascii=False).encode()) > 21000:
             payload.pop("history", None)
             payload.pop("earlier_selections", None)
         before = usage["generations"]
-        raw = generator.generate(payload, allowed, correction=correction)
+        try:
+            raw = generator.generate(payload, allowed, correction=correction)
+        except Problem as ex:
+            if checked is None or ex.code not in {"GENERATION_LIMIT", "BUDGET_EXHAUSTED"}:
+                raise
+            usage.update(stop=ex.code, rejected=rejected, corrections=0)
+            checked["limitations"].append(
+                f.say(
+                    "Оставшегося времени или бюджета не хватило на повторную генерацию.",
+                    "The remaining time or budget was insufficient for another generation.",
+                )
+            )
+            return checked
         if usage["generations"] == before:
             usage["generations"] += 1
         if isinstance(raw, dict):
@@ -421,6 +442,12 @@ def _generate(
             usage["rejected"] = len(defects)
             break
         correction = defects
+        rejected = len(defects)
+        if isinstance(raw, dict) and isinstance(raw.get("claims"), list):
+            prior_claims = [
+                redact(str(item.get("text", ""))[:350]) if isinstance(item, dict) else ""
+                for item in raw["claims"][:5]
+            ]
         usage["corrections"] = 1
     if checked is None:
         checked, _ = verify({}, f.book, f.intent.ru, notes=[*notes, *f.limitations])

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from repomind.agent.assertions import manager_order
 from repomind.agent.findings import Findings
 from repomind.agent.statements import source_order
 from repomind.search.corpus import Corpus, Data
@@ -157,6 +158,19 @@ def differences(f: Findings) -> None:
                     if steps:
                         owner, sequence = steps
                         summary = " → ".join(sequence)
+                        managers = [
+                            part for part in sequence if part.startswith(("with ", "async with "))
+                        ]
+                        pauses = [
+                            part
+                            for part in sequence
+                            if part == "yield" or part.startswith("yield ")
+                        ]
+                        if len(managers) == 1 and pauses:
+                            before = manager_order(f.book, [f.book.records[key]], pauses[0])
+                            if before is not None:
+                                position = "BEFORE" if before else "AFTER"
+                                f.hint(f"{side}: enter {managers[0]} {position} {pauses[0]}", [key])
                         f.hint(f"{side} {owner} in source order: {summary}", [key])
                         orders.append((side, f"{owner} — {summary}", key))
         f.add(
