@@ -9,9 +9,23 @@ import httpx
 import pytest
 
 from evaluation.load.client import Fault, events, local, session
+from evaluation.load.cold import next_delay
 from evaluation.load.metrics import Journal, distribution, report, summarize
 from evaluation.load.ready import Pace, open_guest, step
 from evaluation.load.stand import serve
+
+
+def test_live_imports_stop_on_outages_and_never_repeat_an_individual_failure():
+    timeout = {"error": "GITHUB_UNAVAILABLE", "transfers": [{"code": "CONNECT_TIMEOUT"}]}
+    assert next_delay({}, 10, True) == 10
+    assert next_delay({}, -10, False) == 0
+    assert next_delay(timeout, 10, False) == 120
+    assert next_delay(timeout, 200, False) == 200
+    assert next_delay(timeout, 10, True) is None
+    assert next_delay({**timeout, "retry_after": 15}, 10, False) is None
+    assert next_delay({**timeout, "transfers": [{"http_status": 429}]}, 10, False) is None
+    assert next_delay({"error": "REPOSITORY_UNAVAILABLE"}, 30, False) is None
+    assert next_delay({"error": "OUT_OF_PROFILE"}, 30, False) is None
 
 
 def test_percentiles_failures_and_minimum_counts(tmp_path):

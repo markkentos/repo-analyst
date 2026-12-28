@@ -266,6 +266,8 @@ def test_retry_limit_and_rate_reset():
     delays = []
 
     def disconnected(request):
+        assert request.extensions["timeout"]["connect"] == 8
+        assert request.extensions["timeout"]["read"] == 25
         raise httpx.ReadTimeout("fake")
 
     gh = client(disconnected, pause=delays.append)

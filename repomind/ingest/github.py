@@ -182,7 +182,7 @@ class GitHub:
                         transport=self.transport,
                         trust_env=False,
                         follow_redirects=False,
-                        timeout=min(left, 25),
+                        timeout=httpx.Timeout(min(left, 25), connect=min(left, 8)),
                     ) as client,
                     client.stream(
                         "GET", target, headers=headers, extensions={"sni_hostname": host}

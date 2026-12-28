@@ -93,6 +93,27 @@ async def sample(runtime: Runtime, example: Example, index: int) -> Data:
     return row
 
 
+def next_delay(row: Data, wait: float, previous_failure: bool) -> float | None:
+    """Keep isolated transport failures in the sample. Stop on rate limits or an outage."""
+    code = row.get("error")
+    if not code:
+        return max(0.0, wait)
+    if code != "GITHUB_UNAVAILABLE" or previous_failure or row.get("retry_after"):
+        return None
+    transfers = row.get("transfers", [])
+    if not transfers or transfers[-1].get("code") not in {
+        "CONNECT_FAILURE",
+        "CONNECT_TIMEOUT",
+        "READ_TIMEOUT",
+        "NETWORK_FAILURE",
+        "NETWORK_TIMEOUT",
+        "DNS_FAILURE",
+    }:
+        return None
+    # This schedules the next independent import. There is no retry of a measured job.
+    return max(120.0, wait)
+
+
 async def run(
     folder: Journal,
     example: Example,
@@ -101,13 +122,15 @@ async def run(
     encoder: Literal["features", "qwen"],
     interval: float,
 ) -> None:
+    previous_failure = False
     for i in range(count):
         before = time.monotonic()
         with fresh(postgres, encoder) as db:
             row = await sample(Runtime(db), example, i)
             folder.save(row)
-        if row.get("error") in {"GITHUB_UNAVAILABLE", "REPOSITORY_UNAVAILABLE", "OUT_OF_PROFILE"}:
-            # Avoid producing repeated traffic to an unavailable public source.
+        delay = next_delay(row, interval - (time.monotonic() - before), previous_failure)
+        if delay is None:
             break
+        previous_failure = bool(row.get("error"))
         if i + 1 < count:
-            await asyncio.sleep(max(0.0, interval - (time.monotonic() - before)))
+            await asyncio.sleep(delay)
