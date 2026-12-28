@@ -390,17 +390,67 @@ class Diagram(BaseModel):
     truncated: bool
 
 
+class Version(BaseModel):
+    snapshot_id: str
+    sha: str
+    scope: str | None
+
+
 class Comparison(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    base: Data
-    target: Data
+    base: Version
+    target: Version
     common_scope: str | None
+    tree_complete: bool
+    scope_absence_verified: bool | None = None
     identical: bool
     total: int
     incomplete: bool
     limitations: list[str]
     counts: dict[str, int]
     categories: dict[str, int] | None = None
+
+
+class ImpactRoute(BaseModel):
+    node: str
+    route: str
+    edges: list[str]
+
+
+class Impact(BaseModel):
+    groups: dict[str, list[ImpactRoute]]
+    test_count: int
+    unknown_count: int
+
+
+class Commit(BaseModel):
+    sha: str
+    date: str
+    message: str
+
+
+class History(BaseModel):
+    path: str
+    items: list[Commit]
+    page: int
+    next_page: int | None
+
+
+class CheckInfo(BaseModel):
+    name: str
+    status: Literal["passed", "failed", "skipped", "error"]
+    duration_ms: int
+
+
+class ReportReference(BaseModel):
+    test_run_id: str
+    profile_id: str
+    revision: str
+    status: str
+    checks: list[CheckInfo] = Field(default_factory=list)
+    passed: int = 0
+    failed: int = 0
+    skipped: int = 0
+    duration_ms: int = 0
 
 
 class Answer(BaseModel):
@@ -415,9 +465,9 @@ class Answer(BaseModel):
     choices: list[Definition] | None = None
     comparison: Comparison | None = None
     goal: str | None = None
-    impact: Data | None = None
-    history: Data | None = None
-    test_report: Data | None = None
+    impact: Impact | None = None
+    history: History | None = None
+    test_report: ReportReference | None = None
 
 
 class Usage(BaseModel):
@@ -467,6 +517,40 @@ class ConversationInfo(BaseModel):
     status: RunStatus | None
 
 
+class DiffLine(BaseModel):
+    block: int
+    type: Literal["context", "delete", "add"]
+    base_line: int | None
+    target_line: int | None
+    text: str
+
+
+class Parameter(BaseModel):
+    name: str
+    kind: str
+    required: bool
+    default: str
+    type: str
+
+
+class ChangedDefinition(Definition):
+    parameters: list[Parameter]
+    raises: list[Data]
+    decorators: list[str]
+
+
+class SymbolChange(BaseModel):
+    name: str
+    kind: str
+    status: Literal["added", "deleted", "modified"]
+    base: ChangedDefinition | None
+    target: ChangedDefinition | None
+    changed_fields: list[str]
+    ambiguous: bool
+    potentially_breaking: bool
+    tests: list[RelatedTest]
+
+
 class ChangeInfo(BaseModel):
     path: str
     old_path: str | None
@@ -477,19 +561,13 @@ class ChangeInfo(BaseModel):
     hypothesis: bool
     similarity: float | None
     possible_targets: list[str]
-    lines: list[Data]
-    symbols: list[Data]
+    lines: list[DiffLine]
+    symbols: list[SymbolChange]
     truncated: bool
 
 
 class Changes(Page[ChangeInfo]):
     comparison: Comparison
-
-
-class Commit(BaseModel):
-    sha: str
-    date: str
-    message: str
 
 
 class Commits(Page[Commit]):
@@ -506,12 +584,6 @@ class ProfileInfo(BaseModel):
     revision: str
     tests: list[str]
     limits: dict[str, int]
-
-
-class CheckInfo(BaseModel):
-    name: str
-    status: Literal["passed", "failed", "skipped", "error"]
-    duration_ms: int
 
 
 class TestInfo(BaseModel):
