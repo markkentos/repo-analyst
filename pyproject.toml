@@ -46,6 +46,7 @@ ignore = ["E501", "RUF001", "RUF002", "RUF003", "B008"]
 
 [tool.mypy]
 python_version = "3.12"
+plugins = ["pydantic.mypy"]
 check_untyped_defs = true
 warn_unused_ignores = true
 warn_redundant_casts = true
