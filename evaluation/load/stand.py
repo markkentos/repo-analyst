@@ -88,7 +88,11 @@ def fresh(postgres: bool, encoder: Literal["features", "qwen"]) -> Iterator[Data
 
 
 @contextmanager
-def serve(runtime: Runtime, kinds: tuple[str, ...] = ("import", "build")) -> Iterator[str]:
+def serve(
+    runtime: Runtime, kinds: tuple[str, ...] = ("import", "build"), *, workers: int = 1
+) -> Iterator[str]:
+    if not 1 <= workers <= 16:
+        raise ValueError("Invalid worker count")
     worker = Worker(runtime, kinds)
     config = uvicorn.Config(
         create_app(runtime),
@@ -104,7 +108,9 @@ def serve(runtime: Runtime, kinds: tuple[str, ...] = ("import", "build")) -> Ite
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
         api = threading.Thread(target=server.run, kwargs={"sockets": [sock]}, daemon=True)
-        jobs = threading.Thread(target=worker.serve, kwargs={"clean": False}, daemon=True)
+        jobs = threading.Thread(
+            target=worker.serve, kwargs={"clean": False, "concurrency": workers}, daemon=True
+        )
         api.start()
         jobs.start()
         try:

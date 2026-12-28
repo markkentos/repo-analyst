@@ -93,7 +93,7 @@ services:
 
   answers:
     <<: *app
-    command: ["python", "-m", "repomind.worker", "--kinds", "run", "--no-cleanup"]
+    command: ["python", "-m", "repomind.worker", "--kinds", "run", "--no-cleanup", "--concurrency", "${REPOMIND_ANSWER_WORKERS:-1}"]
     mem_limit: 3g
 
   monitor:

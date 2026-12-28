@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import json
 from contextlib import AsyncExitStack
+from threading import Barrier, get_ident
 from time import perf_counter
 
 import httpx
@@ -16,6 +17,7 @@ from evaluation.load.ready import Pace, open_guest, step
 from evaluation.load.stand import fresh, serve
 from repomind.config import EXAMPLES
 from repomind.errors import Problem
+from repomind.runs import execute_run
 from tests.fakes import archive
 
 
@@ -146,3 +148,32 @@ def test_measure_through_socket_including_queue_and_terminal_event(site):
 
     with serve(site.runtime, ("run",)) as url:
         asyncio.run(run(url))
+
+
+def test_five_workers_process_distinct_guests_on_one_snapshot(site, monkeypatch):
+    rendezvous = Barrier(5, timeout=20)
+    identities = []
+    site.runtime.settings.poll_seconds = 0.05
+    origin = site.runtime.settings.origin
+
+    def together(task, runtime):
+        identities.append((get_ident(), task.lease.id, task.lease.session_id, id(runtime)))
+        rendezvous.wait()
+        return execute_run(task, runtime)
+
+    monkeypatch.setattr("repomind.worker.execute_run", together)
+
+    async def concurrent(url):
+        pace = Pace()
+        async with AsyncExitStack() as stack:
+            guests = [await open_guest(stack, url, origin, "extractive", pace) for _ in range(5)]
+            rows = await asyncio.gather(
+                *(step(g, "direct", i, i, 1, pace) for i, g in enumerate(guests))
+            )
+            assert all("error" not in row and row["terminal"] == "result" for row in rows), rows
+            assert len({row["question"] for row in rows}) == 5
+
+    with serve(site.runtime, ("run",), workers=5) as url:
+        asyncio.run(concurrent(url))
+    assert len(identities) == 5
+    assert [len(set(col)) for col in zip(*identities, strict=True)] == [5, 5, 5, 1]

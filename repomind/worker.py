@@ -104,20 +104,33 @@ class Worker:
                 log.error("cleanup.failed", extra={"exception_type": type(exc).__name__})
             self.stop.wait(600)
 
-    def serve(self, *, clean: bool = True) -> None:
+    def _consume(self) -> None:
+        while not self.stop.is_set():
+            try:
+                if not self.step():
+                    self.stop.wait(self.runtime.settings.poll_seconds)
+            except Exception as exc:
+                log.error("queue.unavailable", extra={"exception_type": type(exc).__name__})
+                self.stop.wait(2)
+
+    def serve(self, *, clean: bool = True, concurrency: int = 1) -> None:
+        """One process, one resident encoder, one independent lease per consumer."""
+        if not 1 <= concurrency <= 16:
+            raise ValueError("Worker concurrency must be between 1 and 16")
+        consumers: list[threading.Thread] = []
         cleaner = threading.Thread(target=self._clean, name="retention", daemon=True)
         if clean:
             cleaner.start()
         try:
-            while not self.stop.is_set():
-                try:
-                    if not self.step():
-                        self.stop.wait(self.runtime.settings.poll_seconds)
-                except Exception as exc:
-                    log.error("queue.unavailable", extra={"exception_type": type(exc).__name__})
-                    self.stop.wait(2)
+            for index in range(1, concurrency):
+                thread = threading.Thread(target=self._consume, name=f"queue-{index}")
+                thread.start()
+                consumers.append(thread)
+            self._consume()
         finally:
             self.stop.set()
+            for consumer in consumers:
+                consumer.join()
             if clean:
                 cleaner.join(timeout=10)
 
@@ -125,6 +138,13 @@ class Worker:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--kinds", nargs="+", choices=KINDS, default=KINDS)
+    parser.add_argument(
+        "--concurrency",
+        type=int,
+        default=1,
+        choices=range(1, 17),
+        help="Number of independent consumers sharing this process",
+    )
     parser.add_argument(
         "--no-cleanup", action="store_true", help="Use when another worker owns cleanup."
     )
@@ -136,7 +156,7 @@ def main() -> None:
         worker = Worker(Runtime(db), tuple(args.kinds))
         for sig in (signal.SIGINT, signal.SIGTERM):
             signal.signal(sig, lambda *_: worker.stop.set())
-        worker.serve(clean=not args.no_cleanup)
+        worker.serve(clean=not args.no_cleanup, concurrency=args.concurrency)
     finally:
         db.close()
 
