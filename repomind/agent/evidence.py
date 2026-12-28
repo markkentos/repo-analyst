@@ -290,11 +290,18 @@ class EvidenceBook:
 
 _LINK = re.compile(r"""https?://(?!['"])|javascript:|data:text/|\]\(""", re.I)
 _CALL = re.compile(
-    r"\b(?:calls|invokes|вызыва(?:ет|ют)|переда[её]т управление)\s+"
-    r"(?:(?:the )?(?:function|method|метод|функцию)\s+)?[\"'«\x60]*([\w.]+)",
+    r"\b(?:(?P<indirect>by (?:calling|invoking)|вызывая|вызвав)|"
+    r"calls|invokes|вызыва(?:ет|ют)|переда[её]т управление)\s+"
+    r"(?:(?:the )?(?:function|method|метод|функцию)\s+)?[\"'«\x60]*(?P<expression>[\w.]+)",
     re.I,
 )
 _SUBJECT = re.compile(r"([\w.]+)[\"'»\x60]*(?:\(\))?\s*$")
+_LEADING_SUBJECT = re.compile(
+    r"^\s*(?:the\s+)?(?:(?:method|function|метод|функция)\s+)?"
+    r"[\x60\"'«]*((?:[^\W\d]\w*\.)*[^\W\d]\w*)[\x60\"'»]*(?:\(\))?\s+"
+    r"[^,;!?]{1,140},?\s*$",
+    re.I,
+)
 _ALWAYS = re.compile(r"\b(?:always|never|всегда|никогда)\b", re.I)
 
 
@@ -313,7 +320,7 @@ def _support(claim: Claim, book: EvidenceBook) -> Kind | None:
         return None
     result: Kind = claim.kind
     for match in _CALL.finditer(claim.text):
-        expression = match[1].rstrip(".")
+        expression = match["expression"].rstrip(".")
         name = expression.rsplit(".", 1)[-1]
         if name.casefold() in {
             "the",
@@ -329,7 +336,14 @@ def _support(claim: Claim, book: EvidenceBook) -> Kind | None:
             continue
         if name.casefold() in {"to", "of"}:
             continue
-        subject = _SUBJECT.search(claim.text[: match.start()])
+        before = claim.text[: match.start()]
+        if match["indirect"]:
+            # "f does X by calling g" must show g inside f, even when both
+            # the immediate caller and the outer entry point are in the citation.
+            sentence = re.split(r"[.!?]\s+", before)[-1]
+            subject = _LEADING_SUBJECT.match(sentence)
+        else:
+            subject = _SUBJECT.search(before)
         caller = subject[1].strip(".") if subject else ""
         evidence = _cites_call(book, claim.evidence_ids, expression, caller)
         if not evidence:

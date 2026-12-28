@@ -178,6 +178,32 @@ def test_uncertain_call_must_name_the_exact_receiver_and_cite_the_guard(db):
     assert "runtime" in out["limitations"][0]
 
 
+def test_call_attribution_must_match_the_immediate_caller(db):
+    c = retriever(
+        db,
+        {
+            "flow.py": "def dispatch():\n    return prepare()\ndef prepare():\n    return update()\ndef update(): return 1"
+        },
+    ).corpus
+    book = EvidenceBook(c)
+    all_lines = book.add(c, "flow.py", 1, 5)
+    body = book.add(c, "flow.py", 3, 4)
+    out, issues = verify(
+        answer(
+            fact("dispatch builds the context by calling update().", all_lines),
+            fact("Функция dispatch готовит данные, вызывая update().", all_lines),
+            fact("The `dispatch` function prepares data by invoking prepare().", body),
+            fact("The `prepare` function prepares data by calling update().", body),
+            fact("Функция prepare готовит данные, вызывая update().", body),
+            fact("dispatch calls prepare. It updates data by calling update().", all_lines),
+        ),
+        book,
+        False,
+    )
+    assert issues == ["claim-1", "claim-2", "claim-3"]
+    assert len(out["claims"]) == 3
+
+
 def test_attribute_site_must_belong_to_named_method_in_english_or_russian(db):
     c = retriever(
         db,
