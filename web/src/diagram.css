@@ -1,0 +1,188 @@
+.diagram {
+  height: 100%;
+  min-height: 450px;
+  display: flex;
+  flex-direction: column;
+}
+.diagram.large {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: var(--paper);
+}
+.diagram-top {
+  padding: 14px var(--inside);
+  border-bottom: 1px solid var(--line);
+}
+.diagram-top h3 {
+  max-width: 100%;
+  flex: 1;
+}
+.graph-filters {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 8px 0 4px;
+}
+.graph-filters select {
+  padding: 6px 9px;
+  width: auto;
+  font-size: 13px;
+  font-weight: 510;
+}
+.diagram-top small,
+.graph-footer p {
+  font-size: 12px;
+  color: var(--muted);
+}
+.diagram-steps,
+.chart {
+  flex: 1;
+  min-height: 210px;
+}
+.chart {
+  position: relative;
+  background: #f8fbf9;
+}
+.chart .react-flow__handle {
+  opacity: 0;
+  pointer-events: none;
+}
+.chart .react-flow__attribution a {
+  color: #576960;
+}
+.node-card {
+  border-radius: 11px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  background: #fff;
+  border: 1.5px solid #9dbbb0;
+  box-shadow: 0 2px 6px #1844350d;
+  padding-right: 6px;
+}
+.node-card.centered {
+  background: var(--soft);
+  border: 2px solid var(--accent);
+}
+.node-card:hover,
+.node-card:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 2px 8px #1844351a;
+}
+.node-name {
+  display: grid;
+  min-width: 0;
+  text-align: left;
+  gap: 4px;
+  padding: 12px 0 12px 13px;
+  flex: 1;
+}
+.node-name code {
+  font-size: 16px;
+  font-weight: 650;
+  color: var(--strong);
+}
+.node-name small {
+  font-size: 12.5px;
+}
+.edge-label {
+  position: absolute;
+  pointer-events: all;
+  color: var(--strong);
+  border: 1px solid #bbd5c9;
+  border-radius: 7px;
+  background: white;
+  padding: 3px 8px;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 540;
+  line-height: 1.4;
+}
+.edge-label.possible {
+  border: 1px dashed #b6701e;
+  color: var(--amber);
+  background: #fffaf0;
+}
+.edge-label:hover {
+  border-color: var(--ink);
+  box-shadow: var(--shadow);
+  text-decoration: underline;
+}
+.zoom {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  display: flex;
+  z-index: 5;
+  background: white;
+  border-radius: 9px;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--line);
+}
+.graph-footer {
+  padding: 12px var(--inside);
+  border-top: 1px solid var(--line);
+  max-height: 34%;
+  overflow: auto;
+}
+.graph-footer p {
+  margin: 8px 0 0;
+}
+.unresolved {
+  font-size: 13px;
+  line-height: 2;
+  margin: 8px 0;
+}
+.unresolved code {
+  overflow-wrap: anywhere;
+}
+.diagram-steps {
+  padding: 0 var(--inside) 12px;
+  font-size: 14px;
+  overflow: auto;
+}
+.diagram-steps > ol > li {
+  padding-block: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.diagram-steps > ol > li > .row {
+  margin-bottom: 6px;
+}
+.diagram-steps h3 {
+  margin-top: 20px;
+}
+.step-symbol {
+  font: 550 13px var(--mono);
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}
+.step-symbol:hover {
+  text-decoration: underline;
+}
+.diagram-steps .row {
+  gap: 6px;
+}
+@media (max-width: 540px) {
+  .diagram-top h3 {
+    font-size: 15px;
+    flex-basis: 100%;
+  }
+  .diagram-top {
+    padding: 10px 12px;
+  }
+  .graph-filters {
+    gap: 4px;
+  }
+  .graph-filters select {
+    font-size: 12px;
+    padding: 6px 4px;
+  }
+  .graph-footer {
+    padding: 8px 10px;
+  }
+  .graph-footer p {
+    font-size: 11px;
+  }
+}

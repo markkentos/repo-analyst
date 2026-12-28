@@ -305,7 +305,7 @@ class Relation(BaseModel):
     guards: list[Guard]
     site: Location
     count: int | None = None
-    members: list[Data] | None = None
+    members: list[Location] | None = None
 
 
 class Graph(BaseModel):

@@ -1,0 +1,200 @@
+.browse > .input-icon {
+  margin-top: 16px;
+  margin-bottom: 6px;
+}
+.tree-items {
+  list-style: none;
+  padding: 0;
+}
+.browse > .tree-items {
+  margin-top: 15px;
+}
+.tree-items.nested {
+  padding-left: 12px;
+  border-left: 1px solid var(--line);
+  margin-left: 14px;
+}
+.tree-line {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 9px;
+  font: 13px/1.5 var(--mono);
+  padding: 7px;
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+.tree-line svg {
+  color: var(--accent);
+}
+.tree-line:hover {
+  background: var(--mint);
+}
+.tree-line small {
+  margin-left: auto;
+  font:
+    12px "Onest Variable",
+    sans-serif;
+}
+.preview {
+  font-size: 12px;
+  line-height: 1.55;
+  background: var(--bg);
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  white-space: pre-wrap;
+  overflow: auto;
+  max-height: 142px;
+}
+.search-help {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+  min-height: 240px;
+  padding: 20px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.source-view {
+  height: 100%;
+  min-height: 355px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.source-toolbar,
+.source-controls,
+.reader-info,
+.source-controls form {
+  display: flex;
+  align-items: center;
+}
+.source-toolbar {
+  padding: 8px 14px;
+  justify-content: space-between;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.source-toolbar > .button {
+  color: var(--accent);
+  padding-left: 2px;
+}
+.file-location {
+  display: grid;
+  gap: 6px;
+  padding: 2px 17px 10px;
+}
+.file-location code {
+  font-size: 13px;
+  font-weight: 560;
+}
+.file-location .external {
+  margin-left: auto;
+}
+.source-controls {
+  padding: 7px 10px;
+  border-block: 1px solid var(--line);
+  flex-wrap: wrap;
+  gap: 2px;
+}
+.source-controls .button {
+  gap: 4px;
+  padding-inline: 7px;
+}
+.source-controls form {
+  gap: 3px;
+  margin-left: auto;
+}
+.source-controls input {
+  width: 75px;
+  padding: 5px;
+  font: 12px var(--mono);
+}
+.reader,
+.source-view > .spinner {
+  flex: 1;
+  min-height: 120px;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+.reader .cm-editor .cm-content:focus-visible {
+  outline: none;
+}
+.reader .cm-editor.cm-focused {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+.reader-info {
+  padding: 8px 14px;
+  border-top: 1px solid var(--line);
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--muted);
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.since {
+  margin: 14px 0;
+}
+.since input {
+  width: fit-content;
+}
+@container (max-width:500px) {
+  .source-controls form {
+    margin-left: 0;
+  }
+}
+@media (max-width: 1130px) {
+  .source-toolbar .actions {
+    gap: 0;
+  }
+  .source-controls .button {
+    font-size: 12px;
+    padding-inline: 5px;
+  }
+  .source-controls input {
+    width: 60px;
+  }
+}
+@media (max-width: 550px) {
+  .file-location code,
+  .file-location small,
+  .file-location .external {
+    font-size: 12px;
+  }
+  .file-location .row {
+    gap: 6px;
+  }
+  .source-toolbar {
+    padding: 5px 10px;
+  }
+  .source-controls {
+    padding: 6px 10px;
+  }
+  .source-controls input {
+    height: 29px;
+    font-size: 13px;
+  }
+  .tree-line small {
+    font-size: 11px;
+  }
+  .tree-line {
+    font-size: 12px;
+  }
+  .source-controls form {
+    gap: 4px;
+    margin-left: 0;
+  }
+  .reader-info {
+    font-size: 11px;
+    padding: 7px 10px;
+  }
+  .reader .cm-editor {
+    font-size: 12px;
+  }
+}

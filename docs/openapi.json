@@ -2963,7 +2963,7 @@
             "anyOf": [
               {
                 "items": {
-                  "$ref": "#/components/schemas/Data"
+                  "$ref": "#/components/schemas/Location"
                 },
                 "type": "array"
               },
