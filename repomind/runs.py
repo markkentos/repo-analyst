@@ -298,6 +298,7 @@ def execute_run(task: Task, runtime: Runtime, *, generator: Generator | None = N
         if oldest["symbol"]:
             summary = (summary + " " + oldest["mode"] + " " + oldest["symbol"])[-400:].strip()
     usage = default_usage()
+    task.usage = usage
     if not generator and runtime.settings.generator in {"local", "remote"}:
         generator = ChatGenerator(
             runtime.settings, usage, db=task.db, lease=lease, remaining=task.remaining

@@ -142,6 +142,30 @@ def test_late_publication_and_failure_leave_no_answer(ready, db, monkeypatch):
         assert not session.scalar(select(Event).where(Event.type == "result"))
 
 
+def test_last_minute_timeout_preserves_consumed_usage_without_an_answer(ready, db, monkeypatch):
+    runtime, _, _ = ready
+    requested = start(*ready)
+
+    def too_late(task, record, result, summary):
+        assert task.usage is result.usage
+        assert task.usage["tools"] > 0
+        task.usage.update(generations=2, input_tokens=430, output_tokens=62)
+        task.usage["calls"].append({"input": 430, "output": 62})
+        monkeypatch.setattr(task, "remaining", lambda: 0.0)
+        raise Problem("PROVIDER_UNAVAILABLE", "Late result", 503)
+
+    monkeypatch.setattr("repomind.runs._publish", too_late)
+    assert Worker(runtime).step()
+    with db.transaction() as session:
+        job = session.get(Job, requested["run_id"])
+        run = session.get(Run, job.id)
+        assert job.status == "failed" and job.error["code"] == "TIMEOUT"
+        assert run.answer is None and not count(session, ClaimRow)
+        assert run.usage == job.error["details"]["usage"]
+        assert run.usage["generations"] == 2 and run.usage["input_tokens"] == 430
+        assert len(run.usage["calls"]) == 1
+
+
 def test_comparison_sources_and_settings(ready, db):
     runtime, owner, snap = ready
     previous = seed(db, {"shop.py": "def total(): return 0"}, "c" * 40)

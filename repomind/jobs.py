@@ -329,6 +329,7 @@ class Task:
         self.db = db
         self.lease = lease
         self.stopped = threading.Event()
+        self.usage: dict[str, Any] | None = None
         self.last_report = 0.0
         self.last_stage = ""
 
@@ -415,6 +416,9 @@ class Task:
         try:
             with self.db.transaction(write=True) as session:
                 job = owned(session, self.lease, allow_timeout=True)
+                # Final checks and publishing can still time out after generation has returned.
+                if job.kind == "run" and self.usage is not None:
+                    error.details = {**(error.details or {}), "usage": self.usage}
                 finish(session, job, "failed", error=error)
         except LostLease:
             pass

@@ -73,7 +73,9 @@ class Worker:
         except LostLease:
             log.info("worker.ownership_lost", extra=metadata)
         except Problem as error:
-            task.fail(error if task.remaining() > 0 else timed_out())
+            if task.remaining() <= 0 and error.code != "TIMEOUT":
+                error = timed_out()
+            task.fail(error)
             log.warning("worker.failed", extra={**metadata, "code": error.code})
         except Exception as error:
             # Messages and tracebacks can include source, connector addresses or bound parameters.
