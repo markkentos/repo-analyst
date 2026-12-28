@@ -1,0 +1,23 @@
+{
+  "commit": "46254befedc521c14e39739a980166ec92e0c273",
+  "concurrency": 1,
+  "database": "postgres",
+  "dirty": false,
+  "encoder": "features",
+  "groups": [
+    "cold"
+  ],
+  "hardware": "Intel Core Ultra 5 125H, 32 GiB RAM, SSD, Windows, PG17 in Docker Desktop, one Uvicorn and one worker thread, local object store, deterministic feature encoder",
+  "interval": 219,
+  "path": "cold",
+  "planned": 1,
+  "platform": "Windows-11-10.0.26300-SP0",
+  "prompt_version": "evidence-7",
+  "python": "3.12.7",
+  "repo": "psf/requests",
+  "scope": "src",
+  "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741",
+  "started": "2026-12-28T13:55:08.697467+00:00",
+  "tool_version": "readonly-6",
+  "visibility": "live"
+}

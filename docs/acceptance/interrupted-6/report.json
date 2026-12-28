@@ -1,0 +1,88 @@
+{
+  "below_two_percent": null,
+  "complete_counts": false,
+  "failures": 2,
+  "first": {
+    "max_ms": 70.842,
+    "median_ms": 64.642,
+    "missing": 0,
+    "n": 3,
+    "p95_ms": 70.842,
+    "passed": null,
+    "target_ms": 1000
+  },
+  "groups": {
+    "cold": {
+      "all": {
+        "max_ms": 156501.28,
+        "median_ms": 42940.986,
+        "n": 3,
+        "p95_ms": 156501.28
+      },
+      "answers": {},
+      "completed": 1,
+      "errors": {
+        "GITHUB_UNAVAILABLE": 2
+      },
+      "failed": {
+        "max_ms": 42940.986,
+        "median_ms": 34439.952999999994,
+        "n": 2,
+        "p95_ms": 42940.986
+      },
+      "generation": {},
+      "model_only": {
+        "max_ms": null,
+        "median_ms": null,
+        "n": 0,
+        "p95_ms": null
+      },
+      "origin": {
+        "max_ms": 2687,
+        "median_ms": 2687,
+        "n": 1,
+        "p95_ms": 2687
+      },
+      "passed": null,
+      "queue": {
+        "max_ms": 199.587,
+        "median_ms": 195.115,
+        "n": 3,
+        "p95_ms": 199.587
+      },
+      "requested": 3,
+      "result_read": {
+        "max_ms": 36.041,
+        "median_ms": 28.531,
+        "n": 3,
+        "p95_ms": 36.041
+      },
+      "server": {
+        "max_ms": 156065.904,
+        "median_ms": 42868.098,
+        "n": 3,
+        "p95_ms": 156065.904
+      },
+      "success": {
+        "max_ms": 156501.28,
+        "median_ms": 156501.28,
+        "n": 1,
+        "p95_ms": 156501.28
+      },
+      "target_ms": 300000,
+      "unreported_calls": 0,
+      "usage": {
+        "cached_tokens": 0,
+        "generations": 0,
+        "input_tokens": 0,
+        "microdollars": 0,
+        "output_tokens": 0,
+        "tools": 0
+      }
+    }
+  },
+  "interrupted": true,
+  "path": "cold",
+  "samples": 3,
+  "technical_fraction": 0.6666666666666666
+}
