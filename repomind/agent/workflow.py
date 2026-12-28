@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 from repomind.agent.comparison import differences
 from repomind.agent.context import conversation_context, source_cost
 from repomind.agent.evidence import EvidenceBook, verify
-from repomind.agent.findings import Findings, ask, routine_read
+from repomind.agent.findings import Findings, ask, direct_operation, routine_read
 from repomind.agent.impact import impact
 from repomind.agent.intent import ambiguous, route
 from repomind.agent.planning import plan
@@ -285,6 +285,8 @@ def _gather(f: Findings, history: list[Data], report: Data | None) -> bool:
     else:
         ask(f, node, search, focus)
     if focus and f.claims and not f.partial:
+        if node and not f.book.trimmed and not history:
+            f.complete_operation = direct_operation(node, intent.question)
         return True
     if not f.claims:
         _empty(f)
@@ -412,6 +414,7 @@ def _generate(
             and not correction
             and len(tools.trail) < tools.maximum
             and tools.variant == "B4"
+            and not f.complete_operation
             and not (f.intent.mode == "compare" and not f.partial and f.claims)
             and not (f.intent.mode in {"impact", "plan"} and not f.partial and len(f.claims) >= 3)
             and not (f.intent.architecture and f.book.graph and len(f.claims) >= 2)

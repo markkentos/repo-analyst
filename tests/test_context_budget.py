@@ -105,3 +105,26 @@ def test_direct_read_keeps_a_multiline_header_and_executable_body_separate(db):
     assert any(item["start_line"] == 31 for item in refs)
     analyze(engine, "Show examples from the duration() docstring.", generator=generator)
     assert "Unrelated example" in repr(generator.received)
+
+
+def test_fully_read_qualified_method_does_not_need_another_model_search(db):
+    source = "class Pricing:\n    def quote(self, total):\n        return total * 2\n"
+    engine = retriever(db, {"prices.py": source})
+
+    class Model:
+        def generate(self, payload, allowed, *, correction=None):
+            self.allowed = allowed
+            block = payload["sources"][0]
+            assert "return total * 2" in "\n".join(block["lines"])
+            return answer(fact("Pricing.quote returns total * 2.", next(iter(block["ranges"]))))
+
+    model = Model()
+    for q in ["How does Pricing.quote calculate the price?", "Что возвращает Pricing.quote?"]:
+        analyze(engine, q, mode="ask", generator=model)
+        assert not model.allowed
+    for q in [
+        "What does Pricing.quote return and who uses it?",
+        "What do the Pricing.quote docs say?",
+    ]:
+        analyze(engine, q, mode="ask", generator=model)
+        assert "search_code" in model.allowed

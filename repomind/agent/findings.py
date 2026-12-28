@@ -29,6 +29,24 @@ _RELATED_MATERIAL = re.compile(
     r"документаци\w*|пример\w*|тест\w*|вызывающ\w*|докстринг\w*)\b",
     re.I,
 )
+_SINGLE_OPERATION = re.compile(
+    r"^(?:what|which|when|how|where|(?:в |при |из )?како\w*|как|что|где|когда|куда|чем)\b",
+    re.I,
+)
+
+
+def direct_operation(node: Symbol, question: str) -> bool:
+    """Use only for an unambiguous routine already read through its last statement."""
+    if not _SINGLE_OPERATION.match(question) or question.count("?") > 1:
+        return False
+    if re.search(
+        r"\b(?:and|also|elsewhere|dependency|downstream|и|также|ещ[ёе]|зависим\w+)\b",
+        question,
+        re.I,
+    ):
+        return False
+    name = ".".join(node.qualname.split(".")[-2:])
+    return "." in name and re.search(rf"(?<!\w){re.escape(name)}(?!\w)", question) is not None
 
 
 def routine_read(f: Findings, node: Symbol, search: Search) -> RoutineRead | None:
@@ -78,6 +96,7 @@ class Findings:
     question: str | None = None
     selected: str | None = None
     partial: bool = False
+    complete_operation: bool = False
     extra: Data = field(default_factory=dict)
     hints: list[Data] = field(default_factory=list)
     highlights: list[tuple[int, Data]] = field(default_factory=list)
