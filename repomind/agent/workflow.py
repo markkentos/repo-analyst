@@ -7,6 +7,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 
 from repomind.agent.comparison import differences
+from repomind.agent.context import conversation_context, source_cost
 from repomind.agent.evidence import EvidenceBook, verify
 from repomind.agent.findings import Findings, ask
 from repomind.agent.impact import impact
@@ -36,18 +37,6 @@ class Result:
     versions: Data
     selected: str | None = None
     changes: list[Data] = field(default_factory=list)
-
-
-def _trim_history(history: list[Data], limit: int) -> list[Data]:
-    kept = []
-    for pair in reversed(history[-4:]):
-        item = {key: pair.get(key) for key in ("question", "summary", "mode", "symbol")}
-        cost = tokens(json.dumps(item, ensure_ascii=False))
-        if cost > limit:
-            break
-        kept.append(item)
-        limit -= cost
-    return list(reversed(kept))
 
 
 def _insufficient(f: Findings) -> None:
@@ -539,7 +528,9 @@ def analyze(
         raise Problem("INCOMPATIBLE_SNAPSHOTS", "Неверная пара снимков.", 409)
     if intent.selected and intent.selected not in c.nodes:
         raise Problem("INVALID_SYMBOL", "Символ не принадлежит выбранной версии.")
-    book = EvidenceBook(c, base, limit=config.limits.source_tokens)
+    book = EvidenceBook(
+        c, base, count=source_cost if generator else tokens, limit=config.limits.source_tokens
+    )
     tools = Toolbox(
         book,
         retriever,
@@ -596,11 +587,12 @@ def analyze(
             if on_event:
                 on_event("progress", "generate", {})
             try:
+                recent, prior = conversation_context(history, summary, config.limits.history_tokens)
                 answer = _generate(
                     generator,
                     f,
-                    _trim_history(history, config.limits.history_tokens),
-                    summary,
+                    recent,
+                    prior,
                     notes,
                     usage,
                 )

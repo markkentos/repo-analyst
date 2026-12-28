@@ -83,8 +83,8 @@ class EvidenceBook:
             if snap == c.id and source == path:
                 prior.update(range(lo, hi + 1))
         cost = self.count(
-            "\n".join(
-                f"{n} {line}"
+            "".join(
+                f"{n} {line}\n"
                 for n, line in enumerate(row["text"].split("\n"), start)
                 if n not in prior
             )
