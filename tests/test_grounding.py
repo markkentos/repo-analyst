@@ -469,6 +469,24 @@ def test_signature_edit_alone_does_not_establish_a_failed_import(db):
     assert out["claims"] == claims["claims"][:1]
 
 
+def test_signature_compatibility_requires_a_specific_change(db):
+    c = retriever(db, {"m.py": "def send():\n    return deliver(1)"}).corpus
+    book = EvidenceBook(c)
+    key = book.add(c, "m.py", 1, 2)
+    claims = answer(
+        fact("Any signature change would require updates here.", key),
+        fact("These tests would fail if the signature changes.", key),
+        fact("Любая смена сигнатуры потребует исправлений.", key),
+        fact("Если изменить сигнатуру, тесты упадут.", key),
+        fact("Clients could break if the signature changes.", key),
+        fact("Any change to the signature will not necessarily break send.", key),
+        fact("Если добавить обязательный аргумент, придётся обновить вызов.", key),
+    )
+    out, issues = verify(claims, book, False)
+    assert issues == [f"claim-{n}" for n in range(1, 5)]
+    assert out["claims"] == claims["claims"][4:]
+
+
 def test_conditional_calls_need_more_than_a_citation_to_the_predicate(db):
     engine = retriever(
         db,

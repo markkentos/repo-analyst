@@ -23,6 +23,21 @@ _IMPORT_BREAK = re.compile(
     r"|(?:\bbreak\b|\bfail\b|сломает\w*|нарушит\w*)(?:.{0,45})(?:\bimports?\b|импорт\w*)",
     re.I,
 )
+_SIGNATURE = re.compile(
+    r"signature|parameter order|argument order|сигнатур|порядк\w* (?:параметр|аргумент)", re.I
+)
+_INEVITABLE = re.compile(
+    r"\b(?:will|would|must|necessarily)\s+(?:also\s+)?(?:fail|break|require|need|be updated)\b"
+    r"|\b(?:сломает\w*|упад[её]т|упадут|прид[её]тся|потребу(?:ет|ются)|перестан\w* работать)\b",
+    re.I,
+)
+_UNSPECIFIED = re.compile(
+    r"\bany (?:change to (?:the )?|change in (?:the )?)?signature\b"
+    r"|\bif (?:the |its )?signature (?:changes|is changed)\b"
+    r"|\bлюб\w+ (?:смен\w*|изменени\w*) сигнатур\w*"
+    r"|\bесли (?:изменить сигнатуру|сигнатура изменится)\b",
+    re.I,
+)
 _NORMATIVE = re.compile(
     r"\b(?:according to|as (?:required|mandated|specified) by|(?:complies|conforms) (?:with|to)|"
     r"consistent with|per|following)\s+(?:the\s+)?(?:[\w.-]+\s+){0,2}(?:RFC|standard|specification|PEP)\b"
@@ -207,14 +222,11 @@ def consistent(text: str, ids: list[str], book: EvidenceBook) -> bool:
     # A nearby link in a comment cannot establish a requirement imposed by an external standard.
     if _NORMATIVE.search(text) and all(row["path"].endswith((".py", ".pyi")) for row in rows):
         return False
+    # A compatible extension can leave every existing caller intact.
     if (
-        _IMPORT_BREAK.search(text)
+        _SIGNATURE.search(text)
         and not _NEGATED.search(text)
-        and re.search(
-            r"signature|parameter order|argument order|сигнатур|порядк\w* (?:параметр|аргумент)",
-            text,
-            re.I,
-        )
+        and (_IMPORT_BREAK.search(text) or (_UNSPECIFIED.search(text) and _INEVITABLE.search(text)))
     ):
         return False
     if book.base is not None:
