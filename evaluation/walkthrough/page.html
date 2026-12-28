@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src '$script_hash'; style-src '$style_hash'; base-uri 'none'; form-action 'none'">
+  <title>Как Flask выбирает обработчик · RepoMind</title>
+  <style>$styles</style>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <div class="brand">$logo RepoMind</div>
+      <span class="project">pallets/flask <b>$tag</b></span>
+      <span class="flag">Сохранённый разбор</span>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="meta">Цепочка вызовов <span>·</span> Статический анализ <span>·</span> Без генератора</div>
+    <h1>$question</h1>
+    <div class="version">
+      <a href="https://github.com/pallets/flask/tree/$sha" target="_blank" rel="noopener noreferrer">$sha</a>
+      <span>В индексе $admitted файлов</span>
+      <span>Разобрано через AST ‒ $parsed</span>
+      <span>Исключено ‒ $skipped</span>
+    </div>
+    <div class="layout">
+      <div class="left">
+        <ol>$claims</ol>
+        <div class="limit"><strong>Что зависит от приложения</strong><p>$limit</p></div>
+        <section class="follow">
+          <h2>$next_question</h2>
+          <strong>Недостаточно данных</strong>
+          <p>$response</p>
+        </section>
+      </div>
+      <aside aria-label="Свидетельства в коде">
+        <div class="reader" id="reader" tabindex="-1">
+          <div class="clips">$panels</div>
+          <button type="button" class="back" hidden>↑ К выбранной ссылке</button>
+          <details class="graph" open>
+            <summary>Места вызовов</summary>
+            <div class="calls">$calls</div>
+            <p>Выберите переход, чтобы найти его в коде. Пунктиром обозначен динамический выбор.</p>
+          </details>
+        </div>
+      </aside>
+    </div>
+    <footer>
+      <details>
+        <summary>О записи и лицензии</summary>
+        <p>Разбор сохранён $recorded. Оба вопроса заданы в одном диалоге через локальный API RepoMind. Режим извлечения по правилам, эмбеддинги локальных признаков, SQLite. Использован архив публичной версии. Ответы GitHub при проверке доступности воспроизведены локально. Приложение Flask и его тесты не запускались.</p>
+        <p>Коммит RepoMind <code>$revision</code> · Индекс <code>$index</code></p>
+        <p>Все показанные фрагменты взяты из <a href="https://github.com/pallets/flask/blob/$sha/src/flask/app.py" target="_blank" rel="noopener noreferrer">src/flask/app.py</a>. Исходный код Flask распространяется на условиях BSD-3-Clause.</p>
+        <pre lang="en">$notice</pre>
+      </details>
+      <a href="https://github.com/markkentos/repo-analyst" target="_blank" rel="noopener noreferrer">Код RepoMind ↗</a>
+    </footer>
+  </main>
+  <script>$script</script>
+</body>
+</html>
