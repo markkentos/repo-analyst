@@ -57,10 +57,27 @@ def _insufficient(f: Findings) -> None:
             "The code does not establish author intent. Provide a discussion or commit that states the reason.",
         )
     elif re.search(r"(?i)обработчик|маршрут|route|\bview\b|endpoint|handler", f.intent.question):
-        f.limit(
-            "Нужны правила маршрутизации и зарегистрированные обработчики вашего приложения. Откройте снимок с кодом регистрации и укажите HTTP-метод и путь.",
-            "The application's registered routes and handlers are missing. Open a snapshot containing the route registration and specify the HTTP method and path.",
+        method = re.search(
+            r"\b(?:GET|HEAD|POST|PUT|DELETE|CONNECT|OPTIONS|TRACE|PATCH)\b", f.intent.question
+        ) or re.search(
+            r"(?i)\b(?:get|head|post|put|delete|connect|options|trace|patch)\s+/",
+            f.intent.question,
         )
+        path = re.search(r"(?<![\w/])/(?!/)", f.intent.question)
+        missing = []
+        if not method:
+            missing.append(f.say("HTTP-метод", "HTTP method"))
+        if not path:
+            missing.append(f.say("путь запроса", "request path"))
+        message = f.say(
+            "Нужны правила маршрутизации и зарегистрированные обработчики вашего приложения. Откройте снимок с кодом регистрации.",
+            "The application's registered routes and handlers are missing. Open a snapshot containing the route registration.",
+        )
+        if missing:
+            message += f.say(
+                f" Укажите {' и '.join(missing)}.", f" Specify the {' and '.join(missing)}."
+            )
+        f.limitations.append(message)
     elif re.search(
         r"(?i)\b(?:argv|arguments?|flags?|command line|options?)\b|флаг|аргумент|командн\w+ строк|параметр\w+ запуск",
         f.intent.question,

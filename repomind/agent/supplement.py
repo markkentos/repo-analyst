@@ -12,6 +12,7 @@ _CODE = re.compile(
     r"\b(?:[a-zA-Z]\w*_\w+|__\w+__|[A-Z]{2,}\w*|[A-Z][a-z]+\w*[A-Z]\w*|"
     r"\w+(?=\()|\d{2,}|continue|break|assert|except|yield)\b"
 )
+_RECEIVER = re.compile(r"(?<![\w.])(?:[^\W\d]\w*\.)+[^\W\d]\w*(?=\s*\()")
 
 
 def _covers(f: Findings, ids: list[str], key: str) -> bool:
@@ -35,10 +36,14 @@ def _discussed(f: Findings, item: Data, claims: list[Data]) -> bool:
     supplied = [key for claim in matching for key in claim["evidence_ids"]]
     if not all(_covers(f, supplied, key) for key in item["evidence_ids"]):
         return False
-    text = " ".join(claim["text"] for claim in matching).casefold()
-    names = {word.casefold() for word in _CODE.findall(item["text"])}
-    names -= {"none", "true", "false", "self", "cls"}
-    return all(name in text for name in names)
+    text = " ".join(claim["text"] for claim in matching)
+    if re.search(r"\b(?:first iteration|первой итерации)\b", item["text"], re.I) and not re.search(
+        r"\b(?:first|перв\w+)\b", text, re.I
+    ):
+        return False
+    names = set(_CODE.findall(item["text"])) | set(_RECEIVER.findall(item["text"]))
+    names -= {"None", "True", "False", "self", "cls"}
+    return all(re.search(rf"(?<!\w){re.escape(name)}(?!\w)", text) for name in names)
 
 
 def supplement(f: Findings, answer: Data) -> None:

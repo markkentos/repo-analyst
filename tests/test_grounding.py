@@ -34,6 +34,53 @@ def test_reject_invented_locations_tests_and_external_obligations(db):
     assert result["follow_up"] is None
 
 
+def test_route_question_only_requests_missing_information(db):
+    engine = retriever(db, {"m.py": "def serve(): pass"})
+    for question, wanted, absent in [
+        ("Какой обработчик в моём приложении получает PATCH /notes?", "регистрации", "Укажите"),
+        ("Какой обработчик в моём приложении получает /notes?", "HTTP-метод", "путь запроса"),
+        ("Which handler serves POST in my app?", "request path", "HTTP method"),
+        ("Which handler serves get / in my app?", "registration", "Specify"),
+        ("Which handler would I get in my app?", "HTTP method and request path", "guess"),
+    ]:
+        result = analyze(engine, question)
+        reason = " ".join(result.answer["limitations"])
+        assert result.answer["status"] == "insufficient_evidence"
+        assert wanted in reason and absent not in reason
+
+
+def test_loop_return_keeps_selection_order_if_model_only_mentions_the_predicate(db):
+    engine = retriever(
+        db,
+        {
+            "rows.py": "def select(rows):\n    for r in rows:\n        if r.matches():\n            return r\n    raise ValueError"
+        },
+    )
+
+    class Model:
+        def generate(self, payload, *args, **kwargs):
+            key = next(iter(payload["sources"][0]["ranges"]))
+            return answer(fact("select checks each row with r.matches().", key))
+
+    out = analyze(engine, "Where does select find a matching row?", generator=Model())
+    added = [row for row in out.answer["claims"] if row.get("origin") == "static"]
+    assert any(
+        "first iteration" in claim["text"] and "return r" in claim["text"] for claim in added
+    )
+
+
+def test_supplement_does_not_conflate_identical_method_names_on_different_receivers(db):
+    engine = retriever(db, {"m.py": "def outer(a, b):\n    a.read()\n    return b.read()"})
+
+    class Model:
+        def generate(self, payload, *args, **kwargs):
+            key = next(iter(payload["sources"][0]["ranges"]))
+            return answer(fact("outer uses a.read().", key))
+
+    out = analyze(engine, "Where is outer?", generator=Model())
+    assert any("b.read()" in item["text"] for item in out.answer["claims"] if item.get("origin"))
+
+
 def test_uncertain_call_must_name_the_exact_receiver_and_cite_the_guard(db):
     c = retriever(
         db, {"m.py": "def main(client):\n    if client:\n        return client.read()"}

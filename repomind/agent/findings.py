@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 
 from repomind.agent.evidence import EvidenceBook, Kind
 from repomind.agent.intent import Intent
-from repomind.agent.statements import action_ranges, description, select_operations
+from repomind.agent.statements import action_ranges, description, loop_return, select_operations
 from repomind.agent.tools import Toolbox
 from repomind.analysis.linker import Edge
 from repomind.analysis.parser import Symbol
@@ -281,10 +281,16 @@ def ask(f: Findings, node: Symbol | None, search: Search) -> None:
             continue
         ids = [f.book.add(c, node.path, start, end, purpose="operation") for start, end in ranges]
         if all(ids):
-            high = item["kind"] in {"continue", "break"} or (
-                item["kind"] == "return" and not item["guards"] and len(operations) == 1
+            high = (
+                loop_return(item)
+                or item["kind"] in {"continue", "break"}
+                or (item["kind"] == "return" and not item["guards"] and len(operations) == 1)
             )
-            f.add(description(item, f.intent.ru), ids, priority=2 if high else 0)
+            message = description(item, f.intent.ru)
+            if loop_return(item):
+                message = f"{node.qualname} · {message}"
+                ids = [f.book.definition(f.c, node), *ids]
+            f.add(message, ids, priority=2 if high else 0)
             f.hint(f"{node.name} | {description(item, False)}", ids)
     if node.meta.get("actions_truncated"):
         f.limit(

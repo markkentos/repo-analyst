@@ -129,11 +129,22 @@ def action_ranges(item: Data) -> Iterable[tuple[int, int]]:
     yield first, last
 
 
+def loop_return(item: Data) -> bool:
+    return item["kind"] == "return" and any(mark["kind"] == "for" for mark in item["guards"])
+
+
 def description(item: Data, ru: bool) -> str:
     location = f"Строка {item['line']}" if ru else f"Line {item['line']}"
     expressions = " · ".join(dict.fromkeys(guard_labels(item["guards"])))
     if expressions:
         prefix = f"Ветка {expressions}" if ru else f"Branch {expressions}"
+        if loop_return(item):
+            effect = (
+                "Функция возвращает результат на первой итерации, дошедшей до этой ветки."
+                if ru
+                else "The function returns on the first iteration that reaches this branch."
+            )
+            return f"{prefix} → {item['text']}. {effect}"
         return f"{prefix} → {item['text']}."
     return f"{location} — {item['text']}."
 
