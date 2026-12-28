@@ -114,6 +114,74 @@ def validate(value):
     )
 
 
+def test_call_on_selected_receiver_is_separate_from_resolved_factory(db):
+    engine = retriever(
+        db,
+        {
+            "factory.py": """\
+def select(config):
+    return config["writer"]
+
+def save(config, data):
+    writer = select(config)
+    with scope(data):
+        with writer:
+            return writer.save(data)
+"""
+        },
+    )
+    result = analyze(engine, "Trace save to select", mode="trace")
+    answer = result.answer
+    boundary = next(row for row in answer["claims"] if "writer.save(" in row["text"])
+    assert boundary["kind"] == "inference"
+    assert (
+        "writer = select(config) → with scope(data) → with writer → return writer.save(data)"
+        in boundary["text"]
+    )
+    refs = {e["id"]: e for e in answer["evidence"]}
+    assert any(
+        (refs[k]["start_line"], refs[k]["end_line"]) == (5, 8) for k in boundary["evidence_ids"]
+    )
+    assert all(e["expression"] != "writer.save" for e in answer["graph"]["edges"])
+
+
+def test_conditional_reassignment_stops_receiver_backtracking(db):
+    engine = retriever(
+        db,
+        {
+            "factory.py": """\
+def select(config):
+    return config["writer"]
+
+def save(config, data):
+    writer = select(config)
+    if data:
+        writer = data
+    return writer.store(data)
+"""
+        },
+    )
+    out = analyze(engine, "Trace save to select", mode="trace")
+    boundary = next(row for row in out.answer["claims"] if "writer.store(" in row["text"])
+    assert "select(config)" not in boundary["text"]
+
+
+def test_consolidation_keeps_remote_and_cross_version_ranges_separate(db):
+    target = retriever(db, {"m.py": "\n".join(f"a = {i}" for i in range(50))}).corpus
+    base = retriever(db, {"m.py": "a = 1"}, "b" * 40).corpus
+    book = EvidenceBook(target, base)
+    start = book.add(target, "m.py", 1, 2)
+    end = book.add(target, "m.py", 5, 7)
+    far = book.add(target, "m.py", 50, 50)
+    other = book.add(base, "m.py", 1, 1)
+    joined = book.related_lines([end, start, far])
+    assert len(joined) == 2 and joined[-1] == far
+    assert book.records[joined[0]]["text"] == target.read("m.py", 1, 7)["text"]
+    assert book.related_lines([start, other]) == [start, other]
+    book.diagram_only.add(end)
+    assert book.related_lines([start, end]) == [start, end]
+
+
 def test_static_highlights_requested_assignment_with_both_conditions(db):
     source = """\
 def write(output, err):

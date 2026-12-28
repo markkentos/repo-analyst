@@ -4,8 +4,14 @@ import re
 from collections import deque
 
 from repomind.agent.findings import Findings
-from repomind.agent.flow import call_detail, closure_steps, feeds_result, terminal
-from repomind.agent.observations import describe_use
+from repomind.agent.flow import (
+    boundary_priority,
+    call_detail,
+    closure_steps,
+    feeds_result,
+    invocation,
+    terminal,
+)
 from repomind.analysis.conditions import guard_labels
 from repomind.analysis.linker import Edge, Unknown
 from repomind.analysis.parser import Symbol
@@ -255,8 +261,11 @@ def _supporting(f: Findings, path: list[Edge]) -> tuple[list[Edge], list[Unknown
                 for ctrl in parent.meta.get("control", [])
             )
             feeds = feeds_result(parent, ref)
-            if dynamic or exit_call or relevant or feeds:
-                ranked.append((6 * relevant + 4 * dynamic + 3 * exit_call + 9 * feeds, parent, ref))
+            priority = boundary_priority(parent, ref)
+            if dynamic or exit_call or relevant or feeds or priority > 2:
+                ranked.append(
+                    (6 * relevant + 4 * dynamic + 3 * exit_call + 9 * feeds + priority, parent, ref)
+                )
     for _, parent, ref in sorted(ranked, key=lambda item: -item[0]):
         if any(
             other.source == ref.source and other.start_line == ref.start_line for other in boundary
@@ -598,7 +607,13 @@ def trace(f: Findings, node: Symbol) -> None:
         guards = " · ".join(guard_labels(edge.guards))
         text = f"{a.qualname} → {b.qualname}."
         expr, support = call_detail(f, a, edge)
-        ids = [*f.book.edge_sources(edge), f.book.definition(c, b), *support]
+        sites_on_edge = f.book.edge_sources(edge)
+        if not sites_on_edge:
+            f.partial = True
+            continue
+        if i == 1 and (root := f.book.definition(c, a)):
+            sites_on_edge.append(root)
+        ids = [*sites_on_edge, f.book.definition(c, b), *support]
         if expr != edge.expression:
             text += f" {expr}."
         if edge.type == "references":
@@ -627,8 +642,10 @@ def trace(f: Findings, node: Symbol) -> None:
             ):
                 continue
             before = c.node(helper.source)
-            code, sites = call_detail(f, before, helper)
-            support_ids = [*f.book.edge_sources(helper), *sites]
+            code, sites = invocation(f, before, helper, preparation=True)
+            if not sites:
+                continue
+            support_ids = [f.book.definition(c, before), *sites]
             message = f"{before.qualname} — {code}."
             f.add(
                 message,
@@ -680,18 +697,19 @@ def trace(f: Findings, node: Symbol) -> None:
     if unknown:
         for item in unknown[:2]:
             actor = c.node(item.source)
-            ref = f.book.from_location(c.site(item))
-            expression = describe_use(actor, item, f.book.records[ref]) if ref else item.expression
-            f.hint(f"{actor.qualname} | {expression} (dynamic or unresolved)", [ref])
+            expression, refs = invocation(f, actor, item)
+            if not refs:
+                continue
+            f.hint(f"{actor.qualname} | {expression} (dynamic or unresolved)", refs)
             f.add(
                 f.say(
                     f"{actor.qualname} — {expression}. Конкретная цель не установлена статически.",
                     f"{actor.qualname} — {expression}. Static resolution could not determine the target.",
                 ),
-                [ref],
+                refs,
                 kind="inference",
                 group=f.say("Неопределённость", "Unresolved"),
-                priority=5 if feeds_result(actor, item) or item.reason == "parameter" else 2,
+                priority=boundary_priority(actor, item),
             )
     f.book.diagram(
         [*path, *additional], roots=[node.id], unknown=unknown[:6], truncated=len(unknown) > 6

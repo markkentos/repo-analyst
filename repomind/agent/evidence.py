@@ -243,7 +243,33 @@ class EvidenceBook:
             "sha": c.snapshot.sha,
         }
 
-    def edge_sources(self, edge: Edge) -> list[str]:
+    def related_lines(self, ids: list[str], *, gap: int = 2, limit: int = 24) -> list[str]:
+        """Cite nearby lines as a single readable block without joining remote conditions."""
+        spans: list[tuple[int, int, list[str]]] = []
+        rows = [self.records[key] for key in dict.fromkeys(ids)]
+        if not rows or len({(row["side"], row["path"]) for row in rows}) > 1:
+            return ids
+        corpus = self.target if rows[0]["side"] == "target" else self.base
+        if not corpus or any(key in self.diagram_only for key in ids):
+            return ids
+        for row in sorted(rows, key=lambda x: x["start_line"]):
+            lo, hi = row["start_line"], row["end_line"]
+            if spans:
+                start, end, keys = spans[-1]
+                if lo <= end + gap + 1 and max(hi, end) - start < limit:
+                    spans[-1] = (start, max(hi, end), [*keys, row["id"]])
+                    continue
+            spans.append((lo, hi, [row["id"]]))
+        result = []
+        for first, last, keys in spans:
+            if len(keys) == 1:
+                result.extend(keys)
+                continue
+            combined = self.add(corpus, rows[0]["path"], first, last, purpose="flow")
+            result.extend([combined] if combined else keys)
+        return result
+
+    def edge_sources(self, edge: Edge | Unknown) -> list[str]:
         """Cite remote guards separately without spending the budget on intervening lines."""
         site = self.target.site(edge)
         first = self.from_location(site, purpose="edge")
