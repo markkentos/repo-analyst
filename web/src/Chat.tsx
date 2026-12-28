@@ -13,6 +13,7 @@ import {
   X,
 } from "lucide-react"
 import { useProject } from "./board"
+import { defaultBase, versionLabel } from "./versions"
 import type { Question } from "./board"
 import { useDebounce, useRead, type useProgress, useSubmit } from "./hooks"
 import { snapshotPath } from "./api"
@@ -242,10 +243,7 @@ export function Chat({
   const scroll = useRef<HTMLDivElement>(null)
   const [submitted, setSubmitted] = useState(false)
   const editing = useRef<Question | undefined>(undefined)
-  const baseId =
-    draft.base ||
-    example?.base_snapshot_id ||
-    versions.find((v) => v.snapshot_id !== snapshot.snapshot_id)?.snapshot_id
+  const baseId = draft.base || example?.base_snapshot_id || defaultBase(snapshot, versions)
   const comparing = draft.mode === "compare"
   const left = session.quotas.runs?.remaining
   const last = runs.at(-1)
@@ -407,7 +405,7 @@ export function Chat({
                 {!baseId && <option value="">Выберите снимок</option>}
                 {versions.map((v) => (
                   <option key={v.snapshot_id} value={v.snapshot_id}>
-                    {v.tag || ""} {short(v.sha)} · {scopeText(v.scope)}
+                    {versionLabel(v, versions)}
                   </option>
                 ))}
               </select>

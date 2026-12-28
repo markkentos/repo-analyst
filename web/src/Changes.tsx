@@ -4,7 +4,8 @@ import { useProject } from "./board"
 import { useList } from "./hooks"
 import { Button, Notice, Spinner, Sha, EvidenceLink } from "./ui"
 import { short, scopeText, roles } from "./types"
-import type { S, Run, Snapshot } from "./types"
+import type { S, Run } from "./types"
+import { defaultBase, versionLabel } from "./versions"
 import "./changes.css"
 
 const names: Record<string, string> = {
@@ -287,17 +288,11 @@ function Result({ run, comparison }: { run: Run; comparison: S["Comparison"] }) 
   )
 }
 
-function versionName(item: Snapshot) {
-  return `${item.tag || ""} ${short(item.sha)} · ${scopeText(item.scope)}`.trim()
-}
 export default function Changes({ runId }: { runId?: string }) {
   const { snapshot, versions, runs, example, ask, go } = useProject()
   const comparisons = runs.filter((r) => r.answer?.comparison).reverse()
   const run = comparisons.find((r) => r.run_id === runId) || comparisons[0]
-  const [base, set] = useState(
-    example?.base_snapshot_id ||
-      versions.find((v) => v.snapshot_id !== snapshot.snapshot_id)?.snapshot_id,
-  )
+  const [base, set] = useState(example?.base_snapshot_id || defaultBase(snapshot, versions))
   const before = versions.find((v) => v.snapshot_id === base)
   return (
     <div className="changes pad">
@@ -309,14 +304,14 @@ export default function Changes({ runId }: { runId?: string }) {
             {!base && <option value="">Выберите версию</option>}
             {versions.map((v) => (
               <option key={v.snapshot_id} value={v.snapshot_id}>
-                {versionName(v)}
+                {versionLabel(v, versions)}
               </option>
             ))}
           </select>
         </label>
         <div>
           <small>Целевая версия</small>
-          <p>{versionName(snapshot)}</p>
+          <p>{versionLabel(snapshot, versions)}</p>
         </div>
       </div>
       <div className="actions">

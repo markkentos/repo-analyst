@@ -17,6 +17,7 @@ import {
 import type { Go, Place } from "./navigation"
 import { useList, useRead, useProgress } from "./hooks"
 import { get, snapshotPath } from "./api"
+import { versionLabel } from "./versions"
 import { Boundary, Spinner, Notice, Button, Sha, Modal, useAnnounce, useSession } from "./ui"
 import { running, scopeText, short, statuses } from "./types"
 import type { Detail, Example, Snapshot, Tab, SourceLink, S, Run } from "./types"
@@ -397,9 +398,7 @@ function Desk({
                   <b>
                     {v.repo} {v.tag} {v.snapshot_id === id ? "· Открыт" : ""}
                   </b>
-                  <small>
-                    {short(v.sha)} · {scopeText(v.scope)}
-                  </small>
+                  <small>{versionLabel(v, versions, false)}</small>
                 </button>
                 {v.snapshot_id !== id && (
                   <Button

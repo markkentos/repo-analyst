@@ -20,6 +20,7 @@ import {
 import { sessionEnd, remember, usePlace } from "./navigation"
 import type { Go, Place } from "./navigation"
 import { generatorNames, short, stamp, scopeText } from "./types"
+import { versionLabel } from "./versions"
 import type { Session, S, Snapshot, Job } from "./types"
 import { Start, ImportStatus } from "./Start"
 
@@ -229,7 +230,7 @@ function HistoryMenu({ place, close, go }: { place: Place; close: () => void; go
                   {s.repo} {s.tag}
                 </b>
                 <small>
-                  {short(s.sha)} · {scopeText(s.scope)} ·{" "}
+                  {versionLabel(s, versions.data || [], false)} ·{" "}
                   {s.pinned ? "Подготовлен" : "Импортирован"}
                 </small>
               </button>
