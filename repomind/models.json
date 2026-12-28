@@ -1,0 +1,28 @@
+{
+  "encoder": {
+    "upstream": "Qwen/Qwen3-Embedding-0.6B",
+    "repo": "onnx-community/Qwen3-Embedding-0.6B-ONNX",
+    "revision": "c25a394dd583836952667c12f008335071b3f43d",
+    "files": {
+      "onnx/model_quantized.onnx": "87cd124e0ef1fd1f223ebc283efccbaeac386d0b08344701c46975d0657b591f",
+      "tokenizer.json": "def76fb086971c7867b829c23a26261e38d9d74e02139253b38aeb9df8b4b50a"
+    }
+  },
+  "reranker": {
+    "upstream": "Qwen/Qwen3-Reranker-0.6B",
+    "repo": "onnx-community/Qwen3-Reranker-0.6B-ONNX",
+    "revision": "9995c50e2310679108a55f5ccd16ba8be9f17c20",
+    "files": {
+      "onnx/model_quantized.onnx": "c9428382bb48bb31e01a6034647c86d6270761781735cafbf6d5cb4a396d0450",
+      "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"
+    }
+  },
+  "generator": {
+    "upstream": "Qwen/Qwen3-4B-Instruct-2507",
+    "repo": "unsloth/Qwen3-4B-Instruct-2507-GGUF",
+    "revision": "a06e946bb6b655725eafa393f4a9745d460374c9",
+    "files": {
+      "Qwen3-4B-Instruct-2507-Q4_K_M.gguf": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597"
+    }
+  }
+}

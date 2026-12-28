@@ -12,6 +12,8 @@ from urllib.parse import urlsplit
 from pydantic import BaseModel, ConfigDict, Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from repomind.models import MODELS
+
 MIB = 1024 * 1024
 GITHUB_API_VERSION = "2026-03-10"
 PARSER_VERSION = f"cpython-{sys.version_info.major}.{sys.version_info.minor}/1"
@@ -21,7 +23,7 @@ FILTER_VERSION = "public-text-1"
 PREPROCESS_VERSION = "identifiers-1"
 PROMPT_VERSION = "evidence-1"
 TOOL_VERSION = "readonly-1"
-QWEN_REVISION = "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3"
+QWEN_REVISION = MODELS["encoder"]["revision"]
 EMBED_DIM = 1024
 
 
