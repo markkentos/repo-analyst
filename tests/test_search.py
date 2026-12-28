@@ -77,6 +77,22 @@ def test_retrieval_variants_and_recovery(corpus):
     assert fallback.fragments[0].symbol == "shop.cart.total"
 
 
+def test_query_glossary_is_separate_from_semantic_search_and_visible_in_the_audit(
+    corpus, monkeypatch
+):
+    engine = Retriever(corpus, FeatureEncoder())
+    question = "Где рассчитывается итог заказа total?"
+    assert engine.run(question, variant="B0").audit["expanded"]
+    monkeypatch.setattr(corpus.db.settings, "encoder", "qwen")
+    plain = engine.run(question, variant="B0").audit
+    expanded = engine.run(question, variant="B0", expand=True).audit
+    assert not plain["expanded"] and expanded["expanded"]
+    assert "order" not in plain["terms"] and "order" in expanded["terms"]
+    assert "total" in plain["terms"] and "total" in expanded["terms"]
+    assert not engine.run("Where is total?", variant="B0", expand=True).audit["expanded"]
+    assert not engine.run(question, variant="B1", expand=True).audit["expanded"]
+
+
 def test_graph_paths_and_evidence(corpus):
     start = corpus.resolve("dispatch")[0]
     target = corpus.resolve("tax")[0]

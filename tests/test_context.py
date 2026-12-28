@@ -99,6 +99,31 @@ def value(enabled):
     assert any("return 'ok'" in c["text"] for c in out.answer["claims"])
 
 
+def test_handler_question_reaches_only_one_unambiguous_table(db):
+    from repomind.agent.trace import _handler_target
+
+    source = """\
+class Routes:
+    def main(self):
+        return self.middle()
+    def middle(self):
+        return self.deliver()
+    def deliver(self):
+        return self.table[self.name]()
+    def other(self):
+        return self.callbacks[self.name]()
+    def either(self):
+        return self.deliver() or self.other()
+"""
+    c = retriever(db, {"router.py": source}).corpus
+    root = c.resolve("main")[0]
+    question = "Как запрос доходит до обработчика маршрута?"
+    assert _handler_target(c, root, question).name == "deliver"
+    assert _handler_target(c, root, "What does main return?") == root
+    both = c.resolve("either")[0]
+    assert _handler_target(c, both, "Trace handler selection") == both
+
+
 def test_concrete_module_relationship_has_import_usage_and_definition(db):
     engine = retriever(
         db,

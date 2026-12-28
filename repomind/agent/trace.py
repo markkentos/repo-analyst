@@ -45,6 +45,41 @@ def _entry(c: Corpus, center: Symbol) -> Symbol:
     return max(candidates, key=lambda row: (row[0], row[1]), default=(0, 0, center))[2]
 
 
+def _handler_target(c: Corpus, center: Symbol, question: str) -> Symbol:
+    """Follow a router to its dispatch table only when the question asks about the handler."""
+    if not re.search(
+        r"\b(?:обработчик\w*|маршрут\w*|handler\w*|route\w*|endpoint\w*|callback\w*|dispatch)\b",
+        question,
+        re.I,
+    ):
+        return center
+    wave = {center.id}
+    visited = set()
+    for depth in range(3):
+        matched = {
+            key
+            for key in wave
+            if any(ref.reason == "dynamic_dispatch" for ref in c.unknown.get(key, ()))
+        }
+        if matched:
+            return c.node(next(iter(matched))) if len(matched) == 1 else center
+        if depth == 2:
+            break
+        visited.update(wave)
+        wave = {
+            e.target
+            for key in wave
+            for e in c.outgoing[key]
+            if e.type == "calls"
+            and e.resolution == "resolved"
+            and e.target not in visited
+            and c.node(e.target).parent_id == center.parent_id
+        }
+        if not wave or len(wave) > 20:
+            break
+    return center
+
+
 def _chain(c: Corpus, center: Symbol, question: str) -> list[Edge]:
     entry = _entry(c, center)
     named = sorted(
@@ -496,6 +531,9 @@ def trace(f: Findings, node: Symbol) -> None:
     c = f.c
     if _closures(f, node):
         return
+    if not f.intent.selected:
+        node = _handler_target(c, node, f.intent.question)
+        f.selected = node.id
     path = _chain(c, node, f.intent.question)
     if path:
         f.tools.invoke(

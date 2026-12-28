@@ -24,7 +24,7 @@ from repomind.telemetry import count, measured
 IDENTIFIER = re.compile(r"(?<!\w)[^\W\d]\w*(?:\.[^\W\d]\w*)*", re.UNICODE)
 PATH = re.compile(r"[\w./-]+\.(?:pyi?|md|rst|txt|js|ts|go|toml|cfg|ya?ml|json)\b")
 VARIANTS = ("B0", "B1", "B2", "B3", "B4")
-RANKING_VERSION = "rrf-focus-2"
+RANKING_VERSION = "rrf-focus-3"
 
 
 def name_weight(question: str, name: str) -> int:
@@ -274,12 +274,16 @@ class Retriever:
         variant: str = "B4",
         prefix: str = "",
         kind: str | None = None,
-        expand: bool = True,
+        expand: bool | None = None,
     ) -> Search:
         t0 = time.monotonic()
         if variant not in VARIANTS:
             raise ValueError("Invalid retrieval variant")
         c = self.corpus
+        # A glossary helps the offline hash encoder. With multilingual embeddings
+        # it displaced exact matches in the paired tuning experiment.
+        if expand is None:
+            expand = c.db.settings.encoder == "features"
         allowed = {
             key: f
             for key, f in c.fragments.items()
@@ -323,7 +327,8 @@ class Retriever:
             "channels": channels,
             "terms": terms,
             "rrf_k": k,
-            "expanded": expand
+            "expanded": variant != "B1"
+            and expand
             and russian(question)
             and terms != query_terms(question, expand=False),
         }
