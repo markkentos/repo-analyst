@@ -1,0 +1,376 @@
+from __future__ import annotations
+
+import re
+import secrets
+from collections import defaultdict
+from collections.abc import Callable, Iterable
+from typing import Any, Literal
+
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
+
+from repomind.analysis.linker import Edge, Unknown
+from repomind.analysis.parser import Symbol
+from repomind.ingest.content import redact
+from repomind.search.corpus import Corpus, Data
+from repomind.search.lexicon import tokens
+
+type Status = Literal["answered", "partial", "insufficient_evidence", "needs_clarification"]
+type Kind = Literal["fact", "inference", "proposal"]
+
+
+class Claim(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    text: str = Field(min_length=1, max_length=2000)
+    kind: Kind
+    evidence_ids: list[str] = Field(max_length=16)
+    group: str | None = Field(default=None, max_length=120)
+
+
+class Draft(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    status: Status
+    claims: list[Claim] = Field(max_length=32)
+    limitations: list[str] = Field(max_length=16)
+    follow_up: str | None = None
+
+
+class EvidenceBook:
+    """The model may reference only ranges already shown in this particular run."""
+
+    def __init__(
+        self,
+        target: Corpus,
+        base: Corpus | None = None,
+        *,
+        count: Callable[[str], int] = tokens,
+        limit: int = 10000,
+    ):
+        self.target = target
+        self.base = base
+        self.count = count
+        self.limit = limit
+        self.consumed = 0
+        self.prefix = secrets.token_hex(3)
+        self.records: dict[str, Data] = {}
+        self.by_location: dict[tuple[str, str, int, int], str] = {}
+        self.trimmed = False
+        self.graph: Data | None = None
+
+    def add(
+        self, c: Corpus, path: str, start: int, end: int, *, purpose: str = "source"
+    ) -> str | None:
+        if c is not self.target and c is not self.base:
+            raise ValueError("Evidence outside this run")
+        c.location(path, start, end)
+        key = (c.id, path, start, end)
+        if key in self.by_location:
+            return self.by_location[key]
+        if end - start >= 120:
+            end = start + 119
+            key = (c.id, path, start, end)
+            self.trimmed = True
+            if key in self.by_location:
+                return self.by_location[key]
+        row = c.read(path, start, end)
+        # Charge new source lines once. Overlapping ranges are transmitted as one block.
+        prior: set[int] = set()
+        for snap, source, lo, hi in self.by_location:
+            if snap == c.id and source == path:
+                prior.update(range(lo, hi + 1))
+        cost = self.count(
+            "\n".join(
+                f"{n} {line}"
+                for n, line in enumerate(row["text"].split("\n"), start)
+                if n not in prior
+            )
+        )
+        if self.consumed + cost > self.limit:
+            self.trimmed = True
+            return None
+        self.consumed += cost
+        eid = f"{self.prefix}-{len(self.records) + 1}"
+        self.records[eid] = {
+            **row,
+            "id": eid,
+            "side": "target" if c is self.target else "base",
+            "purpose": purpose,
+        }
+        self.by_location[key] = eid
+        return eid
+
+    def from_location(self, loc: Data, *, purpose: str = "source") -> str | None:
+        c = self.target if loc["snapshot_id"] == self.target.id else self.base
+        if not c or loc["snapshot_id"] != c.id:
+            raise ValueError("Wrong snapshot side")
+        return self.add(c, loc["path"], loc["start_line"], loc["end_line"], purpose=purpose)
+
+    def definition(self, c: Corpus, node: Symbol, *, body: bool = False) -> str | None:
+        end = min(node.end_line, node.start_line + 119) if body else c.definition(node)["end_line"]
+        return self.add(c, node.path, node.start_line, end, purpose="definition")
+
+    def blocks(self) -> list[Data]:
+        """Union intervals within a file. Never fill gaps between shown sources."""
+        sources: dict[tuple[str, str], list[Data]] = defaultdict(list)
+        for record in self.records.values():
+            sources[(record["side"], record["path"])].append(record)
+        result: list[Data] = []
+        for (side, path), entries in sources.items():
+            current: Data = {}
+            for item in sorted(entries, key=lambda r: r["start_line"]):
+                start, end = item["start_line"], item["end_line"]
+                if not current or start > current["end_line"] + 1:
+                    current = {
+                        "side": side,
+                        "sha": item["sha"],
+                        "path": path,
+                        "start_line": start,
+                        "end_line": start - 1,
+                        "ranges": {},
+                        "lines": [],
+                    }
+                    result.append(current)
+                current["ranges"][item["id"]] = [start, end]
+                for n, line in enumerate(item["text"].split("\n"), start):
+                    if n > current["end_line"]:
+                        current["lines"].append(f"{n} {line}")
+                current["end_line"] = max(current["end_line"], end)
+        return result
+
+    def public(self, eid: str) -> Data:
+        item = self.records[eid]
+        c = self.target if item["side"] == "target" else self.base
+        if not c or c.id != item["snapshot_id"]:
+            raise ValueError("Invalid source side")
+        return {
+            "id": eid,
+            "side": item["side"],
+            **c.location(item["path"], item["start_line"], item["end_line"]),
+        }
+
+    def diagram(
+        self,
+        edges: Iterable[Edge],
+        *,
+        roots: Iterable[str] = (),
+        unknown: Iterable[Unknown] = (),
+        truncated: bool = False,
+    ) -> None:
+        c = self.target
+        nodes: dict[str, Data] = {}
+        accepted: dict[str, Data] = {}
+        unresolved: list[Data] = []
+
+        def include(key: str) -> bool:
+            if key in nodes:
+                return True
+            if len(nodes) >= 25:
+                return False
+            node = c.node(key)
+            source = self.definition(c, node)
+            if not source:
+                return False
+            nodes[key] = {
+                "id": key,
+                "label": node.qualname,
+                "kind": node.kind,
+                "role": c.file(node.path).role,
+                "evidence_ids": [source],
+            }
+            return True
+
+        for root in roots:
+            if not include(root):
+                truncated = True
+        for edge in edges:
+            if edge not in c.outgoing.get(edge.source, []):
+                raise ValueError("Edge does not belong to this snapshot")
+            if len(accepted) >= 40 or not include(edge.source) or not include(edge.target):
+                truncated = True
+                continue
+            eid = self.from_location(c.site(edge), purpose="edge")
+            if not eid:
+                truncated = True
+                continue
+            accepted[edge.id] = {
+                "id": edge.id,
+                "source": edge.source,
+                "target": edge.target,
+                "type": edge.type,
+                "resolution": edge.resolution,
+                "method": edge.method,
+                "evidence_ids": [eid],
+                "guards": edge.guards,
+                "expression": edge.expression,
+            }
+        for ref in unknown:
+            if ref not in c.unknown.get(ref.source, []):
+                raise ValueError("Unknown reference outside snapshot")
+            if len(unresolved) >= 12 or not include(ref.source):
+                truncated = True
+                continue
+            eid = self.from_location(c.site(ref), purpose="unresolved")
+            if eid:
+                unresolved.append(
+                    {
+                        "source": ref.source,
+                        "expression": ref.expression,
+                        "reason": ref.reason,
+                        "type": ref.type,
+                        "evidence_ids": [eid],
+                    }
+                )
+            else:
+                truncated = True
+        self.graph = {
+            "nodes": list(nodes.values()),
+            "edges": list(accepted.values()),
+            "unresolved": unresolved,
+            "truncated": truncated,
+            "snapshot_id": c.id,
+            "sha": c.snapshot.sha,
+        }
+
+
+_LINK = re.compile(r"https?://|javascript:|data:text/|\]\(", re.I)
+_CALL = re.compile(
+    r"\b(?:calls?|invokes?|вызыва(?:ет|ют)|переда[её]т управление)\s+[\"'«\x60]*([\w.]+)", re.I
+)
+_ALWAYS = re.compile(r"\b(?:always|never|всегда|никогда)\b", re.I)
+
+
+def _supported(claim: Claim, book: EvidenceBook) -> bool:
+    if not claim.evidence_ids or any(key not in book.records for key in claim.evidence_ids):
+        return False
+    if not claim.text.strip() or _LINK.search(claim.text) or redact(claim.text) != claim.text:
+        return False
+    if claim.kind == "proposal":
+        return True
+    if claim.kind == "fact" and _ALWAYS.search(claim.text):
+        return False
+    for match in _CALL.finditer(claim.text):
+        name = match[1].rstrip(".").rsplit(".", 1)[-1]
+        if name.casefold() in {
+            "the",
+            "a",
+            "its",
+            "метод",
+            "функцию",
+            "в",
+            "экземпляр",
+            "обработчик",
+            "пользовательскую",
+        }:
+            continue
+        if name.casefold() in {"to", "of"}:
+            continue
+        if not any(
+            _cites_call(book, eid, name, claim.kind == "fact") for eid in claim.evidence_ids
+        ):
+            return False
+    return True
+
+
+def _cites_call(book: EvidenceBook, eid: str, name: str, fact: bool) -> bool:
+    """A definition, comment or quoted example alone does not establish a call."""
+    record = book.records[eid]
+    c = book.target if record["side"] == "target" else book.base
+    if not c:
+        return False
+    for owner in c.by_path[record["path"]]:
+        for edge in [*c.outgoing.get(owner.id, ()), *c.unknown.get(owner.id, ())]:
+            if edge.type != "calls" or edge.expression.rsplit(".", 1)[-1] != name:
+                continue
+            if not (record["start_line"] <= edge.start_line <= edge.end_line <= record["end_line"]):
+                continue
+            if fact and (not isinstance(edge, Edge) or edge.resolution != "resolved"):
+                continue
+            if any(g["line"] < record["start_line"] for g in edge.guards):
+                continue
+            return True
+    return False
+
+
+def verify(
+    raw: Any,
+    book: EvidenceBook,
+    ru: bool,
+    *,
+    choices: list[Data] | None = None,
+    notes: Iterable[str] = (),
+) -> tuple[Data, list[str]]:
+    """Structural check. Semantic correctness is scored independently during evaluation."""
+    defects: list[str] = []
+    try:
+        draft = Draft.model_validate(raw)
+    except ValidationError:
+        defects.append("schema")
+        draft = Draft(status="insufficient_evidence", claims=[], limitations=[])
+        if isinstance(raw, dict) and isinstance(raw.get("claims"), list):
+            for item in raw["claims"][:32]:
+                try:
+                    draft.claims.append(Claim.model_validate(item))
+                except ValidationError:
+                    continue
+    claims = []
+    used: dict[str, None] = {}
+    for i, claim in enumerate(draft.claims):
+        if not _supported(claim, book):
+            defects.append(f"claim-{i + 1}")
+            continue
+        ids = list(dict.fromkeys(claim.evidence_ids))
+        claims.append({**claim.model_dump(exclude_none=True), "evidence_ids": ids})
+        used.update(dict.fromkeys(ids))
+    limitations = [
+        redact(entry[:1200])
+        for entry in draft.limitations
+        if entry.strip() and not _LINK.search(entry)
+    ]
+    limitations.extend(notes)
+    if defects:
+        limitations.append(
+            "Утверждения без проверяемой опоры исключены."
+            if ru
+            else "Unsupported claims were excluded."
+        )
+    if book.trimmed:
+        limitations.append(
+            "Часть исходных строк не поместилась в контекст. Сузьте вопрос до одного перехода."
+            if ru
+            else "Some source lines exceeded the context limit. Narrow the question to one transition."
+        )
+    follow = draft.follow_up
+    if follow and (_LINK.search(follow) or not follow.strip()):
+        follow = None
+    status = draft.status
+    if status == "needs_clarification" and not follow:
+        defects.append("follow_up")
+        status = "insufficient_evidence"
+    if not claims and status not in {"needs_clarification", "insufficient_evidence"}:
+        defects.append("no-claims")
+        status = "insufficient_evidence"
+    if claims and (defects or book.trimmed or status == "insufficient_evidence"):
+        status = "partial"
+    if status in {"partial", "insufficient_evidence"} and not limitations:
+        defects.append("limitations")
+        limitations.append(
+            "Нужны дополнительные исходники или конфигурация."
+            if ru
+            else "More source code or configuration is needed."
+        )
+    if book.graph and claims:
+        for section in ("nodes", "edges", "unresolved"):
+            for element in book.graph[section]:
+                used.update(dict.fromkeys(element["evidence_ids"]))
+    result: Data = {
+        "status": status,
+        "claims": claims,
+        "evidence": [book.public(eid) for eid in used],
+        "limitations": list(dict.fromkeys(limitations)),
+        "follow_up": redact(follow[:1000]) if follow else None,
+    }
+    if choices and status == "needs_clarification":
+        result["choices"] = choices
+    if book.graph and claims:
+        result["graph"] = book.graph
+        result["unresolved"] = book.graph["unresolved"]
+    return result, defects

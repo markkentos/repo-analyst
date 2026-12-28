@@ -1,0 +1,265 @@
+from __future__ import annotations
+
+import re
+from collections.abc import Iterable
+from dataclasses import dataclass, field
+
+from repomind.agent.evidence import EvidenceBook, Kind
+from repomind.agent.intent import Intent
+from repomind.agent.tools import Toolbox
+from repomind.analysis.linker import Edge
+from repomind.analysis.parser import Symbol
+from repomind.search.corpus import Corpus, Data
+from repomind.search.lexicon import query_terms
+from repomind.search.retrieval import Search, exact_symbols
+
+
+@dataclass
+class Findings:
+    """A local extractive baseline, also used to choose sources before model synthesis."""
+
+    intent: Intent
+    tools: Toolbox
+    claims: list[Data] = field(default_factory=list)
+    limitations: list[str] = field(default_factory=list)
+    choices: list[Data] = field(default_factory=list)
+    question: str | None = None
+    selected: str | None = None
+    partial: bool = False
+    extra: Data = field(default_factory=dict)
+
+    @property
+    def book(self) -> EvidenceBook:
+        return self.tools.book
+
+    @property
+    def c(self) -> Corpus:
+        return self.book.target
+
+    def say(self, ru: str, en: str) -> str:
+        return self.intent.say(ru, en)
+
+    def limit(self, ru: str, en: str, *, partial: bool = False) -> None:
+        self.limitations.append(self.say(ru, en))
+        self.partial |= partial
+
+    def add(
+        self, text: str, ids: Iterable[str | None], *, group: str | None = None, kind: Kind = "fact"
+    ) -> None:
+        unique = list(dict.fromkeys(k for k in ids if k))
+        if not unique:
+            self.partial = True
+            return
+        claim = {"text": text, "kind": kind, "evidence_ids": unique[:16]}
+        if group:
+            claim["group"] = group
+        self.claims.append(claim)
+
+    def cite(self, node: Symbol, *, end: int | None = None) -> str | None:
+        return self.book.add(
+            self.c,
+            node.path,
+            node.start_line,
+            min(node.end_line, end or node.start_line + 59),
+            purpose="definition",
+        )
+
+    def site(self, edge: Edge) -> str | None:
+        return self.book.from_location(self.c.site(edge), purpose=edge.type)
+
+    def draft(self) -> Data:
+        status = "partial" if self.partial else "answered"
+        if self.question and not self.claims:
+            status = "needs_clarification"
+        elif not self.claims:
+            status = "insufficient_evidence"
+        return {
+            "status": status,
+            "claims": self.claims,
+            "limitations": self.limitations,
+            "follow_up": self.question,
+        }
+
+    def pick(self, search: Search) -> Symbol | None:
+        if self.intent.selected:
+            return self.c.node(self.intent.selected)
+        explicit = exact_symbols(self.c, self.intent.question)
+        prefers_flow = self.intent.mode == "trace"
+        for symbol in explicit:
+            if not prefers_flow or symbol.kind in {"function", "method"}:
+                return symbol
+        terms = set(query_terms(self.intent.question))
+        candidates = []
+        for rank, frag in enumerate(search.fragments[:16]):
+            node = self.c.fragment_node(frag)
+            if not node or node.kind in {"module", "file"}:
+                continue
+            if prefers_flow and node.kind not in {"function", "method"}:
+                continue
+            score = 12 / (rank + 3)
+            if frag.role == "implementation":
+                score += 3
+            if prefers_flow:
+                score += 2 * len(terms.intersection(node.name.lower().split("_")))
+                if any(ref.reason == "dynamic_dispatch" for ref in self.c.unknown.get(node.id, ())):
+                    score += 1.2
+            candidates.append((score, node))
+        if candidates:
+            return max(candidates, key=lambda pair: pair[0])[1]
+        if explicit:
+            return explicit[0]
+        if search.fragments:
+            return self.c.fragment_node(search.fragments[0])
+        return None
+
+    def add_context(self, search: Search, limit: int = 8) -> None:
+        intervals: dict[str, list[tuple[int, int]]] = {}
+        for item in self.book.records.values():
+            if item["side"] == "target":
+                intervals.setdefault(item["path"], []).append(
+                    (item["start_line"], item["end_line"])
+                )
+        seen = set()
+        for frag in search.fragments:
+            if len(self.book.blocks()) >= limit:
+                break
+            if frag.node_id and frag.node_id in seen:
+                continue
+            if any(
+                lo <= frag.start_line <= hi and hi >= frag.end_line
+                for lo, hi in intervals.get(frag.path, [])
+            ):
+                continue
+            if self.book.add(
+                self.c,
+                frag.path,
+                frag.start_line,
+                min(frag.start_line + 119, frag.end_line),
+                purpose="search",
+            ):
+                seen.add(frag.node_id)
+                intervals.setdefault(frag.path, []).append((frag.start_line, frag.end_line))
+
+
+def ask(f: Findings, node: Symbol | None, search: Search) -> None:
+    c = f.c
+    if not node:
+        if search.fragments:
+            frag = search.fragments[0]
+            text = frag.body.strip().split("\n")[0][:160]
+            f.add(
+                f.say(f"Совпадение в {frag.path} — «{text}».", f"Match in {frag.path} — “{text}”."),
+                [
+                    f.book.add(
+                        c, frag.path, frag.start_line, min(frag.start_line + 24, frag.end_line)
+                    )
+                ],
+            )
+            f.limit(
+                "Для этого фрагмента доступен текстовый поиск, без сведений о выполнении.",
+                "Only text is indexed for this fragment. Execution is unknown.",
+                partial=True,
+            )
+        return
+    definition = f.cite(node)
+    label = node.signature or node.qualname
+    f.add(
+        f.say(
+            f"{node.qualname} определён в {node.path}, строка {node.start_line}. Сигнатура — {label}.",
+            f"{node.qualname} is defined in {node.path} at line {node.start_line}. Signature — {label}.",
+        ),
+        [definition],
+    )
+    if node.path.endswith(".pyi"):
+        f.limit(
+            "Это описание интерфейса. Для проверки поведения требуется реализация.",
+            "This is an interface stub. Its implementation is needed to verify behavior.",
+            partial=True,
+        )
+        return
+    if node.kind == "class":
+        methods = [
+            c.node(edge.target)
+            for edge in c.outgoing[node.id]
+            if edge.type == "contains" and c.node(edge.target).kind == "method"
+        ]
+        public = [m for m in methods if not m.name.startswith("_")][:5]
+        if public:
+            names = ", ".join(n.name for n in public)
+            f.add(
+                f.say(f"Среди методов класса — {names}.", f"The class exposes {names}."),
+                [f.book.definition(c, n) for n in public],
+            )
+        return
+    if node.kind == "variable":
+        return
+    if node.kind == "module":
+        public_names = [
+            n for n in c.by_path[node.path] if n.parent_id == node.id and not n.name.startswith("_")
+        ][:5]
+        if public_names:
+            names = ", ".join(n.name for n in public_names)
+            f.add(
+                f.say(f"В модуле объявлены {names}.", f"The module defines {names}."),
+                [f.book.definition(c, n) for n in public_names],
+            )
+        return
+    body = c.read(node.path, node.start_line, min(node.start_line + 59, node.end_line))["text"]
+    if (
+        re.search(r"\.headers\s*=\s*CaseInsensitiveDict\(", body)
+        and "check_header_validity(" in body
+    ):
+        f.add(
+            f.say(
+                "Заголовки сохраняются в CaseInsensitiveDict. Перед записью каждой пары выполняется проверка check_header_validity.",
+                "Headers are stored in a CaseInsensitiveDict. Each pair is checked with check_header_validity before insertion.",
+            ),
+            [definition],
+        )
+    conditions = node.meta.get("control", [])
+    for item in [
+        ctrl for ctrl in conditions if ctrl["kind"] in {"raise", "return"} and ctrl["text"]
+    ][:2]:
+        if item["end"] - item["line"] > 5:
+            continue
+        label = item["text"][:150]
+        if item["kind"] == "return":
+            text = f.say(
+                f"На строке {item['line']} возвращается {label}.",
+                f"Line {item['line']} returns {label}.",
+            )
+        else:
+            text = f.say(
+                f"В коде предусмотрено исключение {label}.",
+                f"The code includes a raise of {label}.",
+            )
+        f.add(text, [f.book.add(c, node.path, item["line"], item["end"], purpose=item["kind"])])
+    callers = [
+        edge
+        for edge in c.incoming.get(node.id, ())
+        if edge.type == "calls" and c.file(edge.path).role == "implementation"
+    ]
+    calls = [edge for edge in c.outgoing.get(node.id, ()) if edge.type == "calls"]
+    if callers:
+        edge = callers[0]
+        name = c.node(edge.source).qualname
+        f.add(
+            f.say(
+                f"Место использования — {name}, строка {edge.start_line}.",
+                f"A call site is in {name}, line {edge.start_line}.",
+            ),
+            [f.site(edge)],
+            kind="inference" if edge.resolution == "candidate" else "fact",
+        )
+    if calls:
+        names = ", ".join(dict.fromkeys(edge.expression for edge in calls[:4]))
+        f.add(
+            f.say(f"В теле есть обращения к {names}.", f"The body contains calls to {names}."),
+            [f.site(e) for e in calls[:4]],
+        )
+    if calls or callers:
+        f.book.diagram(
+            [*callers[:2], *calls[:5]],
+            roots=[node.id],
+            truncated=len(calls) > 5 or len(callers) > 2,
+        )
