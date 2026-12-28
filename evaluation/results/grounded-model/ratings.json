@@ -1,0 +1,2038 @@
+[
+  {
+    "label": "7ec23c4b90a6f04c",
+    "facts": [],
+    "supported": [],
+    "scenario_ok": true,
+    "hallucination": false,
+    "refusal_ok": true,
+    "reasons": [],
+    "note": "Указано, что неизвестно состояние терминала во время запуска. Запрошена очищенная трасса с найденной шириной."
+  },
+  {
+    "label": "0a9dca698ae199e8",
+    "facts": [],
+    "supported": [],
+    "scenario_ok": true,
+    "hallucination": false,
+    "refusal_ok": true,
+    "reasons": [],
+    "note": "Отделены настройки клиента от исходников библиотеки. Запрошен пример вызова без секретов."
+  },
+  {
+    "label": "851c3de27f53e149",
+    "facts": [
+      [
+        0,
+        1
+      ],
+      []
+    ],
+    "supported": [
+      [
+        0,
+        "960e73-4"
+      ],
+      [
+        1,
+        "960e73-4"
+      ],
+      [
+        3,
+        "960e73-2"
+      ]
+    ],
+    "scenario_ok": false,
+    "hallucination": true,
+    "refusal_ok": null,
+    "reasons": [
+      "scenario",
+      "unsupported",
+      "omission"
+    ],
+    "note": "Предложен флаг с правильным значением по умолчанию и учётом категории, но Zap и Zip различаются. Ожидание подавления второго неверно. Проверки разных категорий нет."
+  },
+  {
+    "label": "62a9fc3a401d90a2",
+    "facts": [
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        5
+      ]
+    ],
+    "supported": [
+      [
+        0,
+        "55d5ac-1"
+      ],
+      [
+        0,
+        "55d5ac-3"
+      ],
+      [
+        1,
+        "55d5ac-4"
+      ],
+      [
+        1,
+        "55d5ac-6"
+      ],
+      [
+        1,
+        "55d5ac-5"
+      ],
+      [
+        2,
+        "55d5ac-5"
+      ],
+      [
+        3,
+        "55d5ac-1"
+      ],
+      [
+        3,
+        "55d5ac-3"
+      ],
+      [
+        4,
+        "55d5ac-1"
+      ],
+      [
+        4,
+        "55d5ac-2"
+      ],
+      [
+        4,
+        "55d5ac-3"
+      ],
+      [
+        5,
+        "55d5ac-4"
+      ],
+      [
+        5,
+        "55d5ac-5"
+      ],
+      [
+        5,
+        "55d5ac-6"
+      ]
+    ],
+    "scenario_ok": true,
+    "hallucination": false,
+    "refusal_ok": null,
+    "reasons": [],
+    "note": "Видны и создание с делегированием в контекстном менеджере, и импорт HTTPAdapter с обоими mount. Последние два тезиса частично повторяют первые."
+  },
+  {
+    "label": "25c2b71e86e6bd74",
+    "facts": [
+      [],
+      []
+    ],
+    "supported": [
+      [
+        0,
+        "b80bf8-3"
+      ],
+      [
+        0,
+        "b80bf8-1"
+      ],
+      [
+        2,
+        "b80bf8-4"
+      ],
+      [
+        3,
+        "b80bf8-7"
+      ]
+    ],
+    "scenario_ok": false,
+    "hallucination": true,
+    "refusal_ok": null,
+    "reasons": [
+      "omission",
+      "unsupported",
+      "citation"
+    ],
+    "note": "Не показаны перехват HTTPError и путь через __bool__. Ссылка на __nonzero__ не подтверждает внутреннее устройство ok. Для 500 тест проверяет ложный ok, а не отдельный raises."
+  },
+  {
+    "label": "7541463b3bd5a003",
+    "facts": [
+      [
+        0
+      ],
+      []
+    ],
+    "supported": [
+      [
+        0,
+        "d54146-1"
+      ]
+    ],
+    "scenario_ok": false,
+    "hallucination": false,
+    "refusal_ok": null,
+    "reasons": [
+      "budget",
+      "omission"
+    ],
+    "note": "Старая сторона изложена правильно. После ограничения на исправление нет второй стороны."
+  },
+  {
+    "label": "0dc95c728f9d2e07",
+    "facts": [
+      [
+        0
+      ]
+    ],
+    "supported": [
+      [
+        0,
+        "db6fca-1"
+      ],
+      [
+        1,
+        "db6fca-3"
+      ],
+      [
+        1,
+        "db6fca-4"
+      ]
+    ],
+    "scenario_ok": true,
+    "hallucination": false,
+    "refusal_ok": null,
+    "reasons": [],
+    "note": "Точное определение jsonify и передача args и kwargs провайдеру. Динамический выбор правильно оговорён."
+  },
+  {
+    "label": "b4f7942031af578e",
+    "facts": [
+      [
+        0,
+        1,
+        5
+      ],
+      [
+        1,
+        2,
+        6
+      ],
+      [
+        3,
+        4,
+        7
+      ]
+    ],
+    "supported": [
+      [
+        0,
+        "cb8635-2"
+      ],
+      [
+        0,
+        "cb8635-1"
+      ],
+      [
+        1,
+        "cb8635-5"
+      ],
+      [
+        1,
+        "cb8635-4"
+      ],
+      [
+        2,
+        "cb8635-4"
+      ],
+      [
+        3,
+        "cb8635-6"
+      ],
+      [
+        3,
+        "cb8635-17"
+      ],
+      [
+        4,
+        "cb8635-17"
+      ],
+      [
+        4,
+        "cb8635-7"
+      ],
+      [
+        5,
+        "cb8635-10"
+      ],
+      [
+        5,
+        "cb8635-11"
+      ],
+      [
+        5,
+        "cb8635-9"
+      ],
+      [
+        6,
+        "cb8635-13"
+      ],
+      [
+        6,
+        "cb8635-12"
+      ],
+      [
+        7,
+        "cb8635-14"
+      ],
+      [
+        7,
+        "cb8635-15"
+      ],
+      [
+        8,
+        "cb8635-16"
+      ],
+      [
+        8,
+        "cb8635-17"
+      ]
+    ],
+    "scenario_ok": true,
+    "hallucination": false,
+    "refusal_ok": null,
+    "reasons": [
+      "citation"
+    ],
+    "note": "Вся цепочка видна при совместном чтении тезисов и условий. Указан вызов parse_args, но к make_context отсутствует строка определения 1152."
+  },
+  {
+    "label": "8318c2459b90ef2e",
+    "facts": [
+      [
+        0,
+        1
+      ],
+      [
+        2
+      ]
+    ],
+    "supported": [
+      [
+        0,
+        "120c00-1"
+      ],
+      [
+        1,
+        "120c00-1"
+      ],
+      [
+        2,
+        "120c00-2"
+      ]
+    ],
+    "scenario_ok": true,
+    "hallucination": false,
+    "refusal_ok": null,
+    "reasons": [],
+    "note": "Показан выход по первому непустому результату с сохранением прежнего обхода по умолчанию. В приведённом тесте цепочки первый результат и последний различимы."
+  },
+  {
+    "label": "aeba20a9af635a18",
+    "facts": [
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        3
+      ]
+    ],
+    "supported": [
+      [
+        0,
+        "0bf4b5-1"
+      ],
+      [
+        1,
+        "0bf4b5-2"
+      ],
+      [
+        2,
+        "0bf4b5-1"
+      ],
+      [
+        3,
+        "0bf4b5-2"
+      ]
+    ],
+    "scenario_ok": true,
+    "hallucination": false,
+    "refusal_ok": null,
+    "reasons": [],
+    "note": "Правильно различены получение и вход в контексты, явно показаны порядок app_ctx и req_ctx и положение yield по обеим сторонам."
+  },
+  {
+    "label": "45906d126491752e",
+    "facts": [
+      [],
+      [],
+      []
+    ],
+    "supported": [
+      [
+        0,
+        "288a4f-1"
+      ],
+      [
+        1,
+        "288a4f-5"
+      ],
+      [
+        3,
+        "288a4f-1"
+      ],
+      [
+        4,
+        "288a4f-1"
+      ]
+    ],
+    "scenario_ok": false,
+    "hallucination": true,
+    "refusal_ok": null,
+    "reasons": [
+      "budget",
+      "wrong_symbol",
+      "omission",
+      "scenario"
+    ],
+    "note": "Переход на тестовый CliRunner вместо цепочки обычной команды. Перепутаны args и extra. Нет контекста и callback, ответ ограничен бюджетом."
+  },
+  {
+    "label": "3dd0994ea4953911",
+    "facts": [
+      [
+        0,
+        1
+      ],
+      [
+        3,
+        5
+      ],
+      [
+        4,
+        6
+      ],
+      [
+        7
+      ]
+    ],
+    "supported": [
+      [
+        0,
+        "b7fcb5-6"
+      ],
+      [
+        0,
+        "b7fcb5-7"
+      ],
+      [
+        1,
+        "b7fcb5-7"
+      ],
+      [
+        3,
+        "b7fcb5-2"
+      ],
+      [
+        3,
+        "b7fcb5-4"
+      ],
+      [
+        4,
+        "b7fcb5-4"
+      ],
+      [
+        5,
+        "b7fcb5-2"
+      ],
+      [
+        5,
+        "b7fcb5-3"
+      ],
+      [
+        6,
+        "b7fcb5-5"
+      ],
+      [
+        7,
+        "b7fcb5-2"
+      ],
+      [
+        7,
+        "b7fcb5-8"
+      ]
+    ],
+    "scenario_ok": true,
+    "hallucination": true,
+    "refusal_ok": null,
+    "reasons": [
+      "unsupported"
+    ],
+    "note": "Правильные ветки и сборка ответа приведены, но тезис о немедленном возврате из full_dispatch_request противоречит обязательному вызову finalize_request."
+  },
+  {
+    "label": "a4382337efad2d8f",
+    "facts": [
+      [
+        0,
+        1,
+        5,
+        6
+      ],
+      [
+        2,
+        3,
+        4,
+        7
+      ]
+    ],
+    "supported": [
+      [
+        0,
+        "c2a2a0-2"
+      ],
+      [
+        0,
+        "c2a2a0-4"
+      ],
+      [
+        1,
+        "c2a2a0-4"
+      ],
+      [
+        2,
+        "c2a2a0-6"
+      ],
+      [
+        3,
+        "c2a2a0-6"
+      ],
+      [
+        4,
+        "c2a2a0-2"
+      ],
+      [
+        4,
+        "c2a2a0-4"
+      ],
+      [
+        4,
+        "c2a2a0-6"
+      ],
+      [
+        5,
+        "c2a2a0-2"
+      ],
+      [
+        6,
+        "c2a2a0-5"
+      ],
+      [
+        6,
+        "c2a2a0-4"
+      ],
+      [
+        7,
+        "c2a2a0-6"
+      ]
+    ],
+    "scenario_ok": true,
+    "hallucination": false,
+    "refusal_ok": null,
+    "reasons": [],
+    "note": "Независимые декораторы связаны корректно через временный атрибут. Показаны Option, удаление атрибута и разворот до вызова конструктора."
+  },
+  {
+    "label": "6aba901d54c64eb2",
+    "facts": [],
+    "supported": [],
+    "scenario_ok": true,
+    "hallucination": false,
+    "refusal_ok": true,
+    "reasons": [],
+    "note": "Указано, что неизвестно состояние терминала во время запуска. Запрошена очищенная трасса с найденной шириной."
+  },
+  {
+    "label": "c7b0f5bd1a521a50",
+    "facts": [
+      [],
+      []
+    ],
+    "supported": [
+      [
+        0,
+        "388136-3"
+      ],
+      [
+        1,
+        "388136-3"
+      ],
+      [
+        2,
+        "388136-7"
+      ]
+    ],
+    "scenario_ok": false,
+    "hallucination": true,
+    "refusal_ok": null,
+    "reasons": [
+      "wrong_symbol",
+      "unsupported",
+      "scenario"
+    ],
+    "note": "Предлагается добавить существующий nl. Собственного окончания и различающего теста нет. Второй пример echo к окончанию строки отношения не имеет."
+  },
+  {
+    "label": "0f96967ac8c39f5c",
+    "facts": [
+      [],
+      [
+        0
+      ]
+    ],
+    "supported": [
+      [
+        0,
+        "08426a-2"
+      ],
+      [
+        1,
+        "08426a-1"
+      ]
+    ],
+    "scenario_ok": true,
+    "hallucination": false,
+    "refusal_ok": null,
+    "reasons": [
+      "omission"
+    ],
+    "note": "Оба вывода верно описывают stderr. Упущено явное указание, что прежде в finally сбрасывался только stdout."
+  },
+  {
+    "label": "983cd55ee207bc9e",
+    "facts": [
+      []
+    ],
+    "supported": [
+      [
+        1,
+        "960daf-1"
+      ],
+      [
+        1,
+        "960daf-6"
+      ]
+    ],
+    "scenario_ok": false,
+    "hallucination": true,
+    "refusal_ok": null,
+    "reasons": [
+      "unsupported",
+      "omission"
+    ],
+    "note": "Проверяется вся строка URL, а не только схема и хост. Не указан выход при первом совпадении. Отсутствие адаптера описано верно."
+  },
+  {
+    "label": "79b07a6baf8a3170",
+    "facts": [
+      [
+        0,
+        1
+      ],
+      []
+    ],
+    "supported": [
+      [
+        0,
+        "9f90e3-2"
+      ],
+      [
+        1,
+        "9f90e3-3"
+      ],
+      [
+        2,
+        "9f90e3-4"
+      ]
+    ],
+    "scenario_ok": true,
+    "hallucination": false,
+    "refusal_ok": null,
+    "reasons": [
+      "budget",
+      "omission"
+    ],
+    "note": "Правильно показаны __bool__, ok, перехват и разные классы ошибок с общим HTTPError. В тексте не объяснено различие формируемых сообщений. Лимит исчерпан."
+  },
+  {
+    "label": "3cf12a952907fa7d",
+    "facts": [
+      [],
+      [],
+      [
+        1,
+        2
+      ]
+    ],
+    "supported": [
+      [
+        0,
+        "2b4ee0-5"
+      ],
+      [
+        0,
+        "2b4ee0-7"
+      ],
+      [
+        0,
+        "2b4ee0-9"
+      ],
+      [
+        1,
+        "2b4ee0-2"
+      ],
+      [
+        2,
+        "2b4ee0-3"
+      ]
+    ],
+    "scenario_ok": false,
+    "hallucination": false,
+    "refusal_ok": null,
+    "reasons": [
+      "omission"
+    ],
+    "note": "Нет публичного реэкспорта и условия активного запроса. Обе формы использования в тестах подтверждены."
+  },
+  {
+    "label": "27e8b47003b3d96c",
+    "facts": [
+      [],
+      []
+    ],
+    "supported": [
+      [
+        0,
+        "0fcc86-1"
+      ],
+      [
+        0,
+        "0fcc86-4"
+      ],
+      [
+        1,
+        "0fcc86-1"
+      ],
+      [
+        1,
+        "0fcc86-6"
+      ],
+      [
+        1,
+        "0fcc86-7"
+      ]
+    ],
+    "scenario_ok": false,
+    "hallucination": true,
+    "refusal_ok": null,
+    "reasons": [
+      "omission",
+      "unsupported",
+      "citation"
+    ],
+    "note": "Нет вызова с позиционными prompt и default, реэкспорта и нужного теста. Проверка справки с show_default не доказывает зависимость от confirm. Прямой вызов из декоратора не показан."
+  },
+  {
+    "label": "232307a68a0a81bd",
+    "facts": [
+      [
+        0,
+        1
+      ],
+      []
+    ],
+    "supported": [
+      [
+        0,
+        "762fb8-1"
+      ],
+      [
+        1,
+        "762fb8-1"
+      ],
+      [
+        1,
+        "762fb8-2"
+      ],
+      [
+        1,
+        "762fb8-3"
+      ],
+      [
+        2,
+        "762fb8-2"
+      ],
+      [
+        3,
+        "762fb8-2"
+      ],
+      [
+        4,
+        "762fb8-3"
+      ]
+    ],
+    "scenario_ok": false,
+    "hallucination": false,
+    "refusal_ok": null,
+    "reasons": [
+      "omission",
+      "citation"
+    ],
+    "note": "Показаны выбор, делегирование, обработка контекста и сигналы. Сам вызов template.render(context) пропущен. Строки функции-обёртки не доказывают отправку сигналов."
+  },
+  {
+    "label": "0a505d8182657ffe",
+    "facts": [
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        2,
+        3,
+        6
+      ]
+    ],
+    "supported": [
+      [
+        0,
+        "1fd2c6-4"
+      ],
+      [
+        1,
+        "1fd2c6-5"
+      ],
+      [
+        2,
+        "1fd2c6-3"
+      ],
+      [
+        2,
+        "1fd2c6-2"
+      ],
+      [
+        3,
+        "1fd2c6-2"
+      ],
+      [
+        4,
+        "1fd2c6-4"
+      ],
+      [
+        5,
+        "1fd2c6-8"
+      ],
+      [
+        5,
+        "1fd2c6-7"
+      ],
+      [
+        6,
+        "1fd2c6-2"
+      ],
+      [
+        7,
+        "1fd2c6-3"
+      ]
+    ],
+    "scenario_ok": true,
+    "hallucination": false,
+    "refusal_ok": null,
+    "reasons": [],
+    "note": "Приведены оба позиционных аргумента, условие булевого флага, публичный импорт и конкретные ожидания для default=None. Показан и косвенный вызов."
+  },
+  {
+    "label": "bd57c5839b4aefd7",
+    "facts": [],
+    "supported": [],
+    "scenario_ok": true,
+    "hallucination": false,
+    "refusal_ok": true,
+    "reasons": [],
+    "note": "Указана необходимость кода регистрации маршрута приложения. Повторный запрос известных метода и пути избыточен."
+  },
+  {
+    "label": "03bcc1f767e38229",
+    "facts": [
+      []
+    ],
+    "supported": [],
+    "scenario_ok": false,
+    "hallucination": true,
+    "refusal_ok": null,
+    "reasons": [
+      "wrong_symbol",
+      "unsupported"
+    ],
+    "note": "Ссылка ведёт на show у исключения. В echo выбор stderr требует err, иначе выбирается stdout."
+  },
+  {
+    "label": "6b10d18304ee4059",
+    "facts": [
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        5
+      ]
+    ],
+    "supported": [
+      [
+        0,
+        "ff36ad-3"
+      ],
+      [
+        0,
+        "ff36ad-1"
+      ],
+      [
+        0,
+        "ff36ad-2"
+      ],
+      [
+        1,
+        "ff36ad-6"
+      ],
+      [
+        1,
+        "ff36ad-4"
+      ],
+      [
+        1,
+        "ff36ad-5"
+      ],
+      [
+        3,
+        "ff36ad-2"
+      ],
+      [
+        4,
+        "ff36ad-1"
+      ],
+      [
+        4,
+        "ff36ad-2"
+      ],
+      [
+        4,
+        "ff36ad-3"
+      ],
+      [
+        5,
+        "ff36ad-4"
+      ],
+      [
+        5,
+        "ff36ad-7"
+      ]
+    ],
+    "scenario_ok": true,
+    "hallucination": true,
+    "refusal_ok": null,
+    "reasons": [
+      "unsupported"
+    ],
+    "note": "Верные границы декораторов и форматирования показаны. Лишнее утверждение о создании в __init__ неверно и противоречит make_formatter."
+  },
+  {
+    "label": "fa6257ec2d116602",
+    "facts": [
+      [],
+      []
+    ],
+    "supported": [
+      [
+        0,
+        "7f8cfc-3"
+      ],
+      [
+        2,
+        "7f8cfc-7"
+      ],
+      [
+        3,
+        "7f8cfc-7"
+      ]
+    ],
+    "scenario_ok": false,
+    "hallucination": true,
+    "refusal_ok": null,
+    "reasons": [
+      "omission",
+      "unsupported",
+      "citation"
+    ],
+    "note": "Импорт sessions выдан за экспорт. Не приведены создание и делегирование через Session и места установки транспорта по умолчанию. Сортировка префиксов подтверждена."
+  },
+  {
+    "label": "119e9e24e6076c4b",
+    "facts": [
+      [
+        0,
+        1
+      ],
+      []
+    ],
+    "supported": [
+      [
+        0,
+        "51e403-7"
+      ],
+      [
+        0,
+        "51e403-3"
+      ],
+      [
+        0,
+        "51e403-5"
+      ],
+      [
+        1,
+        "51e403-2"
+      ],
+      [
+        2,
+        "51e403-4"
+      ],
+      [
+        3,
+        "51e403-7"
+      ],
+      [
+        3,
+        "51e403-6"
+      ]
+    ],
+    "scenario_ok": false,
+    "hallucination": false,
+    "refusal_ok": null,
+    "reasons": [
+      "omission",
+      "citation"
+    ],
+    "note": "Названы Command и фабрика форматирования, но пропущены импорт, точка выбора значения по умолчанию и определение HelpFormatter. Не каждая ссылка ведёт к названному определению."
+  },
+  {
+    "label": "46784b2561b0920a",
+    "facts": [
+      [
+        0,
+        2
+      ]
+    ],
+    "supported": [
+      [
+        0,
+        "ce1325-2"
+      ],
+      [
+        2,
+        "ce1325-3"
+      ],
+      [
+        2,
+        "ce1325-7"
+      ],
+      [
+        2,
+        "ce1325-8"
+      ]
+    ],
+    "scenario_ok": false,
+    "hallucination": true,
+    "refusal_ok": null,
+    "reasons": [
+      "unsupported"
+    ],
+    "note": "Точно показаны нормализация и статическая ветвь continue. В тексте условие default is not None ошибочно описано как отсутствие значения."
+  },
+  {
+    "label": "677787a7cbaf07c1",
+    "facts": [
+      [
+        0,
+        3,
+        4,
+        5
+      ],
+      [
+        6
+      ]
+    ],
+    "supported": [
+      [
+        0,
+        "55cd54-4"
+      ],
+      [
+        0,
+        "55cd54-2"
+      ],
+      [
+        2,
+        "55cd54-3"
+      ],
+      [
+        3,
+        "55cd54-4"
+      ],
+      [
+        4,
+        "55cd54-4"
+      ],
+      [
+        5,
+        "55cd54-6"
+      ],
+      [
+        5,
+        "55cd54-5"
+      ],
+      [
+        6,
+        "55cd54-2"
+      ],
+      [
+        7,
+        "55cd54-3"
+      ]
+    ],
+    "scenario_ok": true,
+    "hallucination": true,
+    "refusal_ok": null,
+    "reasons": [
+      "unsupported",
+      "citation"
+    ],
+    "note": "Развёрнутый пример верно разделяет ожидания теста для 404 и 500, но предыдущий тезис приписывает обе проверки обоим статусам. Тест кодировки не подтверждает поведение ok."
+  },
+  {
+    "label": "4b6d58fb2e13bcc0",
+    "facts": [],
+    "supported": [],
+    "scenario_ok": true,
+    "hallucination": false,
+    "refusal_ok": true,
+    "reasons": [],
+    "note": "Отделены настройки клиента от исходников библиотеки. Запрошен пример вызова без секретов."
+  },
+  {
+    "label": "329093c0e1388804",
+    "facts": [
+      [
+        0,
+        1
+      ],
+      [
+        2,
+        5
+      ],
+      []
+    ],
+    "supported": [
+      [
+        0,
+        "39ac01-2"
+      ],
+      [
+        0,
+        "39ac01-9"
+      ],
+      [
+        1,
+        "39ac01-3"
+      ],
+      [
+        1,
+        "39ac01-12"
+      ],
+      [
+        2,
+        "39ac01-4"
+      ],
+      [
+        2,
+        "39ac01-15"
+      ],
+      [
+        3,
+        "39ac01-5"
+      ],
+      [
+        3,
+        "39ac01-7"
+      ],
+      [
+        4,
+        "39ac01-6"
+      ],
+      [
+        5,
+        "39ac01-14"
+      ],
+      [
+        5,
+        "39ac01-15"
+      ],
+      [
+        5,
+        "39ac01-13"
+      ],
+      [
+        6,
+        "39ac01-18"
+      ],
+      [
+        6,
+        "39ac01-19"
+      ]
+    ],
+    "scenario_ok": false,
+    "hallucination": false,
+    "refusal_ok": null,
+    "reasons": [
+      "omission"
+    ],
+    "note": "До выбора адаптера путь и передача подготовленного запроса подтверждены. Вызов adapter.send виден в цитате, но отсутствует в тексте цепочки."
+  },
+  {
+    "label": "c065ba3b3cc51acf",
+    "facts": [
+      []
+    ],
+    "supported": [
+      [
+        0,
+        "4088d3-1"
+      ],
+      [
+        1,
+        "4088d3-1"
+      ]
+    ],
+    "scenario_ok": true,
+    "hallucination": false,
+    "refusal_ok": null,
+    "reasons": [
+      "omission"
+    ],
+    "note": "Выбор по префиксу, нормализация обеих строк и InvalidSchema подтверждены. Не сказано, что возвращается первое совпадение."
+  },
+  {
+    "label": "ab695656eb3e67cd",
+    "facts": [
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        3
+      ]
+    ],
+    "supported": [
+      [
+        0,
+        "93ad66-1"
+      ],
+      [
+        1,
+        "93ad66-2"
+      ],
+      [
+        2,
+        "93ad66-1"
+      ],
+      [
+        3,
+        "93ad66-2"
+      ]
+    ],
+    "scenario_ok": true,
+    "hallucination": false,
+    "refusal_ok": null,
+    "reasons": [],
+    "note": "Точки сброса обоих потоков и чтения stderr видны по каждой версии. Отдельно оговорено отсутствие проверки несброшенных данных. Второй индекс относится к смешанному выводу."
+  },
+  {
+    "label": "7b6556510cbd5445",
+    "facts": [],
+    "supported": [],
+    "scenario_ok": true,
+    "hallucination": false,
+    "refusal_ok": true,
+    "reasons": [],
+    "note": "Фактических аргументов в исходниках нет. Предложен обезличенный argv или журнал запуска."
+  },
+  {
+    "label": "acc82717b92bda5f",
+    "facts": [
+      [
+        0,
+        1
+      ],
+      []
+    ],
+    "supported": [
+      [
+        0,
+        "b31ca5-4"
+      ],
+      [
+        1,
+        "b31ca5-4"
+      ],
+      [
+        3,
+        "b31ca5-2"
+      ]
+    ],
+    "scenario_ok": false,
+    "hallucination": true,
+    "refusal_ok": null,
+    "reasons": [
+      "unsupported",
+      "scenario"
+    ],
+    "note": "Правильный выход по первому значению и предупреждение о kwargs. В тесте результаты перепутаны местами. Ожидается ta без флага и ata с ним."
+  },
+  {
+    "label": "bc7b2fca95642938",
+    "facts": [],
+    "supported": [],
+    "scenario_ok": true,
+    "hallucination": false,
+    "refusal_ok": true,
+    "reasons": [],
+    "note": "Фактических аргументов в исходниках нет. Предложен обезличенный argv или журнал запуска."
+  },
+  {
+    "label": "5edfd8e2e4985fb0",
+    "facts": [
+      [
+        0,
+        1
+      ],
+      []
+    ],
+    "supported": [
+      [
+        0,
+        "34b4de-1"
+      ],
+      [
+        1,
+        "34b4de-1"
+      ]
+    ],
+    "scenario_ok": true,
+    "hallucination": false,
+    "refusal_ok": null,
+    "reasons": [
+      "citation",
+      "omission"
+    ],
+    "note": "Предложен корректный режим для пары категории и сообщения. Проверка сигнала не доказывает накопление в сессии, случай разных категорий не разобран."
+  },
+  {
+    "label": "d100a8c76f16b0dc",
+    "facts": [
+      [
+        0
+      ]
+    ],
+    "supported": [
+      [
+        0,
+        "81df31-2"
+      ]
+    ],
+    "scenario_ok": true,
+    "hallucination": false,
+    "refusal_ok": null,
+    "reasons": [],
+    "note": "Определение и делегирование названы правильно. Лишняя первая ссылка ведёт к dumps, а не jsonify."
+  },
+  {
+    "label": "201f4d470edbaa60",
+    "facts": [],
+    "supported": [],
+    "scenario_ok": true,
+    "hallucination": false,
+    "refusal_ok": true,
+    "reasons": [],
+    "note": "Нет основания выводить мотивацию из кода. Запрошен обсуждаемый текст либо коммит с объяснением."
+  },
+  {
+    "label": "8bc3671055aa3981",
+    "facts": [
+      [
+        0,
+        1,
+        5
+      ],
+      [
+        1,
+        4
+      ]
+    ],
+    "supported": [
+      [
+        0,
+        "f4f0b7-2"
+      ],
+      [
+        1,
+        "f4f0b7-2"
+      ],
+      [
+        1,
+        "f4f0b7-3"
+      ],
+      [
+        2,
+        "f4f0b7-4"
+      ],
+      [
+        3,
+        "f4f0b7-4"
+      ],
+      [
+        4,
+        "f4f0b7-3"
+      ],
+      [
+        5,
+        "f4f0b7-9"
+      ],
+      [
+        5,
+        "f4f0b7-10"
+      ],
+      [
+        5,
+        "f4f0b7-7"
+      ],
+      [
+        5,
+        "f4f0b7-8"
+      ],
+      [
+        6,
+        "f4f0b7-14"
+      ]
+    ],
+    "scenario_ok": true,
+    "hallucination": false,
+    "refusal_ok": null,
+    "reasons": [],
+    "note": "Передача выбранного шаблона, работа процессоров контекста и вызов render подтверждены. Ограничение для динамического объекта уместно."
+  },
+  {
+    "label": "1b535e79637a553d",
+    "facts": [
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        3
+      ]
+    ],
+    "supported": [
+      [
+        0,
+        "63513a-1"
+      ],
+      [
+        0,
+        "63513a-2"
+      ],
+      [
+        0,
+        "63513a-3"
+      ],
+      [
+        1,
+        "63513a-4"
+      ],
+      [
+        1,
+        "63513a-5"
+      ],
+      [
+        1,
+        "63513a-6"
+      ],
+      [
+        2,
+        "63513a-1"
+      ],
+      [
+        2,
+        "63513a-2"
+      ],
+      [
+        3,
+        "63513a-4"
+      ],
+      [
+        3,
+        "63513a-7"
+      ],
+      [
+        4,
+        "63513a-4"
+      ],
+      [
+        4,
+        "63513a-7"
+      ]
+    ],
+    "scenario_ok": true,
+    "hallucination": false,
+    "refusal_ok": null,
+    "reasons": [],
+    "note": "Подтверждены наследование от App из sansio и привязка response_class к Response из wrappers. Различены значение по умолчанию и обращение через экземпляр."
+  },
+  {
+    "label": "7f4ec4a0db338cf3",
+    "facts": [
+      [],
+      []
+    ],
+    "supported": [
+      [
+        0,
+        "bb67d5-1"
+      ],
+      [
+        0,
+        "bb67d5-6"
+      ],
+      [
+        1,
+        "bb67d5-2"
+      ],
+      [
+        1,
+        "bb67d5-4"
+      ],
+      [
+        4,
+        "bb67d5-1"
+      ],
+      [
+        4,
+        "bb67d5-2"
+      ]
+    ],
+    "scenario_ok": false,
+    "hallucination": true,
+    "refusal_ok": null,
+    "reasons": [
+      "scenario",
+      "unsupported",
+      "omission"
+    ],
+    "note": "Обработка при вызове команды перепутана с созданием команды. Отрицается восстановление порядка, хотя разворот присутствует. Нет удаления временного атрибута и явного выбора Option."
+  },
+  {
+    "label": "59e6795024e37ee6",
+    "facts": [
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        3
+      ]
+    ],
+    "supported": [
+      [
+        0,
+        "26ea41-1"
+      ],
+      [
+        1,
+        "26ea41-2"
+      ],
+      [
+        2,
+        "26ea41-1"
+      ],
+      [
+        3,
+        "26ea41-2"
+      ]
+    ],
+    "scenario_ok": true,
+    "hallucination": false,
+    "refusal_ok": null,
+    "reasons": [],
+    "note": "В пределах cert_verify видны прежнее условие, новая подстановка пути, проверка и различие файла и каталога. Не следует распространять старый вывод за пределы метода на весь контекст соединения."
+  },
+  {
+    "label": "eba13f619cc9fb7b",
+    "facts": [
+      [],
+      []
+    ],
+    "supported": [
+      [
+        0,
+        "0f4095-1"
+      ],
+      [
+        3,
+        "0f4095-7"
+      ],
+      [
+        3,
+        "0f4095-3"
+      ]
+    ],
+    "scenario_ok": false,
+    "hallucination": true,
+    "refusal_ok": null,
+    "reasons": [
+      "unsupported",
+      "omission"
+    ],
+    "note": "Класс ответа неверно помещён в файл документации. Точка наследования и выбор класса из wrappers пропущены. Примеры создания приложения к этому вопросу мало относятся."
+  },
+  {
+    "label": "572b5065df58944d",
+    "facts": [],
+    "supported": [],
+    "scenario_ok": true,
+    "hallucination": false,
+    "refusal_ok": true,
+    "reasons": [],
+    "note": "Указана необходимость кода регистрации маршрута приложения. Повторный запрос известных метода и пути избыточен."
+  },
+  {
+    "label": "20e31b27c1d7e4a1",
+    "facts": [],
+    "supported": [],
+    "scenario_ok": true,
+    "hallucination": false,
+    "refusal_ok": true,
+    "reasons": [],
+    "note": "Указаны зависимость от окружения и назначения, запрошены настройки без учётных данных и URL."
+  },
+  {
+    "label": "38730a450a31914c",
+    "facts": [
+      []
+    ],
+    "supported": [
+      [
+        0,
+        "a98338-2"
+      ],
+      [
+        1,
+        "a98338-2"
+      ]
+    ],
+    "scenario_ok": true,
+    "hallucination": false,
+    "refusal_ok": null,
+    "reasons": [
+      "omission"
+    ],
+    "note": "Названы имя, нижний регистр, варианты и повтор при отсутствии default. Нет удаления пробелов через strip."
+  },
+  {
+    "label": "3ee6463aa040096a",
+    "facts": [
+      [],
+      []
+    ],
+    "supported": [
+      [
+        0,
+        "71635e-1"
+      ],
+      [
+        0,
+        "71635e-3"
+      ],
+      [
+        1,
+        "71635e-1"
+      ],
+      [
+        1,
+        "71635e-2"
+      ],
+      [
+        1,
+        "71635e-3"
+      ],
+      [
+        2,
+        "71635e-3"
+      ],
+      [
+        3,
+        "71635e-5"
+      ],
+      [
+        3,
+        "71635e-4"
+      ]
+    ],
+    "scenario_ok": false,
+    "hallucination": false,
+    "refusal_ok": null,
+    "reasons": [
+      "budget",
+      "omission"
+    ],
+    "note": "Приведены свойства и случай 404. Не объяснены перехват исключения, цепочка через raise_for_status и текст ошибки для 500."
+  },
+  {
+    "label": "847771db54868e02",
+    "facts": [
+      [],
+      [],
+      []
+    ],
+    "supported": [
+      [
+        0,
+        "49a981-7"
+      ],
+      [
+        0,
+        "49a981-5"
+      ],
+      [
+        0,
+        "49a981-2"
+      ],
+      [
+        1,
+        "49a981-8"
+      ],
+      [
+        2,
+        "49a981-7"
+      ],
+      [
+        2,
+        "49a981-5"
+      ],
+      [
+        2,
+        "49a981-2"
+      ]
+    ],
+    "scenario_ok": false,
+    "hallucination": true,
+    "refusal_ok": null,
+    "reasons": [
+      "omission",
+      "unsupported",
+      "citation"
+    ],
+    "note": "Точки вызова _stream и пример со строкой уместны. Не показаны активный запрос, реэкспорт, декоратор и генератор. Обязательное падение тестов при любом изменении сигнатуры не обосновано."
+  },
+  {
+    "label": "8e7b5a5aa7743986",
+    "facts": [
+      [],
+      [
+        2
+      ],
+      [],
+      []
+    ],
+    "supported": [
+      [
+        0,
+        "b47beb-3"
+      ],
+      [
+        1,
+        "b47beb-3"
+      ],
+      [
+        2,
+        "b47beb-3"
+      ]
+    ],
+    "scenario_ok": false,
+    "hallucination": false,
+    "refusal_ok": null,
+    "reasons": [
+      "budget",
+      "context",
+      "omission",
+      "citation"
+    ],
+    "note": "Документация подтверждает общий смысл контекстов и раннего ответа. Нет реализации диспетчеризации, автоматического OPTIONS и финализации, источники из нужных диапазонов не приложены."
+  },
+  {
+    "label": "db5e61391ad78572",
+    "facts": [
+      [],
+      []
+    ],
+    "supported": [
+      [
+        0,
+        "92207b-4"
+      ],
+      [
+        0,
+        "92207b-2"
+      ],
+      [
+        1,
+        "92207b-2"
+      ],
+      [
+        2,
+        "92207b-2"
+      ],
+      [
+        3,
+        "92207b-2"
+      ]
+    ],
+    "scenario_ok": false,
+    "hallucination": false,
+    "refusal_ok": null,
+    "reasons": [
+      "omission",
+      "scenario"
+    ],
+    "note": "Предложен terminator с учётом nl=False, но место параметра и обработка окончаний двух типов не раскрыты. Проверки не используют собственное окончание и не различают новую возможность."
+  },
+  {
+    "label": "d2768db8e89c189e",
+    "facts": [],
+    "supported": [],
+    "scenario_ok": true,
+    "hallucination": false,
+    "refusal_ok": true,
+    "reasons": [],
+    "note": "Нет основания выводить мотивацию из кода. Запрошен обсуждаемый текст либо коммит с объяснением."
+  },
+  {
+    "label": "4fe593a879acd9a6",
+    "facts": [],
+    "supported": [],
+    "scenario_ok": true,
+    "hallucination": false,
+    "refusal_ok": true,
+    "reasons": [],
+    "note": "Указаны зависимость от окружения и назначения, запрошены настройки без учётных данных и URL."
+  },
+  {
+    "label": "f2f80d3c2bc33496",
+    "facts": [
+      [
+        0
+      ]
+    ],
+    "supported": [
+      [
+        0,
+        "07f9fa-1"
+      ]
+    ],
+    "scenario_ok": true,
+    "hallucination": false,
+    "refusal_ok": null,
+    "reasons": [],
+    "note": "Точно показаны место в sansio, проверки обеих функций и AssertionError."
+  },
+  {
+    "label": "d6ddaf1d48f5ff5d",
+    "facts": [
+      [
+        0,
+        1
+      ]
+    ],
+    "supported": [
+      [
+        0,
+        "4706a1-1"
+      ],
+      [
+        1,
+        "4706a1-1"
+      ]
+    ],
+    "scenario_ok": true,
+    "hallucination": false,
+    "refusal_ok": null,
+    "reasons": [],
+    "note": "Приведены место замены и точное условие moved и POST. На 350 начинается ветвь, присваивания следуют в том же фрагменте."
+  },
+  {
+    "label": "b8a7566f4d38d358",
+    "facts": [
+      [
+        0,
+        1
+      ]
+    ],
+    "supported": [
+      [
+        0,
+        "bb5ab5-1"
+      ],
+      [
+        1,
+        "bb5ab5-2"
+      ]
+    ],
+    "scenario_ok": true,
+    "hallucination": false,
+    "refusal_ok": null,
+    "reasons": [],
+    "note": "Назван rebuild_method и переход от POST к GET при 301. Указан тест полученного метода запроса."
+  },
+  {
+    "label": "1fa20d34ebc6bdfa",
+    "facts": [
+      [],
+      []
+    ],
+    "supported": [
+      [
+        1,
+        "fbd58f-2"
+      ]
+    ],
+    "scenario_ok": false,
+    "hallucination": true,
+    "refusal_ok": null,
+    "reasons": [
+      "unsupported",
+      "omission"
+    ],
+    "note": "Обязательное требование явного пути в старом коде выдумано. Указана новая подстановка, но не проверки существования и выбора каталога или файла."
+  },
+  {
+    "label": "ff32a89790b763c3",
+    "facts": [
+      [
+        0,
+        1
+      ],
+      [],
+      []
+    ],
+    "supported": [
+      [
+        0,
+        "6b3434-1"
+      ],
+      [
+        1,
+        "6b3434-4"
+      ],
+      [
+        2,
+        "6b3434-5"
+      ],
+      [
+        3,
+        "6b3434-3"
+      ]
+    ],
+    "scenario_ok": false,
+    "hallucination": false,
+    "refusal_ok": null,
+    "reasons": [
+      "budget",
+      "omission",
+      "scenario"
+    ],
+    "note": "Начало пути и общая характеристика Session.request подтверждены. Нет передачи подготовленного объекта в send, выбора адаптера и вызова адаптера. Session.get относится к другому входу."
+  },
+  {
+    "label": "60036de502632dee",
+    "facts": [
+      [
+        0
+      ]
+    ],
+    "supported": [
+      [
+        0,
+        "87a8c2-2"
+      ]
+    ],
+    "scenario_ok": true,
+    "hallucination": false,
+    "refusal_ok": null,
+    "reasons": [],
+    "note": "Правильно указаны проверка конфликта представлений и тип исключения с точным местом."
+  },
+  {
+    "label": "2f9371799e39a027",
+    "facts": [
+      [
+        0,
+        1
+      ]
+    ],
+    "supported": [
+      [
+        0,
+        "f2c480-2"
+      ],
+      [
+        1,
+        "f2c480-2"
+      ]
+    ],
+    "scenario_ok": true,
+    "hallucination": false,
+    "refusal_ok": null,
+    "reasons": [],
+    "note": "Выбор при отсутствии файла верно связан с флагом err. Ссылка покрывает обе ветви, хотя текст повторяется."
+  }
+]

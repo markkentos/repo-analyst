@@ -1,0 +1,3839 @@
+{
+  "acceptance": null,
+  "candidate": "B4",
+  "dataset": "34d7b58b06e82e69135b807acb2106ddd19547284e6ec539fe6cafa917bbc570",
+  "paired": {
+    "coverage": null,
+    "recall_at_5": {
+      "candidate": "B4",
+      "control": "B3",
+      "delta": 0.0,
+      "high": 0.0,
+      "low": 0.0,
+      "metric": "recall_at_5",
+      "projects": {
+        "pallets/click": 0.0,
+        "pallets/flask": 0.0,
+        "psf/requests": 0.0
+      },
+      "samples": 10000,
+      "seed": 1729
+    },
+    "solved": null
+  },
+  "phase": "search",
+  "plan": "tuning",
+  "product": "1704e00c2dfa81d27cbcc034a07fb20022c0bcf2",
+  "variants": {
+    "B0": {
+      "language": {
+        "en": {
+          "after_repeat_search": {
+            "attempts": 0,
+            "solved": null,
+            "success": null
+          },
+          "answerable_attempts": 12,
+          "api_fee_usd": 0.0,
+          "api_usd_per_success": null,
+          "attempts": 15,
+          "broken": 0,
+          "citation_coverage": null,
+          "citation_precision": null,
+          "context": null,
+          "context_gain": null,
+          "correct_refusal": null,
+          "errors": {},
+          "extra_refusal": null,
+          "generative_attempts": 0,
+          "issues": {},
+          "latency_ms": {
+            "median": 78.0,
+            "n": 15,
+            "p95": 141.0,
+            "total": 1280.0
+          },
+          "missing_token_reports": 0,
+          "model_request_ms": {
+            "median": null,
+            "n": 0,
+            "p95": null
+          },
+          "pairs": null,
+          "projects": 3,
+          "questions": 15,
+          "recall_at_5": 0.2916666666666667,
+          "seconds_per_success": null,
+          "solved": null,
+          "solved_count": null,
+          "status": {
+            "success": 15
+          },
+          "success_count": null,
+          "supported": null,
+          "tools": {
+            "median": 0,
+            "n": 15,
+            "p95": 0,
+            "total": 0
+          },
+          "totals": {
+            "cached_tokens": 0,
+            "generations": 0,
+            "input_tokens": 0,
+            "microdollars": 0,
+            "output_tokens": 0
+          }
+        },
+        "ru": {
+          "after_repeat_search": {
+            "attempts": 0,
+            "solved": null,
+            "success": null
+          },
+          "answerable_attempts": 12,
+          "api_fee_usd": 0.0,
+          "api_usd_per_success": null,
+          "attempts": 15,
+          "broken": 0,
+          "citation_coverage": null,
+          "citation_precision": null,
+          "context": null,
+          "context_gain": null,
+          "correct_refusal": null,
+          "errors": {},
+          "extra_refusal": null,
+          "generative_attempts": 0,
+          "issues": {},
+          "latency_ms": {
+            "median": 31.0,
+            "n": 15,
+            "p95": 125.0,
+            "total": 671.0
+          },
+          "missing_token_reports": 0,
+          "model_request_ms": {
+            "median": null,
+            "n": 0,
+            "p95": null
+          },
+          "pairs": null,
+          "projects": 3,
+          "questions": 15,
+          "recall_at_5": 0.16666666666666666,
+          "seconds_per_success": null,
+          "solved": null,
+          "solved_count": null,
+          "status": {
+            "success": 15
+          },
+          "success_count": null,
+          "supported": null,
+          "tools": {
+            "median": 0,
+            "n": 15,
+            "p95": 0,
+            "total": 0
+          },
+          "totals": {
+            "cached_tokens": 0,
+            "generations": 0,
+            "input_tokens": 0,
+            "microdollars": 0,
+            "output_tokens": 0
+          }
+        }
+      },
+      "overall": {
+        "after_repeat_search": {
+          "attempts": 0,
+          "solved": null,
+          "success": null
+        },
+        "answerable_attempts": 24,
+        "api_fee_usd": 0.0,
+        "api_usd_per_success": null,
+        "attempts": 30,
+        "broken": 0,
+        "citation_coverage": null,
+        "citation_precision": null,
+        "context": null,
+        "context_gain": null,
+        "correct_refusal": null,
+        "errors": {},
+        "extra_refusal": null,
+        "generative_attempts": 0,
+        "issues": {},
+        "latency_ms": {
+          "median": 62.5,
+          "n": 30,
+          "p95": 125.0,
+          "total": 1951.0
+        },
+        "missing_token_reports": 0,
+        "model_request_ms": {
+          "median": null,
+          "n": 0,
+          "p95": null
+        },
+        "pairs": null,
+        "projects": 3,
+        "questions": 30,
+        "recall_at_5": 0.22916666666666666,
+        "seconds_per_success": null,
+        "solved": null,
+        "solved_count": null,
+        "status": {
+          "success": 30
+        },
+        "success_count": null,
+        "supported": null,
+        "tools": {
+          "median": 0.0,
+          "n": 30,
+          "p95": 0,
+          "total": 0
+        },
+        "totals": {
+          "cached_tokens": 0,
+          "generations": 0,
+          "input_tokens": 0,
+          "microdollars": 0,
+          "output_tokens": 0
+        }
+      },
+      "repo": {
+        "pallets/click": {
+          "after_repeat_search": {
+            "attempts": 0,
+            "solved": null,
+            "success": null
+          },
+          "answerable_attempts": 8,
+          "api_fee_usd": 0.0,
+          "api_usd_per_success": null,
+          "attempts": 10,
+          "broken": 0,
+          "citation_coverage": null,
+          "citation_precision": null,
+          "context": null,
+          "context_gain": null,
+          "correct_refusal": null,
+          "errors": {},
+          "extra_refusal": null,
+          "generative_attempts": 0,
+          "issues": {},
+          "latency_ms": {
+            "median": 70.5,
+            "n": 10,
+            "p95": 125.0,
+            "total": 655.0
+          },
+          "missing_token_reports": 0,
+          "model_request_ms": {
+            "median": null,
+            "n": 0,
+            "p95": null
+          },
+          "pairs": null,
+          "projects": 1,
+          "questions": 10,
+          "recall_at_5": 0.25,
+          "seconds_per_success": null,
+          "solved": null,
+          "solved_count": null,
+          "status": {
+            "success": 10
+          },
+          "success_count": null,
+          "supported": null,
+          "tools": {
+            "median": 0.0,
+            "n": 10,
+            "p95": 0,
+            "total": 0
+          },
+          "totals": {
+            "cached_tokens": 0,
+            "generations": 0,
+            "input_tokens": 0,
+            "microdollars": 0,
+            "output_tokens": 0
+          }
+        },
+        "pallets/flask": {
+          "after_repeat_search": {
+            "attempts": 0,
+            "solved": null,
+            "success": null
+          },
+          "answerable_attempts": 8,
+          "api_fee_usd": 0.0,
+          "api_usd_per_success": null,
+          "attempts": 10,
+          "broken": 0,
+          "citation_coverage": null,
+          "citation_precision": null,
+          "context": null,
+          "context_gain": null,
+          "correct_refusal": null,
+          "errors": {},
+          "extra_refusal": null,
+          "generative_attempts": 0,
+          "issues": {},
+          "latency_ms": {
+            "median": 109.0,
+            "n": 10,
+            "p95": 141.0,
+            "total": 890.0
+          },
+          "missing_token_reports": 0,
+          "model_request_ms": {
+            "median": null,
+            "n": 0,
+            "p95": null
+          },
+          "pairs": null,
+          "projects": 1,
+          "questions": 10,
+          "recall_at_5": 0.3125,
+          "seconds_per_success": null,
+          "solved": null,
+          "solved_count": null,
+          "status": {
+            "success": 10
+          },
+          "success_count": null,
+          "supported": null,
+          "tools": {
+            "median": 0.0,
+            "n": 10,
+            "p95": 0,
+            "total": 0
+          },
+          "totals": {
+            "cached_tokens": 0,
+            "generations": 0,
+            "input_tokens": 0,
+            "microdollars": 0,
+            "output_tokens": 0
+          }
+        },
+        "psf/requests": {
+          "after_repeat_search": {
+            "attempts": 0,
+            "solved": null,
+            "success": null
+          },
+          "answerable_attempts": 8,
+          "api_fee_usd": 0.0,
+          "api_usd_per_success": null,
+          "attempts": 10,
+          "broken": 0,
+          "citation_coverage": null,
+          "citation_precision": null,
+          "context": null,
+          "context_gain": null,
+          "correct_refusal": null,
+          "errors": {},
+          "extra_refusal": null,
+          "generative_attempts": 0,
+          "issues": {},
+          "latency_ms": {
+            "median": 39.0,
+            "n": 10,
+            "p95": 78.0,
+            "total": 406.0
+          },
+          "missing_token_reports": 0,
+          "model_request_ms": {
+            "median": null,
+            "n": 0,
+            "p95": null
+          },
+          "pairs": null,
+          "projects": 1,
+          "questions": 10,
+          "recall_at_5": 0.125,
+          "seconds_per_success": null,
+          "solved": null,
+          "solved_count": null,
+          "status": {
+            "success": 10
+          },
+          "success_count": null,
+          "supported": null,
+          "tools": {
+            "median": 0.0,
+            "n": 10,
+            "p95": 0,
+            "total": 0
+          },
+          "totals": {
+            "cached_tokens": 0,
+            "generations": 0,
+            "input_tokens": 0,
+            "microdollars": 0,
+            "output_tokens": 0
+          }
+        }
+      },
+      "scenario": {
+        "architecture": {
+          "after_repeat_search": {
+            "attempts": 0,
+            "solved": null,
+            "success": null
+          },
+          "answerable_attempts": 3,
+          "api_fee_usd": 0.0,
+          "api_usd_per_success": null,
+          "attempts": 3,
+          "broken": 0,
+          "citation_coverage": null,
+          "citation_precision": null,
+          "context": null,
+          "context_gain": null,
+          "correct_refusal": null,
+          "errors": {},
+          "extra_refusal": null,
+          "generative_attempts": 0,
+          "issues": {},
+          "latency_ms": {
+            "median": 109.0,
+            "n": 3,
+            "p95": 125.0,
+            "total": 266.0
+          },
+          "missing_token_reports": 0,
+          "model_request_ms": {
+            "median": null,
+            "n": 0,
+            "p95": null
+          },
+          "pairs": null,
+          "projects": 3,
+          "questions": 3,
+          "recall_at_5": 0.0,
+          "seconds_per_success": null,
+          "solved": null,
+          "solved_count": null,
+          "status": {
+            "success": 3
+          },
+          "success_count": null,
+          "supported": null,
+          "tools": {
+            "median": 0,
+            "n": 3,
+            "p95": 0,
+            "total": 0
+          },
+          "totals": {
+            "cached_tokens": 0,
+            "generations": 0,
+            "input_tokens": 0,
+            "microdollars": 0,
+            "output_tokens": 0
+          }
+        },
+        "call_path": {
+          "after_repeat_search": {
+            "attempts": 0,
+            "solved": null,
+            "success": null
+          },
+          "answerable_attempts": 6,
+          "api_fee_usd": 0.0,
+          "api_usd_per_success": null,
+          "attempts": 6,
+          "broken": 0,
+          "citation_coverage": null,
+          "citation_precision": null,
+          "context": null,
+          "context_gain": null,
+          "correct_refusal": null,
+          "errors": {},
+          "extra_refusal": null,
+          "generative_attempts": 0,
+          "issues": {},
+          "latency_ms": {
+            "median": 70.5,
+            "n": 6,
+            "p95": 109.0,
+            "total": 328.0
+          },
+          "missing_token_reports": 0,
+          "model_request_ms": {
+            "median": null,
+            "n": 0,
+            "p95": null
+          },
+          "pairs": null,
+          "projects": 3,
+          "questions": 6,
+          "recall_at_5": 0.16666666666666666,
+          "seconds_per_success": null,
+          "solved": null,
+          "solved_count": null,
+          "status": {
+            "success": 6
+          },
+          "success_count": null,
+          "supported": null,
+          "tools": {
+            "median": 0.0,
+            "n": 6,
+            "p95": 0,
+            "total": 0
+          },
+          "totals": {
+            "cached_tokens": 0,
+            "generations": 0,
+            "input_tokens": 0,
+            "microdollars": 0,
+            "output_tokens": 0
+          }
+        },
+        "compare": {
+          "after_repeat_search": {
+            "attempts": 0,
+            "solved": null,
+            "success": null
+          },
+          "answerable_attempts": 3,
+          "api_fee_usd": 0.0,
+          "api_usd_per_success": null,
+          "attempts": 3,
+          "broken": 0,
+          "citation_coverage": null,
+          "citation_precision": null,
+          "context": null,
+          "context_gain": null,
+          "correct_refusal": null,
+          "errors": {},
+          "extra_refusal": null,
+          "generative_attempts": 0,
+          "issues": {},
+          "latency_ms": {
+            "median": 125.0,
+            "n": 3,
+            "p95": 141.0,
+            "total": 313.0
+          },
+          "missing_token_reports": 0,
+          "model_request_ms": {
+            "median": null,
+            "n": 0,
+            "p95": null
+          },
+          "pairs": null,
+          "projects": 3,
+          "questions": 3,
+          "recall_at_5": 0.16666666666666666,
+          "seconds_per_success": null,
+          "solved": null,
+          "solved_count": null,
+          "status": {
+            "success": 3
+          },
+          "success_count": null,
+          "supported": null,
+          "tools": {
+            "median": 0,
+            "n": 3,
+            "p95": 0,
+            "total": 0
+          },
+          "totals": {
+            "cached_tokens": 0,
+            "generations": 0,
+            "input_tokens": 0,
+            "microdollars": 0,
+            "output_tokens": 0
+          }
+        },
+        "impact": {
+          "after_repeat_search": {
+            "attempts": 0,
+            "solved": null,
+            "success": null
+          },
+          "answerable_attempts": 3,
+          "api_fee_usd": 0.0,
+          "api_usd_per_success": null,
+          "attempts": 3,
+          "broken": 0,
+          "citation_coverage": null,
+          "citation_precision": null,
+          "context": null,
+          "context_gain": null,
+          "correct_refusal": null,
+          "errors": {},
+          "extra_refusal": null,
+          "generative_attempts": 0,
+          "issues": {},
+          "latency_ms": {
+            "median": 109.0,
+            "n": 3,
+            "p95": 125.0,
+            "total": 265.0
+          },
+          "missing_token_reports": 0,
+          "model_request_ms": {
+            "median": null,
+            "n": 0,
+            "p95": null
+          },
+          "pairs": null,
+          "projects": 3,
+          "questions": 3,
+          "recall_at_5": 0.0,
+          "seconds_per_success": null,
+          "solved": null,
+          "solved_count": null,
+          "status": {
+            "success": 3
+          },
+          "success_count": null,
+          "supported": null,
+          "tools": {
+            "median": 0,
+            "n": 3,
+            "p95": 0,
+            "total": 0
+          },
+          "totals": {
+            "cached_tokens": 0,
+            "generations": 0,
+            "input_tokens": 0,
+            "microdollars": 0,
+            "output_tokens": 0
+          }
+        },
+        "implementation": {
+          "after_repeat_search": {
+            "attempts": 0,
+            "solved": null,
+            "success": null
+          },
+          "answerable_attempts": 6,
+          "api_fee_usd": 0.0,
+          "api_usd_per_success": null,
+          "attempts": 6,
+          "broken": 0,
+          "citation_coverage": null,
+          "citation_precision": null,
+          "context": null,
+          "context_gain": null,
+          "correct_refusal": null,
+          "errors": {},
+          "extra_refusal": null,
+          "generative_attempts": 0,
+          "issues": {},
+          "latency_ms": {
+            "median": 38.5,
+            "n": 6,
+            "p95": 94.0,
+            "total": 264.0
+          },
+          "missing_token_reports": 0,
+          "model_request_ms": {
+            "median": null,
+            "n": 0,
+            "p95": null
+          },
+          "pairs": null,
+          "projects": 3,
+          "questions": 6,
+          "recall_at_5": 0.5,
+          "seconds_per_success": null,
+          "solved": null,
+          "solved_count": null,
+          "status": {
+            "success": 6
+          },
+          "success_count": null,
+          "supported": null,
+          "tools": {
+            "median": 0.0,
+            "n": 6,
+            "p95": 0,
+            "total": 0
+          },
+          "totals": {
+            "cached_tokens": 0,
+            "generations": 0,
+            "input_tokens": 0,
+            "microdollars": 0,
+            "output_tokens": 0
+          }
+        },
+        "insufficient": {
+          "after_repeat_search": {
+            "attempts": 0,
+            "solved": null,
+            "success": null
+          },
+          "answerable_attempts": 0,
+          "api_fee_usd": 0.0,
+          "api_usd_per_success": null,
+          "attempts": 6,
+          "broken": 0,
+          "citation_coverage": null,
+          "citation_precision": null,
+          "context": null,
+          "context_gain": null,
+          "correct_refusal": null,
+          "errors": {},
+          "extra_refusal": null,
+          "generative_attempts": 0,
+          "issues": {},
+          "latency_ms": {
+            "median": 70.0,
+            "n": 6,
+            "p95": 125.0,
+            "total": 390.0
+          },
+          "missing_token_reports": 0,
+          "model_request_ms": {
+            "median": null,
+            "n": 0,
+            "p95": null
+          },
+          "pairs": null,
+          "projects": 3,
+          "questions": 6,
+          "recall_at_5": null,
+          "seconds_per_success": null,
+          "solved": null,
+          "solved_count": null,
+          "status": {
+            "success": 6
+          },
+          "success_count": null,
+          "supported": null,
+          "tools": {
+            "median": 0.0,
+            "n": 6,
+            "p95": 0,
+            "total": 0
+          },
+          "totals": {
+            "cached_tokens": 0,
+            "generations": 0,
+            "input_tokens": 0,
+            "microdollars": 0,
+            "output_tokens": 0
+          }
+        },
+        "plan": {
+          "after_repeat_search": {
+            "attempts": 0,
+            "solved": null,
+            "success": null
+          },
+          "answerable_attempts": 3,
+          "api_fee_usd": 0.0,
+          "api_usd_per_success": null,
+          "attempts": 3,
+          "broken": 0,
+          "citation_coverage": null,
+          "citation_precision": null,
+          "context": null,
+          "context_gain": null,
+          "correct_refusal": null,
+          "errors": {},
+          "extra_refusal": null,
+          "generative_attempts": 0,
+          "issues": {},
+          "latency_ms": {
+            "median": 62.0,
+            "n": 3,
+            "p95": 63.0,
+            "total": 125.0
+          },
+          "missing_token_reports": 0,
+          "model_request_ms": {
+            "median": null,
+            "n": 0,
+            "p95": null
+          },
+          "pairs": null,
+          "projects": 3,
+          "questions": 3,
+          "recall_at_5": 0.3333333333333333,
+          "seconds_per_success": null,
+          "solved": null,
+          "solved_count": null,
+          "status": {
+            "success": 3
+          },
+          "success_count": null,
+          "supported": null,
+          "tools": {
+            "median": 0,
+            "n": 3,
+            "p95": 0,
+            "total": 0
+          },
+          "totals": {
+            "cached_tokens": 0,
+            "generations": 0,
+            "input_tokens": 0,
+            "microdollars": 0,
+            "output_tokens": 0
+          }
+        }
+      }
+    },
+    "B1": {
+      "language": {
+        "en": {
+          "after_repeat_search": {
+            "attempts": 0,
+            "solved": null,
+            "success": null
+          },
+          "answerable_attempts": 12,
+          "api_fee_usd": 0.0,
+          "api_usd_per_success": null,
+          "attempts": 15,
+          "broken": 0,
+          "citation_coverage": null,
+          "citation_precision": null,
+          "context": null,
+          "context_gain": null,
+          "correct_refusal": null,
+          "errors": {},
+          "extra_refusal": null,
+          "generative_attempts": 0,
+          "issues": {},
+          "latency_ms": {
+            "median": 109.0,
+            "n": 15,
+            "p95": 125.0,
+            "total": 1642.0
+          },
+          "missing_token_reports": 0,
+          "model_request_ms": {
+            "median": null,
+            "n": 0,
+            "p95": null
+          },
+          "pairs": null,
+          "projects": 3,
+          "questions": 15,
+          "recall_at_5": 0.4583333333333333,
+          "seconds_per_success": null,
+          "solved": null,
+          "solved_count": null,
+          "status": {
+            "success": 15
+          },
+          "success_count": null,
+          "supported": null,
+          "tools": {
+            "median": 0,
+            "n": 15,
+            "p95": 0,
+            "total": 0
+          },
+          "totals": {
+            "cached_tokens": 0,
+            "generations": 0,
+            "input_tokens": 0,
+            "microdollars": 0,
+            "output_tokens": 0
+          }
+        },
+        "ru": {
+          "after_repeat_search": {
+            "attempts": 0,
+            "solved": null,
+            "success": null
+          },
+          "answerable_attempts": 12,
+          "api_fee_usd": 0.0,
+          "api_usd_per_success": null,
+          "attempts": 15,
+          "broken": 0,
+          "citation_coverage": null,
+          "citation_precision": null,
+          "context": null,
+          "context_gain": null,
+          "correct_refusal": null,
+          "errors": {},
+          "extra_refusal": null,
+          "generative_attempts": 0,
+          "issues": {},
+          "latency_ms": {
+            "median": 156.0,
+            "n": 15,
+            "p95": 172.0,
+            "total": 2174.0
+          },
+          "missing_token_reports": 0,
+          "model_request_ms": {
+            "median": null,
+            "n": 0,
+            "p95": null
+          },
+          "pairs": null,
+          "projects": 3,
+          "questions": 15,
+          "recall_at_5": 0.5,
+          "seconds_per_success": null,
+          "solved": null,
+          "solved_count": null,
+          "status": {
+            "success": 15
+          },
+          "success_count": null,
+          "supported": null,
+          "tools": {
+            "median": 0,
+            "n": 15,
+            "p95": 0,
+            "total": 0
+          },
+          "totals": {
+            "cached_tokens": 0,
+            "generations": 0,
+            "input_tokens": 0,
+            "microdollars": 0,
+            "output_tokens": 0
+          }
+        }
+      },
+      "overall": {
+        "after_repeat_search": {
+          "attempts": 0,
+          "solved": null,
+          "success": null
+        },
+        "answerable_attempts": 24,
+        "api_fee_usd": 0.0,
+        "api_usd_per_success": null,
+        "attempts": 30,
+        "broken": 0,
+        "citation_coverage": null,
+        "citation_precision": null,
+        "context": null,
+        "context_gain": null,
+        "correct_refusal": null,
+        "errors": {},
+        "extra_refusal": null,
+        "generative_attempts": 0,
+        "issues": {},
+        "latency_ms": {
+          "median": 117.5,
+          "n": 30,
+          "p95": 172.0,
+          "total": 3816.0
+        },
+        "missing_token_reports": 0,
+        "model_request_ms": {
+          "median": null,
+          "n": 0,
+          "p95": null
+        },
+        "pairs": null,
+        "projects": 3,
+        "questions": 30,
+        "recall_at_5": 0.4791666666666667,
+        "seconds_per_success": null,
+        "solved": null,
+        "solved_count": null,
+        "status": {
+          "success": 30
+        },
+        "success_count": null,
+        "supported": null,
+        "tools": {
+          "median": 0.0,
+          "n": 30,
+          "p95": 0,
+          "total": 0
+        },
+        "totals": {
+          "cached_tokens": 0,
+          "generations": 0,
+          "input_tokens": 0,
+          "microdollars": 0,
+          "output_tokens": 0
+        }
+      },
+      "repo": {
+        "pallets/click": {
+          "after_repeat_search": {
+            "attempts": 0,
+            "solved": null,
+            "success": null
+          },
+          "answerable_attempts": 8,
+          "api_fee_usd": 0.0,
+          "api_usd_per_success": null,
+          "attempts": 10,
+          "broken": 0,
+          "citation_coverage": null,
+          "citation_precision": null,
+          "context": null,
+          "context_gain": null,
+          "correct_refusal": null,
+          "errors": {},
+          "extra_refusal": null,
+          "generative_attempts": 0,
+          "issues": {},
+          "latency_ms": {
+            "median": 133.0,
+            "n": 10,
+            "p95": 172.0,
+            "total": 1329.0
+          },
+          "missing_token_reports": 0,
+          "model_request_ms": {
+            "median": null,
+            "n": 0,
+            "p95": null
+          },
+          "pairs": null,
+          "projects": 1,
+          "questions": 10,
+          "recall_at_5": 0.4375,
+          "seconds_per_success": null,
+          "solved": null,
+          "solved_count": null,
+          "status": {
+            "success": 10
+          },
+          "success_count": null,
+          "supported": null,
+          "tools": {
+            "median": 0.0,
+            "n": 10,
+            "p95": 0,
+            "total": 0
+          },
+          "totals": {
+            "cached_tokens": 0,
+            "generations": 0,
+            "input_tokens": 0,
+            "microdollars": 0,
+            "output_tokens": 0
+          }
+        },
+        "pallets/flask": {
+          "after_repeat_search": {
+            "attempts": 0,
+            "solved": null,
+            "success": null
+          },
+          "answerable_attempts": 8,
+          "api_fee_usd": 0.0,
+          "api_usd_per_success": null,
+          "attempts": 10,
+          "broken": 0,
+          "citation_coverage": null,
+          "citation_precision": null,
+          "context": null,
+          "context_gain": null,
+          "correct_refusal": null,
+          "errors": {},
+          "extra_refusal": null,
+          "generative_attempts": 0,
+          "issues": {},
+          "latency_ms": {
+            "median": 125.0,
+            "n": 10,
+            "p95": 172.0,
+            "total": 1313.0
+          },
+          "missing_token_reports": 0,
+          "model_request_ms": {
+            "median": null,
+            "n": 0,
+            "p95": null
+          },
+          "pairs": null,
+          "projects": 1,
+          "questions": 10,
+          "recall_at_5": 0.375,
+          "seconds_per_success": null,
+          "solved": null,
+          "solved_count": null,
+          "status": {
+            "success": 10
+          },
+          "success_count": null,
+          "supported": null,
+          "tools": {
+            "median": 0.0,
+            "n": 10,
+            "p95": 0,
+            "total": 0
+          },
+          "totals": {
+            "cached_tokens": 0,
+            "generations": 0,
+            "input_tokens": 0,
+            "microdollars": 0,
+            "output_tokens": 0
+          }
+        },
+        "psf/requests": {
+          "after_repeat_search": {
+            "attempts": 0,
+            "solved": null,
+            "success": null
+          },
+          "answerable_attempts": 8,
+          "api_fee_usd": 0.0,
+          "api_usd_per_success": null,
+          "attempts": 10,
+          "broken": 0,
+          "citation_coverage": null,
+          "citation_precision": null,
+          "context": null,
+          "context_gain": null,
+          "correct_refusal": null,
+          "errors": {},
+          "extra_refusal": null,
+          "generative_attempts": 0,
+          "issues": {},
+          "latency_ms": {
+            "median": 110.0,
+            "n": 10,
+            "p95": 156.0,
+            "total": 1174.0
+          },
+          "missing_token_reports": 0,
+          "model_request_ms": {
+            "median": null,
+            "n": 0,
+            "p95": null
+          },
+          "pairs": null,
+          "projects": 1,
+          "questions": 10,
+          "recall_at_5": 0.625,
+          "seconds_per_success": null,
+          "solved": null,
+          "solved_count": null,
+          "status": {
+            "success": 10
+          },
+          "success_count": null,
+          "supported": null,
+          "tools": {
+            "median": 0.0,
+            "n": 10,
+            "p95": 0,
+            "total": 0
+          },
+          "totals": {
+            "cached_tokens": 0,
+            "generations": 0,
+            "input_tokens": 0,
+            "microdollars": 0,
+            "output_tokens": 0
+          }
+        }
+      },
+      "scenario": {
+        "architecture": {
+          "after_repeat_search": {
+            "attempts": 0,
+            "solved": null,
+            "success": null
+          },
+          "answerable_attempts": 3,
+          "api_fee_usd": 0.0,
+          "api_usd_per_success": null,
+          "attempts": 3,
+          "broken": 0,
+          "citation_coverage": null,
+          "citation_precision": null,
+          "context": null,
+          "context_gain": null,
+          "correct_refusal": null,
+          "errors": {},
+          "extra_refusal": null,
+          "generative_attempts": 0,
+          "issues": {},
+          "latency_ms": {
+            "median": 156.0,
+            "n": 3,
+            "p95": 172.0,
+            "total": 438.0
+          },
+          "missing_token_reports": 0,
+          "model_request_ms": {
+            "median": null,
+            "n": 0,
+            "p95": null
+          },
+          "pairs": null,
+          "projects": 3,
+          "questions": 3,
+          "recall_at_5": 0.0,
+          "seconds_per_success": null,
+          "solved": null,
+          "solved_count": null,
+          "status": {
+            "success": 3
+          },
+          "success_count": null,
+          "supported": null,
+          "tools": {
+            "median": 0,
+            "n": 3,
+            "p95": 0,
+            "total": 0
+          },
+          "totals": {
+            "cached_tokens": 0,
+            "generations": 0,
+            "input_tokens": 0,
+            "microdollars": 0,
+            "output_tokens": 0
+          }
+        },
+        "call_path": {
+          "after_repeat_search": {
+            "attempts": 0,
+            "solved": null,
+            "success": null
+          },
+          "answerable_attempts": 6,
+          "api_fee_usd": 0.0,
+          "api_usd_per_success": null,
+          "attempts": 6,
+          "broken": 0,
+          "citation_coverage": null,
+          "citation_precision": null,
+          "context": null,
+          "context_gain": null,
+          "correct_refusal": null,
+          "errors": {},
+          "extra_refusal": null,
+          "generative_attempts": 0,
+          "issues": {},
+          "latency_ms": {
+            "median": 132.5,
+            "n": 6,
+            "p95": 172.0,
+            "total": 766.0
+          },
+          "missing_token_reports": 0,
+          "model_request_ms": {
+            "median": null,
+            "n": 0,
+            "p95": null
+          },
+          "pairs": null,
+          "projects": 3,
+          "questions": 6,
+          "recall_at_5": 0.3333333333333333,
+          "seconds_per_success": null,
+          "solved": null,
+          "solved_count": null,
+          "status": {
+            "success": 6
+          },
+          "success_count": null,
+          "supported": null,
+          "tools": {
+            "median": 0.0,
+            "n": 6,
+            "p95": 0,
+            "total": 0
+          },
+          "totals": {
+            "cached_tokens": 0,
+            "generations": 0,
+            "input_tokens": 0,
+            "microdollars": 0,
+            "output_tokens": 0
+          }
+        },
+        "compare": {
+          "after_repeat_search": {
+            "attempts": 0,
+            "solved": null,
+            "success": null
+          },
+          "answerable_attempts": 3,
+          "api_fee_usd": 0.0,
+          "api_usd_per_success": null,
+          "attempts": 3,
+          "broken": 0,
+          "citation_coverage": null,
+          "citation_precision": null,
+          "context": null,
+          "context_gain": null,
+          "correct_refusal": null,
+          "errors": {},
+          "extra_refusal": null,
+          "generative_attempts": 0,
+          "issues": {},
+          "latency_ms": {
+            "median": 125.0,
+            "n": 3,
+            "p95": 156.0,
+            "total": 391.0
+          },
+          "missing_token_reports": 0,
+          "model_request_ms": {
+            "median": null,
+            "n": 0,
+            "p95": null
+          },
+          "pairs": null,
+          "projects": 3,
+          "questions": 3,
+          "recall_at_5": 0.3333333333333333,
+          "seconds_per_success": null,
+          "solved": null,
+          "solved_count": null,
+          "status": {
+            "success": 3
+          },
+          "success_count": null,
+          "supported": null,
+          "tools": {
+            "median": 0,
+            "n": 3,
+            "p95": 0,
+            "total": 0
+          },
+          "totals": {
+            "cached_tokens": 0,
+            "generations": 0,
+            "input_tokens": 0,
+            "microdollars": 0,
+            "output_tokens": 0
+          }
+        },
+        "impact": {
+          "after_repeat_search": {
+            "attempts": 0,
+            "solved": null,
+            "success": null
+          },
+          "answerable_attempts": 3,
+          "api_fee_usd": 0.0,
+          "api_usd_per_success": null,
+          "attempts": 3,
+          "broken": 0,
+          "citation_coverage": null,
+          "citation_precision": null,
+          "context": null,
+          "context_gain": null,
+          "correct_refusal": null,
+          "errors": {},
+          "extra_refusal": null,
+          "generative_attempts": 0,
+          "issues": {},
+          "latency_ms": {
+            "median": 109.0,
+            "n": 3,
+            "p95": 110.0,
+            "total": 328.0
+          },
+          "missing_token_reports": 0,
+          "model_request_ms": {
+            "median": null,
+            "n": 0,
+            "p95": null
+          },
+          "pairs": null,
+          "projects": 3,
+          "questions": 3,
+          "recall_at_5": 0.16666666666666666,
+          "seconds_per_success": null,
+          "solved": null,
+          "solved_count": null,
+          "status": {
+            "success": 3
+          },
+          "success_count": null,
+          "supported": null,
+          "tools": {
+            "median": 0,
+            "n": 3,
+            "p95": 0,
+            "total": 0
+          },
+          "totals": {
+            "cached_tokens": 0,
+            "generations": 0,
+            "input_tokens": 0,
+            "microdollars": 0,
+            "output_tokens": 0
+          }
+        },
+        "implementation": {
+          "after_repeat_search": {
+            "attempts": 0,
+            "solved": null,
+            "success": null
+          },
+          "answerable_attempts": 6,
+          "api_fee_usd": 0.0,
+          "api_usd_per_success": null,
+          "attempts": 6,
+          "broken": 0,
+          "citation_coverage": null,
+          "citation_precision": null,
+          "context": null,
+          "context_gain": null,
+          "correct_refusal": null,
+          "errors": {},
+          "extra_refusal": null,
+          "generative_attempts": 0,
+          "issues": {},
+          "latency_ms": {
+            "median": 110.0,
+            "n": 6,
+            "p95": 157.0,
+            "total": 752.0
+          },
+          "missing_token_reports": 0,
+          "model_request_ms": {
+            "median": null,
+            "n": 0,
+            "p95": null
+          },
+          "pairs": null,
+          "projects": 3,
+          "questions": 6,
+          "recall_at_5": 1.0,
+          "seconds_per_success": null,
+          "solved": null,
+          "solved_count": null,
+          "status": {
+            "success": 6
+          },
+          "success_count": null,
+          "supported": null,
+          "tools": {
+            "median": 0.0,
+            "n": 6,
+            "p95": 0,
+            "total": 0
+          },
+          "totals": {
+            "cached_tokens": 0,
+            "generations": 0,
+            "input_tokens": 0,
+            "microdollars": 0,
+            "output_tokens": 0
+          }
+        },
+        "insufficient": {
+          "after_repeat_search": {
+            "attempts": 0,
+            "solved": null,
+            "success": null
+          },
+          "answerable_attempts": 0,
+          "api_fee_usd": 0.0,
+          "api_usd_per_success": null,
+          "attempts": 6,
+          "broken": 0,
+          "citation_coverage": null,
+          "citation_precision": null,
+          "context": null,
+          "context_gain": null,
+          "correct_refusal": null,
+          "errors": {},
+          "extra_refusal": null,
+          "generative_attempts": 0,
+          "issues": {},
+          "latency_ms": {
+            "median": 117.5,
+            "n": 6,
+            "p95": 141.0,
+            "total": 704.0
+          },
+          "missing_token_reports": 0,
+          "model_request_ms": {
+            "median": null,
+            "n": 0,
+            "p95": null
+          },
+          "pairs": null,
+          "projects": 3,
+          "questions": 6,
+          "recall_at_5": null,
+          "seconds_per_success": null,
+          "solved": null,
+          "solved_count": null,
+          "status": {
+            "success": 6
+          },
+          "success_count": null,
+          "supported": null,
+          "tools": {
+            "median": 0.0,
+            "n": 6,
+            "p95": 0,
+            "total": 0
+          },
+          "totals": {
+            "cached_tokens": 0,
+            "generations": 0,
+            "input_tokens": 0,
+            "microdollars": 0,
+            "output_tokens": 0
+          }
+        },
+        "plan": {
+          "after_repeat_search": {
+            "attempts": 0,
+            "solved": null,
+            "success": null
+          },
+          "answerable_attempts": 3,
+          "api_fee_usd": 0.0,
+          "api_usd_per_success": null,
+          "attempts": 3,
+          "broken": 0,
+          "citation_coverage": null,
+          "citation_precision": null,
+          "context": null,
+          "context_gain": null,
+          "correct_refusal": null,
+          "errors": {},
+          "extra_refusal": null,
+          "generative_attempts": 0,
+          "issues": {},
+          "latency_ms": {
+            "median": 156.0,
+            "n": 3,
+            "p95": 172.0,
+            "total": 437.0
+          },
+          "missing_token_reports": 0,
+          "model_request_ms": {
+            "median": null,
+            "n": 0,
+            "p95": null
+          },
+          "pairs": null,
+          "projects": 3,
+          "questions": 3,
+          "recall_at_5": 0.6666666666666666,
+          "seconds_per_success": null,
+          "solved": null,
+          "solved_count": null,
+          "status": {
+            "success": 3
+          },
+          "success_count": null,
+          "supported": null,
+          "tools": {
+            "median": 0,
+            "n": 3,
+            "p95": 0,
+            "total": 0
+          },
+          "totals": {
+            "cached_tokens": 0,
+            "generations": 0,
+            "input_tokens": 0,
+            "microdollars": 0,
+            "output_tokens": 0
+          }
+        }
+      }
+    },
+    "B2": {
+      "language": {
+        "en": {
+          "after_repeat_search": {
+            "attempts": 0,
+            "solved": null,
+            "success": null
+          },
+          "answerable_attempts": 12,
+          "api_fee_usd": 0.0,
+          "api_usd_per_success": null,
+          "attempts": 15,
+          "broken": 0,
+          "citation_coverage": null,
+          "citation_precision": null,
+          "context": null,
+          "context_gain": null,
+          "correct_refusal": null,
+          "errors": {},
+          "extra_refusal": null,
+          "generative_attempts": 0,
+          "issues": {},
+          "latency_ms": {
+            "median": 188.0,
+            "n": 15,
+            "p95": 250.0,
+            "total": 2938.0
+          },
+          "missing_token_reports": 0,
+          "model_request_ms": {
+            "median": null,
+            "n": 0,
+            "p95": null
+          },
+          "pairs": null,
+          "projects": 3,
+          "questions": 15,
+          "recall_at_5": 0.4861111111111111,
+          "seconds_per_success": null,
+          "solved": null,
+          "solved_count": null,
+          "status": {
+            "success": 15
+          },
+          "success_count": null,
+          "supported": null,
+          "tools": {
+            "median": 0,
+            "n": 15,
+            "p95": 0,
+            "total": 0
+          },
+          "totals": {
+            "cached_tokens": 0,
+            "generations": 0,
+            "input_tokens": 0,
+            "microdollars": 0,
+            "output_tokens": 0
+          }
+        },
+        "ru": {
+          "after_repeat_search": {
+            "attempts": 0,
+            "solved": null,
+            "success": null
+          },
+          "answerable_attempts": 12,
+          "api_fee_usd": 0.0,
+          "api_usd_per_success": null,
+          "attempts": 15,
+          "broken": 0,
+          "citation_coverage": null,
+          "citation_precision": null,
+          "context": null,
+          "context_gain": null,
+          "correct_refusal": null,
+          "errors": {},
+          "extra_refusal": null,
+          "generative_attempts": 0,
+          "issues": {},
+          "latency_ms": {
+            "median": 172.0,
+            "n": 15,
+            "p95": 281.0,
+            "total": 2809.0
+          },
+          "missing_token_reports": 0,
+          "model_request_ms": {
+            "median": null,
+            "n": 0,
+            "p95": null
+          },
+          "pairs": null,
+          "projects": 3,
+          "questions": 15,
+          "recall_at_5": 0.5416666666666666,
+          "seconds_per_success": null,
+          "solved": null,
+          "solved_count": null,
+          "status": {
+            "success": 15
+          },
+          "success_count": null,
+          "supported": null,
+          "tools": {
+            "median": 0,
+            "n": 15,
+            "p95": 0,
+            "total": 0
+          },
+          "totals": {
+            "cached_tokens": 0,
+            "generations": 0,
+            "input_tokens": 0,
+            "microdollars": 0,
+            "output_tokens": 0
+          }
+        }
+      },
+      "overall": {
+        "after_repeat_search": {
+          "attempts": 0,
+          "solved": null,
+          "success": null
+        },
+        "answerable_attempts": 24,
+        "api_fee_usd": 0.0,
+        "api_usd_per_success": null,
+        "attempts": 30,
+        "broken": 0,
+        "citation_coverage": null,
+        "citation_precision": null,
+        "context": null,
+        "context_gain": null,
+        "correct_refusal": null,
+        "errors": {},
+        "extra_refusal": null,
+        "generative_attempts": 0,
+        "issues": {},
+        "latency_ms": {
+          "median": 187.5,
+          "n": 30,
+          "p95": 265.0,
+          "total": 5747.0
+        },
+        "missing_token_reports": 0,
+        "model_request_ms": {
+          "median": null,
+          "n": 0,
+          "p95": null
+        },
+        "pairs": null,
+        "projects": 3,
+        "questions": 30,
+        "recall_at_5": 0.5138888888888888,
+        "seconds_per_success": null,
+        "solved": null,
+        "solved_count": null,
+        "status": {
+          "success": 30
+        },
+        "success_count": null,
+        "supported": null,
+        "tools": {
+          "median": 0.0,
+          "n": 30,
+          "p95": 0,
+          "total": 0
+        },
+        "totals": {
+          "cached_tokens": 0,
+          "generations": 0,
+          "input_tokens": 0,
+          "microdollars": 0,
+          "output_tokens": 0
+        }
+      },
+      "repo": {
+        "pallets/click": {
+          "after_repeat_search": {
+            "attempts": 0,
+            "solved": null,
+            "success": null
+          },
+          "answerable_attempts": 8,
+          "api_fee_usd": 0.0,
+          "api_usd_per_success": null,
+          "attempts": 10,
+          "broken": 0,
+          "citation_coverage": null,
+          "citation_precision": null,
+          "context": null,
+          "context_gain": null,
+          "correct_refusal": null,
+          "errors": {},
+          "extra_refusal": null,
+          "generative_attempts": 0,
+          "issues": {},
+          "latency_ms": {
+            "median": 195.5,
+            "n": 10,
+            "p95": 265.0,
+            "total": 1984.0
+          },
+          "missing_token_reports": 0,
+          "model_request_ms": {
+            "median": null,
+            "n": 0,
+            "p95": null
+          },
+          "pairs": null,
+          "projects": 1,
+          "questions": 10,
+          "recall_at_5": 0.4375,
+          "seconds_per_success": null,
+          "solved": null,
+          "solved_count": null,
+          "status": {
+            "success": 10
+          },
+          "success_count": null,
+          "supported": null,
+          "tools": {
+            "median": 0.0,
+            "n": 10,
+            "p95": 0,
+            "total": 0
+          },
+          "totals": {
+            "cached_tokens": 0,
+            "generations": 0,
+            "input_tokens": 0,
+            "microdollars": 0,
+            "output_tokens": 0
+          }
+        },
+        "pallets/flask": {
+          "after_repeat_search": {
+            "attempts": 0,
+            "solved": null,
+            "success": null
+          },
+          "answerable_attempts": 8,
+          "api_fee_usd": 0.0,
+          "api_usd_per_success": null,
+          "attempts": 10,
+          "broken": 0,
+          "citation_coverage": null,
+          "citation_precision": null,
+          "context": null,
+          "context_gain": null,
+          "correct_refusal": null,
+          "errors": {},
+          "extra_refusal": null,
+          "generative_attempts": 0,
+          "issues": {},
+          "latency_ms": {
+            "median": 234.0,
+            "n": 10,
+            "p95": 281.0,
+            "total": 2154.0
+          },
+          "missing_token_reports": 0,
+          "model_request_ms": {
+            "median": null,
+            "n": 0,
+            "p95": null
+          },
+          "pairs": null,
+          "projects": 1,
+          "questions": 10,
+          "recall_at_5": 0.4375,
+          "seconds_per_success": null,
+          "solved": null,
+          "solved_count": null,
+          "status": {
+            "success": 10
+          },
+          "success_count": null,
+          "supported": null,
+          "tools": {
+            "median": 0.0,
+            "n": 10,
+            "p95": 0,
+            "total": 0
+          },
+          "totals": {
+            "cached_tokens": 0,
+            "generations": 0,
+            "input_tokens": 0,
+            "microdollars": 0,
+            "output_tokens": 0
+          }
+        },
+        "psf/requests": {
+          "after_repeat_search": {
+            "attempts": 0,
+            "solved": null,
+            "success": null
+          },
+          "answerable_attempts": 8,
+          "api_fee_usd": 0.0,
+          "api_usd_per_success": null,
+          "attempts": 10,
+          "broken": 0,
+          "citation_coverage": null,
+          "citation_precision": null,
+          "context": null,
+          "context_gain": null,
+          "correct_refusal": null,
+          "errors": {},
+          "extra_refusal": null,
+          "generative_attempts": 0,
+          "issues": {},
+          "latency_ms": {
+            "median": 156.5,
+            "n": 10,
+            "p95": 203.0,
+            "total": 1609.0
+          },
+          "missing_token_reports": 0,
+          "model_request_ms": {
+            "median": null,
+            "n": 0,
+            "p95": null
+          },
+          "pairs": null,
+          "projects": 1,
+          "questions": 10,
+          "recall_at_5": 0.6666666666666666,
+          "seconds_per_success": null,
+          "solved": null,
+          "solved_count": null,
+          "status": {
+            "success": 10
+          },
+          "success_count": null,
+          "supported": null,
+          "tools": {
+            "median": 0.0,
+            "n": 10,
+            "p95": 0,
+            "total": 0
+          },
+          "totals": {
+            "cached_tokens": 0,
+            "generations": 0,
+            "input_tokens": 0,
+            "microdollars": 0,
+            "output_tokens": 0
+          }
+        }
+      },
+      "scenario": {
+        "architecture": {
+          "after_repeat_search": {
+            "attempts": 0,
+            "solved": null,
+            "success": null
+          },
+          "answerable_attempts": 3,
+          "api_fee_usd": 0.0,
+          "api_usd_per_success": null,
+          "attempts": 3,
+          "broken": 0,
+          "citation_coverage": null,
+          "citation_precision": null,
+          "context": null,
+          "context_gain": null,
+          "correct_refusal": null,
+          "errors": {},
+          "extra_refusal": null,
+          "generative_attempts": 0,
+          "issues": {},
+          "latency_ms": {
+            "median": 265.0,
+            "n": 3,
+            "p95": 265.0,
+            "total": 718.0
+          },
+          "missing_token_reports": 0,
+          "model_request_ms": {
+            "median": null,
+            "n": 0,
+            "p95": null
+          },
+          "pairs": null,
+          "projects": 3,
+          "questions": 3,
+          "recall_at_5": 0.0,
+          "seconds_per_success": null,
+          "solved": null,
+          "solved_count": null,
+          "status": {
+            "success": 3
+          },
+          "success_count": null,
+          "supported": null,
+          "tools": {
+            "median": 0,
+            "n": 3,
+            "p95": 0,
+            "total": 0
+          },
+          "totals": {
+            "cached_tokens": 0,
+            "generations": 0,
+            "input_tokens": 0,
+            "microdollars": 0,
+            "output_tokens": 0
+          }
+        },
+        "call_path": {
+          "after_repeat_search": {
+            "attempts": 0,
+            "solved": null,
+            "success": null
+          },
+          "answerable_attempts": 6,
+          "api_fee_usd": 0.0,
+          "api_usd_per_success": null,
+          "attempts": 6,
+          "broken": 0,
+          "citation_coverage": null,
+          "citation_precision": null,
+          "context": null,
+          "context_gain": null,
+          "correct_refusal": null,
+          "errors": {},
+          "extra_refusal": null,
+          "generative_attempts": 0,
+          "issues": {},
+          "latency_ms": {
+            "median": 164.0,
+            "n": 6,
+            "p95": 281.0,
+            "total": 1093.0
+          },
+          "missing_token_reports": 0,
+          "model_request_ms": {
+            "median": null,
+            "n": 0,
+            "p95": null
+          },
+          "pairs": null,
+          "projects": 3,
+          "questions": 6,
+          "recall_at_5": 0.3888888888888889,
+          "seconds_per_success": null,
+          "solved": null,
+          "solved_count": null,
+          "status": {
+            "success": 6
+          },
+          "success_count": null,
+          "supported": null,
+          "tools": {
+            "median": 0.0,
+            "n": 6,
+            "p95": 0,
+            "total": 0
+          },
+          "totals": {
+            "cached_tokens": 0,
+            "generations": 0,
+            "input_tokens": 0,
+            "microdollars": 0,
+            "output_tokens": 0
+          }
+        },
+        "compare": {
+          "after_repeat_search": {
+            "attempts": 0,
+            "solved": null,
+            "success": null
+          },
+          "answerable_attempts": 3,
+          "api_fee_usd": 0.0,
+          "api_usd_per_success": null,
+          "attempts": 3,
+          "broken": 0,
+          "citation_coverage": null,
+          "citation_precision": null,
+          "context": null,
+          "context_gain": null,
+          "correct_refusal": null,
+          "errors": {},
+          "extra_refusal": null,
+          "generative_attempts": 0,
+          "issues": {},
+          "latency_ms": {
+            "median": 218.0,
+            "n": 3,
+            "p95": 250.0,
+            "total": 671.0
+          },
+          "missing_token_reports": 0,
+          "model_request_ms": {
+            "median": null,
+            "n": 0,
+            "p95": null
+          },
+          "pairs": null,
+          "projects": 3,
+          "questions": 3,
+          "recall_at_5": 0.3333333333333333,
+          "seconds_per_success": null,
+          "solved": null,
+          "solved_count": null,
+          "status": {
+            "success": 3
+          },
+          "success_count": null,
+          "supported": null,
+          "tools": {
+            "median": 0,
+            "n": 3,
+            "p95": 0,
+            "total": 0
+          },
+          "totals": {
+            "cached_tokens": 0,
+            "generations": 0,
+            "input_tokens": 0,
+            "microdollars": 0,
+            "output_tokens": 0
+          }
+        },
+        "impact": {
+          "after_repeat_search": {
+            "attempts": 0,
+            "solved": null,
+            "success": null
+          },
+          "answerable_attempts": 3,
+          "api_fee_usd": 0.0,
+          "api_usd_per_success": null,
+          "attempts": 3,
+          "broken": 0,
+          "citation_coverage": null,
+          "citation_precision": null,
+          "context": null,
+          "context_gain": null,
+          "correct_refusal": null,
+          "errors": {},
+          "extra_refusal": null,
+          "generative_attempts": 0,
+          "issues": {},
+          "latency_ms": {
+            "median": 250.0,
+            "n": 3,
+            "p95": 250.0,
+            "total": 657.0
+          },
+          "missing_token_reports": 0,
+          "model_request_ms": {
+            "median": null,
+            "n": 0,
+            "p95": null
+          },
+          "pairs": null,
+          "projects": 3,
+          "questions": 3,
+          "recall_at_5": 0.16666666666666666,
+          "seconds_per_success": null,
+          "solved": null,
+          "solved_count": null,
+          "status": {
+            "success": 3
+          },
+          "success_count": null,
+          "supported": null,
+          "tools": {
+            "median": 0,
+            "n": 3,
+            "p95": 0,
+            "total": 0
+          },
+          "totals": {
+            "cached_tokens": 0,
+            "generations": 0,
+            "input_tokens": 0,
+            "microdollars": 0,
+            "output_tokens": 0
+          }
+        },
+        "implementation": {
+          "after_repeat_search": {
+            "attempts": 0,
+            "solved": null,
+            "success": null
+          },
+          "answerable_attempts": 6,
+          "api_fee_usd": 0.0,
+          "api_usd_per_success": null,
+          "attempts": 6,
+          "broken": 0,
+          "citation_coverage": null,
+          "citation_precision": null,
+          "context": null,
+          "context_gain": null,
+          "correct_refusal": null,
+          "errors": {},
+          "extra_refusal": null,
+          "generative_attempts": 0,
+          "issues": {},
+          "latency_ms": {
+            "median": 164.0,
+            "n": 6,
+            "p95": 188.0,
+            "total": 999.0
+          },
+          "missing_token_reports": 0,
+          "model_request_ms": {
+            "median": null,
+            "n": 0,
+            "p95": null
+          },
+          "pairs": null,
+          "projects": 3,
+          "questions": 6,
+          "recall_at_5": 1.0,
+          "seconds_per_success": null,
+          "solved": null,
+          "solved_count": null,
+          "status": {
+            "success": 6
+          },
+          "success_count": null,
+          "supported": null,
+          "tools": {
+            "median": 0.0,
+            "n": 6,
+            "p95": 0,
+            "total": 0
+          },
+          "totals": {
+            "cached_tokens": 0,
+            "generations": 0,
+            "input_tokens": 0,
+            "microdollars": 0,
+            "output_tokens": 0
+          }
+        },
+        "insufficient": {
+          "after_repeat_search": {
+            "attempts": 0,
+            "solved": null,
+            "success": null
+          },
+          "answerable_attempts": 0,
+          "api_fee_usd": 0.0,
+          "api_usd_per_success": null,
+          "attempts": 6,
+          "broken": 0,
+          "citation_coverage": null,
+          "citation_precision": null,
+          "context": null,
+          "context_gain": null,
+          "correct_refusal": null,
+          "errors": {},
+          "extra_refusal": null,
+          "generative_attempts": 0,
+          "issues": {},
+          "latency_ms": {
+            "median": 172.0,
+            "n": 6,
+            "p95": 234.0,
+            "total": 1078.0
+          },
+          "missing_token_reports": 0,
+          "model_request_ms": {
+            "median": null,
+            "n": 0,
+            "p95": null
+          },
+          "pairs": null,
+          "projects": 3,
+          "questions": 6,
+          "recall_at_5": null,
+          "seconds_per_success": null,
+          "solved": null,
+          "solved_count": null,
+          "status": {
+            "success": 6
+          },
+          "success_count": null,
+          "supported": null,
+          "tools": {
+            "median": 0.0,
+            "n": 6,
+            "p95": 0,
+            "total": 0
+          },
+          "totals": {
+            "cached_tokens": 0,
+            "generations": 0,
+            "input_tokens": 0,
+            "microdollars": 0,
+            "output_tokens": 0
+          }
+        },
+        "plan": {
+          "after_repeat_search": {
+            "attempts": 0,
+            "solved": null,
+            "success": null
+          },
+          "answerable_attempts": 3,
+          "api_fee_usd": 0.0,
+          "api_usd_per_success": null,
+          "attempts": 3,
+          "broken": 0,
+          "citation_coverage": null,
+          "citation_precision": null,
+          "context": null,
+          "context_gain": null,
+          "correct_refusal": null,
+          "errors": {},
+          "extra_refusal": null,
+          "generative_attempts": 0,
+          "issues": {},
+          "latency_ms": {
+            "median": 188.0,
+            "n": 3,
+            "p95": 203.0,
+            "total": 531.0
+          },
+          "missing_token_reports": 0,
+          "model_request_ms": {
+            "median": null,
+            "n": 0,
+            "p95": null
+          },
+          "pairs": null,
+          "projects": 3,
+          "questions": 3,
+          "recall_at_5": 0.8333333333333334,
+          "seconds_per_success": null,
+          "solved": null,
+          "solved_count": null,
+          "status": {
+            "success": 3
+          },
+          "success_count": null,
+          "supported": null,
+          "tools": {
+            "median": 0,
+            "n": 3,
+            "p95": 0,
+            "total": 0
+          },
+          "totals": {
+            "cached_tokens": 0,
+            "generations": 0,
+            "input_tokens": 0,
+            "microdollars": 0,
+            "output_tokens": 0
+          }
+        }
+      }
+    },
+    "B3": {
+      "language": {
+        "en": {
+          "after_repeat_search": {
+            "attempts": 0,
+            "solved": null,
+            "success": null
+          },
+          "answerable_attempts": 12,
+          "api_fee_usd": 0.0,
+          "api_usd_per_success": null,
+          "attempts": 15,
+          "broken": 0,
+          "citation_coverage": null,
+          "citation_precision": null,
+          "context": null,
+          "context_gain": null,
+          "correct_refusal": null,
+          "errors": {},
+          "extra_refusal": null,
+          "generative_attempts": 0,
+          "issues": {},
+          "latency_ms": {
+            "median": 188.0,
+            "n": 15,
+            "p95": 266.0,
+            "total": 3033.0
+          },
+          "missing_token_reports": 0,
+          "model_request_ms": {
+            "median": null,
+            "n": 0,
+            "p95": null
+          },
+          "pairs": null,
+          "projects": 3,
+          "questions": 15,
+          "recall_at_5": 0.5555555555555556,
+          "seconds_per_success": null,
+          "solved": null,
+          "solved_count": null,
+          "status": {
+            "success": 15
+          },
+          "success_count": null,
+          "supported": null,
+          "tools": {
+            "median": 0,
+            "n": 15,
+            "p95": 0,
+            "total": 0
+          },
+          "totals": {
+            "cached_tokens": 0,
+            "generations": 0,
+            "input_tokens": 0,
+            "microdollars": 0,
+            "output_tokens": 0
+          }
+        },
+        "ru": {
+          "after_repeat_search": {
+            "attempts": 0,
+            "solved": null,
+            "success": null
+          },
+          "answerable_attempts": 12,
+          "api_fee_usd": 0.0,
+          "api_usd_per_success": null,
+          "attempts": 15,
+          "broken": 0,
+          "citation_coverage": null,
+          "citation_precision": null,
+          "context": null,
+          "context_gain": null,
+          "correct_refusal": null,
+          "errors": {},
+          "extra_refusal": null,
+          "generative_attempts": 0,
+          "issues": {},
+          "latency_ms": {
+            "median": 188.0,
+            "n": 15,
+            "p95": 281.0,
+            "total": 2939.0
+          },
+          "missing_token_reports": 0,
+          "model_request_ms": {
+            "median": null,
+            "n": 0,
+            "p95": null
+          },
+          "pairs": null,
+          "projects": 3,
+          "questions": 15,
+          "recall_at_5": 0.5,
+          "seconds_per_success": null,
+          "solved": null,
+          "solved_count": null,
+          "status": {
+            "success": 15
+          },
+          "success_count": null,
+          "supported": null,
+          "tools": {
+            "median": 0,
+            "n": 15,
+            "p95": 0,
+            "total": 0
+          },
+          "totals": {
+            "cached_tokens": 0,
+            "generations": 0,
+            "input_tokens": 0,
+            "microdollars": 0,
+            "output_tokens": 0
+          }
+        }
+      },
+      "overall": {
+        "after_repeat_search": {
+          "attempts": 0,
+          "solved": null,
+          "success": null
+        },
+        "answerable_attempts": 24,
+        "api_fee_usd": 0.0,
+        "api_usd_per_success": null,
+        "attempts": 30,
+        "broken": 0,
+        "citation_coverage": null,
+        "citation_precision": null,
+        "context": null,
+        "context_gain": null,
+        "correct_refusal": null,
+        "errors": {},
+        "extra_refusal": null,
+        "generative_attempts": 0,
+        "issues": {},
+        "latency_ms": {
+          "median": 188.0,
+          "n": 30,
+          "p95": 266.0,
+          "total": 5972.0
+        },
+        "missing_token_reports": 0,
+        "model_request_ms": {
+          "median": null,
+          "n": 0,
+          "p95": null
+        },
+        "pairs": null,
+        "projects": 3,
+        "questions": 30,
+        "recall_at_5": 0.5277777777777778,
+        "seconds_per_success": null,
+        "solved": null,
+        "solved_count": null,
+        "status": {
+          "success": 30
+        },
+        "success_count": null,
+        "supported": null,
+        "tools": {
+          "median": 0.0,
+          "n": 30,
+          "p95": 0,
+          "total": 0
+        },
+        "totals": {
+          "cached_tokens": 0,
+          "generations": 0,
+          "input_tokens": 0,
+          "microdollars": 0,
+          "output_tokens": 0
+        }
+      },
+      "repo": {
+        "pallets/click": {
+          "after_repeat_search": {
+            "attempts": 0,
+            "solved": null,
+            "success": null
+          },
+          "answerable_attempts": 8,
+          "api_fee_usd": 0.0,
+          "api_usd_per_success": null,
+          "attempts": 10,
+          "broken": 0,
+          "citation_coverage": null,
+          "citation_precision": null,
+          "context": null,
+          "context_gain": null,
+          "correct_refusal": null,
+          "errors": {},
+          "extra_refusal": null,
+          "generative_attempts": 0,
+          "issues": {},
+          "latency_ms": {
+            "median": 219.0,
+            "n": 10,
+            "p95": 265.0,
+            "total": 2033.0
+          },
+          "missing_token_reports": 0,
+          "model_request_ms": {
+            "median": null,
+            "n": 0,
+            "p95": null
+          },
+          "pairs": null,
+          "projects": 1,
+          "questions": 10,
+          "recall_at_5": 0.4375,
+          "seconds_per_success": null,
+          "solved": null,
+          "solved_count": null,
+          "status": {
+            "success": 10
+          },
+          "success_count": null,
+          "supported": null,
+          "tools": {
+            "median": 0.0,
+            "n": 10,
+            "p95": 0,
+            "total": 0
+          },
+          "totals": {
+            "cached_tokens": 0,
+            "generations": 0,
+            "input_tokens": 0,
+            "microdollars": 0,
+            "output_tokens": 0
+          }
+        },
+        "pallets/flask": {
+          "after_repeat_search": {
+            "attempts": 0,
+            "solved": null,
+            "success": null
+          },
+          "answerable_attempts": 8,
+          "api_fee_usd": 0.0,
+          "api_usd_per_success": null,
+          "attempts": 10,
+          "broken": 0,
+          "citation_coverage": null,
+          "citation_precision": null,
+          "context": null,
+          "context_gain": null,
+          "correct_refusal": null,
+          "errors": {},
+          "extra_refusal": null,
+          "generative_attempts": 0,
+          "issues": {},
+          "latency_ms": {
+            "median": 234.5,
+            "n": 10,
+            "p95": 281.0,
+            "total": 2283.0
+          },
+          "missing_token_reports": 0,
+          "model_request_ms": {
+            "median": null,
+            "n": 0,
+            "p95": null
+          },
+          "pairs": null,
+          "projects": 1,
+          "questions": 10,
+          "recall_at_5": 0.4375,
+          "seconds_per_success": null,
+          "solved": null,
+          "solved_count": null,
+          "status": {
+            "success": 10
+          },
+          "success_count": null,
+          "supported": null,
+          "tools": {
+            "median": 0.0,
+            "n": 10,
+            "p95": 0,
+            "total": 0
+          },
+          "totals": {
+            "cached_tokens": 0,
+            "generations": 0,
+            "input_tokens": 0,
+            "microdollars": 0,
+            "output_tokens": 0
+          }
+        },
+        "psf/requests": {
+          "after_repeat_search": {
+            "attempts": 0,
+            "solved": null,
+            "success": null
+          },
+          "answerable_attempts": 8,
+          "api_fee_usd": 0.0,
+          "api_usd_per_success": null,
+          "attempts": 10,
+          "broken": 0,
+          "citation_coverage": null,
+          "citation_precision": null,
+          "context": null,
+          "context_gain": null,
+          "correct_refusal": null,
+          "errors": {},
+          "extra_refusal": null,
+          "generative_attempts": 0,
+          "issues": {},
+          "latency_ms": {
+            "median": 156.5,
+            "n": 10,
+            "p95": 203.0,
+            "total": 1656.0
+          },
+          "missing_token_reports": 0,
+          "model_request_ms": {
+            "median": null,
+            "n": 0,
+            "p95": null
+          },
+          "pairs": null,
+          "projects": 1,
+          "questions": 10,
+          "recall_at_5": 0.7083333333333334,
+          "seconds_per_success": null,
+          "solved": null,
+          "solved_count": null,
+          "status": {
+            "success": 10
+          },
+          "success_count": null,
+          "supported": null,
+          "tools": {
+            "median": 0.0,
+            "n": 10,
+            "p95": 0,
+            "total": 0
+          },
+          "totals": {
+            "cached_tokens": 0,
+            "generations": 0,
+            "input_tokens": 0,
+            "microdollars": 0,
+            "output_tokens": 0
+          }
+        }
+      },
+      "scenario": {
+        "architecture": {
+          "after_repeat_search": {
+            "attempts": 0,
+            "solved": null,
+            "success": null
+          },
+          "answerable_attempts": 3,
+          "api_fee_usd": 0.0,
+          "api_usd_per_success": null,
+          "attempts": 3,
+          "broken": 0,
+          "citation_coverage": null,
+          "citation_precision": null,
+          "context": null,
+          "context_gain": null,
+          "correct_refusal": null,
+          "errors": {},
+          "extra_refusal": null,
+          "generative_attempts": 0,
+          "issues": {},
+          "latency_ms": {
+            "median": 265.0,
+            "n": 3,
+            "p95": 266.0,
+            "total": 687.0
+          },
+          "missing_token_reports": 0,
+          "model_request_ms": {
+            "median": null,
+            "n": 0,
+            "p95": null
+          },
+          "pairs": null,
+          "projects": 3,
+          "questions": 3,
+          "recall_at_5": 0.0,
+          "seconds_per_success": null,
+          "solved": null,
+          "solved_count": null,
+          "status": {
+            "success": 3
+          },
+          "success_count": null,
+          "supported": null,
+          "tools": {
+            "median": 0,
+            "n": 3,
+            "p95": 0,
+            "total": 0
+          },
+          "totals": {
+            "cached_tokens": 0,
+            "generations": 0,
+            "input_tokens": 0,
+            "microdollars": 0,
+            "output_tokens": 0
+          }
+        },
+        "call_path": {
+          "after_repeat_search": {
+            "attempts": 0,
+            "solved": null,
+            "success": null
+          },
+          "answerable_attempts": 6,
+          "api_fee_usd": 0.0,
+          "api_usd_per_success": null,
+          "attempts": 6,
+          "broken": 0,
+          "citation_coverage": null,
+          "citation_precision": null,
+          "context": null,
+          "context_gain": null,
+          "correct_refusal": null,
+          "errors": {},
+          "extra_refusal": null,
+          "generative_attempts": 0,
+          "issues": {},
+          "latency_ms": {
+            "median": 179.5,
+            "n": 6,
+            "p95": 281.0,
+            "total": 1170.0
+          },
+          "missing_token_reports": 0,
+          "model_request_ms": {
+            "median": null,
+            "n": 0,
+            "p95": null
+          },
+          "pairs": null,
+          "projects": 3,
+          "questions": 6,
+          "recall_at_5": 0.5277777777777778,
+          "seconds_per_success": null,
+          "solved": null,
+          "solved_count": null,
+          "status": {
+            "success": 6
+          },
+          "success_count": null,
+          "supported": null,
+          "tools": {
+            "median": 0.0,
+            "n": 6,
+            "p95": 0,
+            "total": 0
+          },
+          "totals": {
+            "cached_tokens": 0,
+            "generations": 0,
+            "input_tokens": 0,
+            "microdollars": 0,
+            "output_tokens": 0
+          }
+        },
+        "compare": {
+          "after_repeat_search": {
+            "attempts": 0,
+            "solved": null,
+            "success": null
+          },
+          "answerable_attempts": 3,
+          "api_fee_usd": 0.0,
+          "api_usd_per_success": null,
+          "attempts": 3,
+          "broken": 0,
+          "citation_coverage": null,
+          "citation_precision": null,
+          "context": null,
+          "context_gain": null,
+          "correct_refusal": null,
+          "errors": {},
+          "extra_refusal": null,
+          "generative_attempts": 0,
+          "issues": {},
+          "latency_ms": {
+            "median": 235.0,
+            "n": 3,
+            "p95": 266.0,
+            "total": 704.0
+          },
+          "missing_token_reports": 0,
+          "model_request_ms": {
+            "median": null,
+            "n": 0,
+            "p95": null
+          },
+          "pairs": null,
+          "projects": 3,
+          "questions": 3,
+          "recall_at_5": 0.16666666666666666,
+          "seconds_per_success": null,
+          "solved": null,
+          "solved_count": null,
+          "status": {
+            "success": 3
+          },
+          "success_count": null,
+          "supported": null,
+          "tools": {
+            "median": 0,
+            "n": 3,
+            "p95": 0,
+            "total": 0
+          },
+          "totals": {
+            "cached_tokens": 0,
+            "generations": 0,
+            "input_tokens": 0,
+            "microdollars": 0,
+            "output_tokens": 0
+          }
+        },
+        "impact": {
+          "after_repeat_search": {
+            "attempts": 0,
+            "solved": null,
+            "success": null
+          },
+          "answerable_attempts": 3,
+          "api_fee_usd": 0.0,
+          "api_usd_per_success": null,
+          "attempts": 3,
+          "broken": 0,
+          "citation_coverage": null,
+          "citation_precision": null,
+          "context": null,
+          "context_gain": null,
+          "correct_refusal": null,
+          "errors": {},
+          "extra_refusal": null,
+          "generative_attempts": 0,
+          "issues": {},
+          "latency_ms": {
+            "median": 219.0,
+            "n": 3,
+            "p95": 234.0,
+            "total": 625.0
+          },
+          "missing_token_reports": 0,
+          "model_request_ms": {
+            "median": null,
+            "n": 0,
+            "p95": null
+          },
+          "pairs": null,
+          "projects": 3,
+          "questions": 3,
+          "recall_at_5": 0.3333333333333333,
+          "seconds_per_success": null,
+          "solved": null,
+          "solved_count": null,
+          "status": {
+            "success": 3
+          },
+          "success_count": null,
+          "supported": null,
+          "tools": {
+            "median": 0,
+            "n": 3,
+            "p95": 0,
+            "total": 0
+          },
+          "totals": {
+            "cached_tokens": 0,
+            "generations": 0,
+            "input_tokens": 0,
+            "microdollars": 0,
+            "output_tokens": 0
+          }
+        },
+        "implementation": {
+          "after_repeat_search": {
+            "attempts": 0,
+            "solved": null,
+            "success": null
+          },
+          "answerable_attempts": 6,
+          "api_fee_usd": 0.0,
+          "api_usd_per_success": null,
+          "attempts": 6,
+          "broken": 0,
+          "citation_coverage": null,
+          "citation_precision": null,
+          "context": null,
+          "context_gain": null,
+          "correct_refusal": null,
+          "errors": {},
+          "extra_refusal": null,
+          "generative_attempts": 0,
+          "issues": {},
+          "latency_ms": {
+            "median": 172.0,
+            "n": 6,
+            "p95": 235.0,
+            "total": 1079.0
+          },
+          "missing_token_reports": 0,
+          "model_request_ms": {
+            "median": null,
+            "n": 0,
+            "p95": null
+          },
+          "pairs": null,
+          "projects": 3,
+          "questions": 6,
+          "recall_at_5": 1.0,
+          "seconds_per_success": null,
+          "solved": null,
+          "solved_count": null,
+          "status": {
+            "success": 6
+          },
+          "success_count": null,
+          "supported": null,
+          "tools": {
+            "median": 0.0,
+            "n": 6,
+            "p95": 0,
+            "total": 0
+          },
+          "totals": {
+            "cached_tokens": 0,
+            "generations": 0,
+            "input_tokens": 0,
+            "microdollars": 0,
+            "output_tokens": 0
+          }
+        },
+        "insufficient": {
+          "after_repeat_search": {
+            "attempts": 0,
+            "solved": null,
+            "success": null
+          },
+          "answerable_attempts": 0,
+          "api_fee_usd": 0.0,
+          "api_usd_per_success": null,
+          "attempts": 6,
+          "broken": 0,
+          "citation_coverage": null,
+          "citation_precision": null,
+          "context": null,
+          "context_gain": null,
+          "correct_refusal": null,
+          "errors": {},
+          "extra_refusal": null,
+          "generative_attempts": 0,
+          "issues": {},
+          "latency_ms": {
+            "median": 164.5,
+            "n": 6,
+            "p95": 266.0,
+            "total": 1112.0
+          },
+          "missing_token_reports": 0,
+          "model_request_ms": {
+            "median": null,
+            "n": 0,
+            "p95": null
+          },
+          "pairs": null,
+          "projects": 3,
+          "questions": 6,
+          "recall_at_5": null,
+          "seconds_per_success": null,
+          "solved": null,
+          "solved_count": null,
+          "status": {
+            "success": 6
+          },
+          "success_count": null,
+          "supported": null,
+          "tools": {
+            "median": 0.0,
+            "n": 6,
+            "p95": 0,
+            "total": 0
+          },
+          "totals": {
+            "cached_tokens": 0,
+            "generations": 0,
+            "input_tokens": 0,
+            "microdollars": 0,
+            "output_tokens": 0
+          }
+        },
+        "plan": {
+          "after_repeat_search": {
+            "attempts": 0,
+            "solved": null,
+            "success": null
+          },
+          "answerable_attempts": 3,
+          "api_fee_usd": 0.0,
+          "api_usd_per_success": null,
+          "attempts": 3,
+          "broken": 0,
+          "citation_coverage": null,
+          "citation_precision": null,
+          "context": null,
+          "context_gain": null,
+          "correct_refusal": null,
+          "errors": {},
+          "extra_refusal": null,
+          "generative_attempts": 0,
+          "issues": {},
+          "latency_ms": {
+            "median": 188.0,
+            "n": 3,
+            "p95": 219.0,
+            "total": 595.0
+          },
+          "missing_token_reports": 0,
+          "model_request_ms": {
+            "median": null,
+            "n": 0,
+            "p95": null
+          },
+          "pairs": null,
+          "projects": 3,
+          "questions": 3,
+          "recall_at_5": 0.6666666666666666,
+          "seconds_per_success": null,
+          "solved": null,
+          "solved_count": null,
+          "status": {
+            "success": 3
+          },
+          "success_count": null,
+          "supported": null,
+          "tools": {
+            "median": 0,
+            "n": 3,
+            "p95": 0,
+            "total": 0
+          },
+          "totals": {
+            "cached_tokens": 0,
+            "generations": 0,
+            "input_tokens": 0,
+            "microdollars": 0,
+            "output_tokens": 0
+          }
+        }
+      }
+    },
+    "B4": {
+      "language": {
+        "en": {
+          "after_repeat_search": {
+            "attempts": 0,
+            "solved": null,
+            "success": null
+          },
+          "answerable_attempts": 12,
+          "api_fee_usd": 0.0,
+          "api_usd_per_success": null,
+          "attempts": 15,
+          "broken": 0,
+          "citation_coverage": null,
+          "citation_precision": null,
+          "context": null,
+          "context_gain": null,
+          "correct_refusal": null,
+          "errors": {},
+          "extra_refusal": null,
+          "generative_attempts": 0,
+          "issues": {},
+          "latency_ms": {
+            "median": 203.0,
+            "n": 15,
+            "p95": 281.0,
+            "total": 3092.0
+          },
+          "missing_token_reports": 0,
+          "model_request_ms": {
+            "median": null,
+            "n": 0,
+            "p95": null
+          },
+          "pairs": null,
+          "projects": 3,
+          "questions": 15,
+          "recall_at_5": 0.5555555555555556,
+          "seconds_per_success": null,
+          "solved": null,
+          "solved_count": null,
+          "status": {
+            "success": 15
+          },
+          "success_count": null,
+          "supported": null,
+          "tools": {
+            "median": 0,
+            "n": 15,
+            "p95": 0,
+            "total": 0
+          },
+          "totals": {
+            "cached_tokens": 0,
+            "generations": 0,
+            "input_tokens": 0,
+            "microdollars": 0,
+            "output_tokens": 0
+          }
+        },
+        "ru": {
+          "after_repeat_search": {
+            "attempts": 0,
+            "solved": null,
+            "success": null
+          },
+          "answerable_attempts": 12,
+          "api_fee_usd": 0.0,
+          "api_usd_per_success": null,
+          "attempts": 15,
+          "broken": 0,
+          "citation_coverage": null,
+          "citation_precision": null,
+          "context": null,
+          "context_gain": null,
+          "correct_refusal": null,
+          "errors": {},
+          "extra_refusal": null,
+          "generative_attempts": 0,
+          "issues": {},
+          "latency_ms": {
+            "median": 156.0,
+            "n": 15,
+            "p95": 297.0,
+            "total": 2845.0
+          },
+          "missing_token_reports": 0,
+          "model_request_ms": {
+            "median": null,
+            "n": 0,
+            "p95": null
+          },
+          "pairs": null,
+          "projects": 3,
+          "questions": 15,
+          "recall_at_5": 0.5,
+          "seconds_per_success": null,
+          "solved": null,
+          "solved_count": null,
+          "status": {
+            "success": 15
+          },
+          "success_count": null,
+          "supported": null,
+          "tools": {
+            "median": 0,
+            "n": 15,
+            "p95": 0,
+            "total": 0
+          },
+          "totals": {
+            "cached_tokens": 0,
+            "generations": 0,
+            "input_tokens": 0,
+            "microdollars": 0,
+            "output_tokens": 0
+          }
+        }
+      },
+      "overall": {
+        "after_repeat_search": {
+          "attempts": 0,
+          "solved": null,
+          "success": null
+        },
+        "answerable_attempts": 24,
+        "api_fee_usd": 0.0,
+        "api_usd_per_success": null,
+        "attempts": 30,
+        "broken": 0,
+        "citation_coverage": null,
+        "citation_precision": null,
+        "context": null,
+        "context_gain": null,
+        "correct_refusal": null,
+        "errors": {},
+        "extra_refusal": null,
+        "generative_attempts": 0,
+        "issues": {},
+        "latency_ms": {
+          "median": 187.5,
+          "n": 30,
+          "p95": 297.0,
+          "total": 5937.0
+        },
+        "missing_token_reports": 0,
+        "model_request_ms": {
+          "median": null,
+          "n": 0,
+          "p95": null
+        },
+        "pairs": null,
+        "projects": 3,
+        "questions": 30,
+        "recall_at_5": 0.5277777777777778,
+        "seconds_per_success": null,
+        "solved": null,
+        "solved_count": null,
+        "status": {
+          "success": 30
+        },
+        "success_count": null,
+        "supported": null,
+        "tools": {
+          "median": 0.0,
+          "n": 30,
+          "p95": 0,
+          "total": 0
+        },
+        "totals": {
+          "cached_tokens": 0,
+          "generations": 0,
+          "input_tokens": 0,
+          "microdollars": 0,
+          "output_tokens": 0
+        }
+      },
+      "repo": {
+        "pallets/click": {
+          "after_repeat_search": {
+            "attempts": 0,
+            "solved": null,
+            "success": null
+          },
+          "answerable_attempts": 8,
+          "api_fee_usd": 0.0,
+          "api_usd_per_success": null,
+          "attempts": 10,
+          "broken": 0,
+          "citation_coverage": null,
+          "citation_precision": null,
+          "context": null,
+          "context_gain": null,
+          "correct_refusal": null,
+          "errors": {},
+          "extra_refusal": null,
+          "generative_attempts": 0,
+          "issues": {},
+          "latency_ms": {
+            "median": 195.5,
+            "n": 10,
+            "p95": 281.0,
+            "total": 1953.0
+          },
+          "missing_token_reports": 0,
+          "model_request_ms": {
+            "median": null,
+            "n": 0,
+            "p95": null
+          },
+          "pairs": null,
+          "projects": 1,
+          "questions": 10,
+          "recall_at_5": 0.4375,
+          "seconds_per_success": null,
+          "solved": null,
+          "solved_count": null,
+          "status": {
+            "success": 10
+          },
+          "success_count": null,
+          "supported": null,
+          "tools": {
+            "median": 0.0,
+            "n": 10,
+            "p95": 0,
+            "total": 0
+          },
+          "totals": {
+            "cached_tokens": 0,
+            "generations": 0,
+            "input_tokens": 0,
+            "microdollars": 0,
+            "output_tokens": 0
+          }
+        },
+        "pallets/flask": {
+          "after_repeat_search": {
+            "attempts": 0,
+            "solved": null,
+            "success": null
+          },
+          "answerable_attempts": 8,
+          "api_fee_usd": 0.0,
+          "api_usd_per_success": null,
+          "attempts": 10,
+          "broken": 0,
+          "citation_coverage": null,
+          "citation_precision": null,
+          "context": null,
+          "context_gain": null,
+          "correct_refusal": null,
+          "errors": {},
+          "extra_refusal": null,
+          "generative_attempts": 0,
+          "issues": {},
+          "latency_ms": {
+            "median": 234.5,
+            "n": 10,
+            "p95": 297.0,
+            "total": 2312.0
+          },
+          "missing_token_reports": 0,
+          "model_request_ms": {
+            "median": null,
+            "n": 0,
+            "p95": null
+          },
+          "pairs": null,
+          "projects": 1,
+          "questions": 10,
+          "recall_at_5": 0.4375,
+          "seconds_per_success": null,
+          "solved": null,
+          "solved_count": null,
+          "status": {
+            "success": 10
+          },
+          "success_count": null,
+          "supported": null,
+          "tools": {
+            "median": 0.0,
+            "n": 10,
+            "p95": 0,
+            "total": 0
+          },
+          "totals": {
+            "cached_tokens": 0,
+            "generations": 0,
+            "input_tokens": 0,
+            "microdollars": 0,
+            "output_tokens": 0
+          }
+        },
+        "psf/requests": {
+          "after_repeat_search": {
+            "attempts": 0,
+            "solved": null,
+            "success": null
+          },
+          "answerable_attempts": 8,
+          "api_fee_usd": 0.0,
+          "api_usd_per_success": null,
+          "attempts": 10,
+          "broken": 0,
+          "citation_coverage": null,
+          "citation_precision": null,
+          "context": null,
+          "context_gain": null,
+          "correct_refusal": null,
+          "errors": {},
+          "extra_refusal": null,
+          "generative_attempts": 0,
+          "issues": {},
+          "latency_ms": {
+            "median": 164.0,
+            "n": 10,
+            "p95": 266.0,
+            "total": 1672.0
+          },
+          "missing_token_reports": 0,
+          "model_request_ms": {
+            "median": null,
+            "n": 0,
+            "p95": null
+          },
+          "pairs": null,
+          "projects": 1,
+          "questions": 10,
+          "recall_at_5": 0.7083333333333334,
+          "seconds_per_success": null,
+          "solved": null,
+          "solved_count": null,
+          "status": {
+            "success": 10
+          },
+          "success_count": null,
+          "supported": null,
+          "tools": {
+            "median": 0.0,
+            "n": 10,
+            "p95": 0,
+            "total": 0
+          },
+          "totals": {
+            "cached_tokens": 0,
+            "generations": 0,
+            "input_tokens": 0,
+            "microdollars": 0,
+            "output_tokens": 0
+          }
+        }
+      },
+      "scenario": {
+        "architecture": {
+          "after_repeat_search": {
+            "attempts": 0,
+            "solved": null,
+            "success": null
+          },
+          "answerable_attempts": 3,
+          "api_fee_usd": 0.0,
+          "api_usd_per_success": null,
+          "attempts": 3,
+          "broken": 0,
+          "citation_coverage": null,
+          "citation_precision": null,
+          "context": null,
+          "context_gain": null,
+          "correct_refusal": null,
+          "errors": {},
+          "extra_refusal": null,
+          "generative_attempts": 0,
+          "issues": {},
+          "latency_ms": {
+            "median": 281.0,
+            "n": 3,
+            "p95": 297.0,
+            "total": 734.0
+          },
+          "missing_token_reports": 0,
+          "model_request_ms": {
+            "median": null,
+            "n": 0,
+            "p95": null
+          },
+          "pairs": null,
+          "projects": 3,
+          "questions": 3,
+          "recall_at_5": 0.0,
+          "seconds_per_success": null,
+          "solved": null,
+          "solved_count": null,
+          "status": {
+            "success": 3
+          },
+          "success_count": null,
+          "supported": null,
+          "tools": {
+            "median": 0,
+            "n": 3,
+            "p95": 0,
+            "total": 0
+          },
+          "totals": {
+            "cached_tokens": 0,
+            "generations": 0,
+            "input_tokens": 0,
+            "microdollars": 0,
+            "output_tokens": 0
+          }
+        },
+        "call_path": {
+          "after_repeat_search": {
+            "attempts": 0,
+            "solved": null,
+            "success": null
+          },
+          "answerable_attempts": 6,
+          "api_fee_usd": 0.0,
+          "api_usd_per_success": null,
+          "attempts": 6,
+          "broken": 0,
+          "citation_coverage": null,
+          "citation_precision": null,
+          "context": null,
+          "context_gain": null,
+          "correct_refusal": null,
+          "errors": {},
+          "extra_refusal": null,
+          "generative_attempts": 0,
+          "issues": {},
+          "latency_ms": {
+            "median": 195.5,
+            "n": 6,
+            "p95": 297.0,
+            "total": 1188.0
+          },
+          "missing_token_reports": 0,
+          "model_request_ms": {
+            "median": null,
+            "n": 0,
+            "p95": null
+          },
+          "pairs": null,
+          "projects": 3,
+          "questions": 6,
+          "recall_at_5": 0.5277777777777778,
+          "seconds_per_success": null,
+          "solved": null,
+          "solved_count": null,
+          "status": {
+            "success": 6
+          },
+          "success_count": null,
+          "supported": null,
+          "tools": {
+            "median": 0.0,
+            "n": 6,
+            "p95": 0,
+            "total": 0
+          },
+          "totals": {
+            "cached_tokens": 0,
+            "generations": 0,
+            "input_tokens": 0,
+            "microdollars": 0,
+            "output_tokens": 0
+          }
+        },
+        "compare": {
+          "after_repeat_search": {
+            "attempts": 0,
+            "solved": null,
+            "success": null
+          },
+          "answerable_attempts": 3,
+          "api_fee_usd": 0.0,
+          "api_usd_per_success": null,
+          "attempts": 3,
+          "broken": 0,
+          "citation_coverage": null,
+          "citation_precision": null,
+          "context": null,
+          "context_gain": null,
+          "correct_refusal": null,
+          "errors": {},
+          "extra_refusal": null,
+          "generative_attempts": 0,
+          "issues": {},
+          "latency_ms": {
+            "median": 266.0,
+            "n": 3,
+            "p95": 281.0,
+            "total": 797.0
+          },
+          "missing_token_reports": 0,
+          "model_request_ms": {
+            "median": null,
+            "n": 0,
+            "p95": null
+          },
+          "pairs": null,
+          "projects": 3,
+          "questions": 3,
+          "recall_at_5": 0.16666666666666666,
+          "seconds_per_success": null,
+          "solved": null,
+          "solved_count": null,
+          "status": {
+            "success": 3
+          },
+          "success_count": null,
+          "supported": null,
+          "tools": {
+            "median": 0,
+            "n": 3,
+            "p95": 0,
+            "total": 0
+          },
+          "totals": {
+            "cached_tokens": 0,
+            "generations": 0,
+            "input_tokens": 0,
+            "microdollars": 0,
+            "output_tokens": 0
+          }
+        },
+        "impact": {
+          "after_repeat_search": {
+            "attempts": 0,
+            "solved": null,
+            "success": null
+          },
+          "answerable_attempts": 3,
+          "api_fee_usd": 0.0,
+          "api_usd_per_success": null,
+          "attempts": 3,
+          "broken": 0,
+          "citation_coverage": null,
+          "citation_precision": null,
+          "context": null,
+          "context_gain": null,
+          "correct_refusal": null,
+          "errors": {},
+          "extra_refusal": null,
+          "generative_attempts": 0,
+          "issues": {},
+          "latency_ms": {
+            "median": 234.0,
+            "n": 3,
+            "p95": 250.0,
+            "total": 625.0
+          },
+          "missing_token_reports": 0,
+          "model_request_ms": {
+            "median": null,
+            "n": 0,
+            "p95": null
+          },
+          "pairs": null,
+          "projects": 3,
+          "questions": 3,
+          "recall_at_5": 0.3333333333333333,
+          "seconds_per_success": null,
+          "solved": null,
+          "solved_count": null,
+          "status": {
+            "success": 3
+          },
+          "success_count": null,
+          "supported": null,
+          "tools": {
+            "median": 0,
+            "n": 3,
+            "p95": 0,
+            "total": 0
+          },
+          "totals": {
+            "cached_tokens": 0,
+            "generations": 0,
+            "input_tokens": 0,
+            "microdollars": 0,
+            "output_tokens": 0
+          }
+        },
+        "implementation": {
+          "after_repeat_search": {
+            "attempts": 0,
+            "solved": null,
+            "success": null
+          },
+          "answerable_attempts": 6,
+          "api_fee_usd": 0.0,
+          "api_usd_per_success": null,
+          "attempts": 6,
+          "broken": 0,
+          "citation_coverage": null,
+          "citation_precision": null,
+          "context": null,
+          "context_gain": null,
+          "correct_refusal": null,
+          "errors": {},
+          "extra_refusal": null,
+          "generative_attempts": 0,
+          "issues": {},
+          "latency_ms": {
+            "median": 171.5,
+            "n": 6,
+            "p95": 203.0,
+            "total": 1046.0
+          },
+          "missing_token_reports": 0,
+          "model_request_ms": {
+            "median": null,
+            "n": 0,
+            "p95": null
+          },
+          "pairs": null,
+          "projects": 3,
+          "questions": 6,
+          "recall_at_5": 1.0,
+          "seconds_per_success": null,
+          "solved": null,
+          "solved_count": null,
+          "status": {
+            "success": 6
+          },
+          "success_count": null,
+          "supported": null,
+          "tools": {
+            "median": 0.0,
+            "n": 6,
+            "p95": 0,
+            "total": 0
+          },
+          "totals": {
+            "cached_tokens": 0,
+            "generations": 0,
+            "input_tokens": 0,
+            "microdollars": 0,
+            "output_tokens": 0
+          }
+        },
+        "insufficient": {
+          "after_repeat_search": {
+            "attempts": 0,
+            "solved": null,
+            "success": null
+          },
+          "answerable_attempts": 0,
+          "api_fee_usd": 0.0,
+          "api_usd_per_success": null,
+          "attempts": 6,
+          "broken": 0,
+          "citation_coverage": null,
+          "citation_precision": null,
+          "context": null,
+          "context_gain": null,
+          "correct_refusal": null,
+          "errors": {},
+          "extra_refusal": null,
+          "generative_attempts": 0,
+          "issues": {},
+          "latency_ms": {
+            "median": 156.5,
+            "n": 6,
+            "p95": 250.0,
+            "total": 1016.0
+          },
+          "missing_token_reports": 0,
+          "model_request_ms": {
+            "median": null,
+            "n": 0,
+            "p95": null
+          },
+          "pairs": null,
+          "projects": 3,
+          "questions": 6,
+          "recall_at_5": null,
+          "seconds_per_success": null,
+          "solved": null,
+          "solved_count": null,
+          "status": {
+            "success": 6
+          },
+          "success_count": null,
+          "supported": null,
+          "tools": {
+            "median": 0.0,
+            "n": 6,
+            "p95": 0,
+            "total": 0
+          },
+          "totals": {
+            "cached_tokens": 0,
+            "generations": 0,
+            "input_tokens": 0,
+            "microdollars": 0,
+            "output_tokens": 0
+          }
+        },
+        "plan": {
+          "after_repeat_search": {
+            "attempts": 0,
+            "solved": null,
+            "success": null
+          },
+          "answerable_attempts": 3,
+          "api_fee_usd": 0.0,
+          "api_usd_per_success": null,
+          "attempts": 3,
+          "broken": 0,
+          "citation_coverage": null,
+          "citation_precision": null,
+          "context": null,
+          "context_gain": null,
+          "correct_refusal": null,
+          "errors": {},
+          "extra_refusal": null,
+          "generative_attempts": 0,
+          "issues": {},
+          "latency_ms": {
+            "median": 187.0,
+            "n": 3,
+            "p95": 203.0,
+            "total": 531.0
+          },
+          "missing_token_reports": 0,
+          "model_request_ms": {
+            "median": null,
+            "n": 0,
+            "p95": null
+          },
+          "pairs": null,
+          "projects": 3,
+          "questions": 3,
+          "recall_at_5": 0.6666666666666666,
+          "seconds_per_success": null,
+          "solved": null,
+          "solved_count": null,
+          "status": {
+            "success": 3
+          },
+          "success_count": null,
+          "supported": null,
+          "tools": {
+            "median": 0,
+            "n": 3,
+            "p95": 0,
+            "total": 0
+          },
+          "totals": {
+            "cached_tokens": 0,
+            "generations": 0,
+            "input_tokens": 0,
+            "microdollars": 0,
+            "output_tokens": 0
+          }
+        }
+      }
+    }
+  }
+}

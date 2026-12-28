@@ -1,0 +1,258 @@
+{
+  "current": "1704e00c2dfa81d27cbcc034a07fb20022c0bcf2",
+  "previous": "dd02c8514523ceb1b072232f9576aa50cd6e7185",
+  "regressions": [
+    {
+      "base": null,
+      "current": {
+        "broken": [],
+        "cited_facts": [
+          true
+        ],
+        "context": [
+          {
+            "end": 252,
+            "path": "src/click/termui.py",
+            "repo": "pallets/click",
+            "sha": "fd183b2ced1cb5857784fe7fb22f4982f671f098",
+            "start": 194
+          },
+          {
+            "end": 2926,
+            "path": "src/click/core.py",
+            "repo": "pallets/click",
+            "sha": "fd183b2ced1cb5857784fe7fb22f4982f671f098",
+            "start": 2912
+          },
+          {
+            "end": 2942,
+            "path": "src/click/core.py",
+            "repo": "pallets/click",
+            "sha": "fd183b2ced1cb5857784fe7fb22f4982f671f098",
+            "start": 2941
+          }
+        ],
+        "coverage": 1.0,
+        "error": null,
+        "rating": "46784b2561b0920a",
+        "reasons": [
+          "unsupported"
+        ],
+        "recall_at_5": 1.0,
+        "sequence": 60,
+        "status": "success",
+        "success": 0
+      },
+      "first_suspected_stage": "generation",
+      "id": "click-01",
+      "issues": [
+        "lost_answer"
+      ],
+      "previous": {
+        "broken": [],
+        "cited_facts": [
+          true
+        ],
+        "context": [
+          {
+            "end": 252,
+            "path": "src/click/termui.py",
+            "repo": "pallets/click",
+            "sha": "fd183b2ced1cb5857784fe7fb22f4982f671f098",
+            "start": 194
+          },
+          {
+            "end": 2926,
+            "path": "src/click/core.py",
+            "repo": "pallets/click",
+            "sha": "fd183b2ced1cb5857784fe7fb22f4982f671f098",
+            "start": 2912
+          },
+          {
+            "end": 2942,
+            "path": "src/click/core.py",
+            "repo": "pallets/click",
+            "sha": "fd183b2ced1cb5857784fe7fb22f4982f671f098",
+            "start": 2941
+          }
+        ],
+        "coverage": 1.0,
+        "error": null,
+        "rating": "3dcaf27346f2137b",
+        "reasons": [],
+        "recall_at_5": 1.0,
+        "sequence": 60,
+        "status": "success",
+        "success": 1
+      },
+      "question": "Где в консольном подтверждении нормализуется ввод yes или no и что происходит при пустом вводе без значения по умолчанию?",
+      "repeat": 1,
+      "repo": "pallets/click",
+      "sha": "fd183b2ced1cb5857784fe7fb22f4982f671f098",
+      "variant": "B4"
+    },
+    {
+      "base": null,
+      "current": {
+        "broken": [],
+        "cited_facts": [
+          true,
+          true,
+          false
+        ],
+        "context": [
+          {
+            "end": 16,
+            "path": "src/requests/api.py",
+            "repo": "psf/requests",
+            "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741",
+            "start": 14
+          },
+          {
+            "end": 59,
+            "path": "src/requests/api.py",
+            "repo": "psf/requests",
+            "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741",
+            "start": 56
+          },
+          {
+            "end": 73,
+            "path": "src/requests/api.py",
+            "repo": "psf/requests",
+            "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741",
+            "start": 62
+          },
+          {
+            "end": 518,
+            "path": "src/requests/sessions.py",
+            "repo": "psf/requests",
+            "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741",
+            "start": 500
+          },
+          {
+            "end": 591,
+            "path": "src/requests/sessions.py",
+            "repo": "psf/requests",
+            "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741",
+            "start": 572
+          },
+          {
+            "end": 675,
+            "path": "src/requests/sessions.py",
+            "repo": "psf/requests",
+            "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741",
+            "start": 673
+          },
+          {
+            "end": 706,
+            "path": "src/requests/sessions.py",
+            "repo": "psf/requests",
+            "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741",
+            "start": 694
+          },
+          {
+            "end": 792,
+            "path": "src/requests/sessions.py",
+            "repo": "psf/requests",
+            "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741",
+            "start": 781
+          }
+        ],
+        "coverage": 1.0,
+        "error": null,
+        "rating": "329093c0e1388804",
+        "reasons": [
+          "omission"
+        ],
+        "recall_at_5": 0.6666666666666666,
+        "sequence": 38,
+        "status": "success",
+        "success": 0
+      },
+      "first_suspected_stage": "generation",
+      "id": "requests-03",
+      "issues": [
+        "lost_answer"
+      ],
+      "previous": {
+        "broken": [],
+        "cited_facts": [
+          true,
+          true,
+          true
+        ],
+        "context": [
+          {
+            "end": 16,
+            "path": "src/requests/api.py",
+            "repo": "psf/requests",
+            "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741",
+            "start": 14
+          },
+          {
+            "end": 59,
+            "path": "src/requests/api.py",
+            "repo": "psf/requests",
+            "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741",
+            "start": 56
+          },
+          {
+            "end": 73,
+            "path": "src/requests/api.py",
+            "repo": "psf/requests",
+            "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741",
+            "start": 62
+          },
+          {
+            "end": 518,
+            "path": "src/requests/sessions.py",
+            "repo": "psf/requests",
+            "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741",
+            "start": 500
+          },
+          {
+            "end": 591,
+            "path": "src/requests/sessions.py",
+            "repo": "psf/requests",
+            "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741",
+            "start": 572
+          },
+          {
+            "end": 675,
+            "path": "src/requests/sessions.py",
+            "repo": "psf/requests",
+            "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741",
+            "start": 673
+          },
+          {
+            "end": 706,
+            "path": "src/requests/sessions.py",
+            "repo": "psf/requests",
+            "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741",
+            "start": 694
+          },
+          {
+            "end": 792,
+            "path": "src/requests/sessions.py",
+            "repo": "psf/requests",
+            "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741",
+            "start": 781
+          }
+        ],
+        "coverage": 1.0,
+        "error": null,
+        "rating": "899a73db22b22984",
+        "reasons": [],
+        "recall_at_5": 0.6666666666666666,
+        "sequence": 38,
+        "status": "success",
+        "success": 1
+      },
+      "question": "Trace requests.get through the convenience API and the session up to the transport adapter.",
+      "repeat": 1,
+      "repo": "psf/requests",
+      "sha": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741",
+      "variant": "B4"
+    }
+  ]
+}
