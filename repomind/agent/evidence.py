@@ -233,7 +233,7 @@ class EvidenceBook:
 
 _LINK = re.compile(r"https?://|javascript:|data:text/|\]\(", re.I)
 _CALL = re.compile(
-    r"\b(?:calls?|invokes?|вызыва(?:ет|ют)|переда[её]т управление)\s+[\"'«\x60]*([\w.]+)", re.I
+    r"\b(?:calls|invokes|вызыва(?:ет|ют)|переда[её]т управление)\s+[\"'«\x60]*([\w.]+)", re.I
 )
 _ALWAYS = re.compile(r"\b(?:always|never|всегда|никогда)\b", re.I)
 

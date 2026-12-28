@@ -240,7 +240,12 @@ def claim(
             .where(
                 Job.kind.in_(kinds),
                 Job.waiting_for.is_(None),
-                or_(Job.status == "queued", and_(Job.status == "running", Job.lease_until < now())),
+                or_(
+                    Job.status == "queued",
+                    and_(
+                        Job.status == "running", or_(Job.lease_until < now(), Job.deadline <= now())
+                    ),
+                ),
             )
             .order_by(Job.created_at, Job.id)
             .limit(1)
@@ -287,6 +292,8 @@ class Task:
         self.last_stage = ""
 
     def check(self) -> None:
+        if self.remaining() <= 0:
+            raise timed_out()
         if self.stopped.is_set():
             raise LostLease
         with self.db.transaction() as session:
