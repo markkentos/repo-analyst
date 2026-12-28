@@ -5,6 +5,7 @@ from __future__ import annotations
 import threading
 import time
 from collections import OrderedDict, defaultdict
+from concurrent.futures import Future
 from dataclasses import asdict, fields
 from typing import Any
 
@@ -241,14 +242,17 @@ class CorpusCache:
         self.max_size = max_size
         self.ttl = ttl
         self.cache: OrderedDict[str, tuple[float, Corpus]] = OrderedDict()
+        self.pending: dict[str, tuple[str, Future[Corpus]]] = {}
         self.lock = threading.Lock()
 
     def evict(self, snapshot_id: str | None = None) -> None:
         with self.lock:
             if snapshot_id:
                 self.cache.pop(snapshot_id, None)
+                self.pending.pop(snapshot_id, None)
             else:
                 self.cache.clear()
+                self.pending.clear()
 
     def load(self, snapshot: Snapshot, repo: Repository) -> Corpus:
         # The caller always passes a newly authorized pair, even on a hot hit.
@@ -262,9 +266,29 @@ class CorpusCache:
             if cached and cached[1].repo.name == repo.name:
                 self.cache.move_to_end(snapshot.id)
                 return cached[1]
-        loaded = Corpus(self.db, self.store, snapshot, repo)
+            pending = self.pending.get(snapshot.id)
+            if pending is None or pending[0] != repo.name:
+                pending = None
+                entry = (repo.name, Future[Corpus]())
+                self.pending[snapshot.id] = entry
+        # A burst of readers shares one materialization. Other snapshots load independently.
+        if pending is not None:
+            return pending[1].result()
+        loading = entry[1]
+        try:
+            loaded = Corpus(self.db, self.store, snapshot, repo)
+        except BaseException as exc:
+            with self.lock:
+                if self.pending.get(snapshot.id) is entry:
+                    del self.pending[snapshot.id]
+            loading.set_exception(exc)
+            raise
         with self.lock:
-            self.cache[snapshot.id] = (time.monotonic(), loaded)
-            while len(self.cache) > self.max_size:
-                self.cache.popitem(last=False)
+            # Eviction or rename during a slow load must not restore stale cache entries.
+            if self.pending.get(snapshot.id) is entry:
+                del self.pending[snapshot.id]
+                self.cache[snapshot.id] = (time.monotonic(), loaded)
+                while len(self.cache) > self.max_size:
+                    self.cache.popitem(last=False)
+        loading.set_result(loaded)
         return loaded

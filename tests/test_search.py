@@ -1,7 +1,11 @@
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier, Event
+
 import pytest
 
+from repomind.errors import Problem
 from repomind.search.corpus import Corpus, CorpusCache
 from repomind.search.encoders import FeatureEncoder
 from repomind.search.graph import local_graph, related_tests, trace_paths, walk
@@ -139,3 +143,70 @@ def test_public_import_alias_follows_the_actual_reference(db):
     corpus = Corpus(db, storage(db.settings), snap, repo)
     assert [s.qualname for s in corpus.resolve("shop.quote")] == ["shop.cart.total"]
     assert not corpus.resolve("shop.total")
+
+
+@pytest.mark.parametrize("fail", [False, True])
+def test_concurrent_cold_read_shares_work_and_recovers_after_failure(corpus, monkeypatch, fail):
+    cache = CorpusCache(corpus.db, corpus.store)
+    started, resume = Event(), Event()
+    waiting = Barrier(5, timeout=10)
+    calls = []
+
+    def load(*_):
+        calls.append(True)
+        started.set()
+        assert resume.wait(10)
+        if fail:
+            raise RuntimeError("Interrupted")
+        return corpus
+
+    with monkeypatch.context() as m, ThreadPoolExecutor(max_workers=5) as pool:
+        m.setattr("repomind.search.corpus.Corpus", load)
+        first = pool.submit(cache.load, corpus.snapshot, corpus.repo)
+        assert started.wait(10)
+        future = cache.pending[corpus.id][1]
+        result = future.result
+
+        def wait_on_owner():
+            waiting.wait()
+            return result(timeout=10)
+
+        m.setattr(future, "result", wait_on_owner)
+        try:
+            rest = [pool.submit(cache.load, corpus.snapshot, corpus.repo) for _ in range(4)]
+            waiting.wait()
+            with pytest.raises(Problem, match="NOT_FOUND"):
+                cache.load(corpus.snapshot, Repository(id=corpus.repo.id, accessible=False))
+        finally:
+            resume.set()
+        for task in [first, *rest]:
+            if fail:
+                with pytest.raises(RuntimeError, match="Interrupted"):
+                    task.result(timeout=10)
+            else:
+                assert task.result(timeout=10) is corpus
+        assert len(calls) == 1 and not cache.pending
+    assert (cache.load(corpus.snapshot, corpus.repo) is corpus) is not fail
+
+
+def test_evict_while_loading_cannot_repopulate_the_cache(corpus, monkeypatch):
+    cache = CorpusCache(corpus.db, corpus.store)
+    started, resume = Event(), Event()
+
+    def load(*_):
+        started.set()
+        assert resume.wait(10)
+        return corpus
+
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        with monkeypatch.context() as m:
+            m.setattr("repomind.search.corpus.Corpus", load)
+            previous = pool.submit(cache.load, corpus.snapshot, corpus.repo)
+            assert started.wait(10)
+            cache.evict(corpus.id)
+        try:
+            current = cache.load(corpus.snapshot, corpus.repo)
+        finally:
+            resume.set()
+        assert previous.result(timeout=10) is corpus and current is not corpus
+    assert cache.load(corpus.snapshot, corpus.repo) is current
