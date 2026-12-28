@@ -24,6 +24,7 @@ class Claim(BaseModel):
     kind: Kind
     evidence_ids: list[str] = Field(max_length=16)
     group: str | None = Field(default=None, max_length=120)
+    origin: Literal["static"] | None = None
 
 
 class Draft(BaseModel):
@@ -314,7 +315,7 @@ def verify(
     claims = []
     used: dict[str, None] = {}
     for i, claim in enumerate(draft.claims):
-        if not _supported(claim, book):
+        if claim.origin or not _supported(claim, book):
             defects.append(f"claim-{i + 1}")
             continue
         ids = list(dict.fromkeys(claim.evidence_ids))

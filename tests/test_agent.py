@@ -260,7 +260,7 @@ def test_agent_can_fill_a_gap_without_changing_snapshot(engine):
             assert extra["sha"] == SHA
             return answer(fact("The code raises ValueError for empty input.", extra["id"]))
 
-    out = analyze(engine, "Where is subtotal?", generator=Assistant())
+    out = analyze(engine, "Explain subtotal and how empty input is handled", generator=Assistant())
     assert (out.answer["status"], out.usage["generations"]) == ("answered", 2)
     assert any(row["start_line"] == 8 for row in out.answer["evidence"])
 
@@ -361,6 +361,27 @@ def test_dispatch_requires_matching_guards_regardless_of_project_name(db):
     body = " ".join(c["text"] for c in first.answer["claims"])
     assert "MiniApp" in body and "Flask" not in body
     assert "OPTIONS" in body and "before_request" in body
+
+    class Incomplete:
+        def generate(self, payload, allowed, *, correction=None):
+            source = next(
+                b
+                for b in payload["sources"]
+                if any("def dispatch_request(" in line for line in b["lines"])
+            )
+            return answer(
+                fact("Метод dispatch_request присутствует в MiniApp.", next(iter(source["ranges"])))
+            )
+
+    limited = analyze(engine, q, generator=Incomplete())
+    assert any(
+        "before_request" in row["text"] and row.get("origin") == "static"
+        for row in limited.answer["claims"]
+    )
+    assert all(
+        set(row["evidence_ids"]) <= {ev["id"] for ev in limited.answer["evidence"]}
+        for row in limited.answer["claims"]
+    )
     assert first.answer["unresolved"][0]["reason"] == "dynamic_dispatch"
     edge = next(
         e for e in first.answer["graph"]["edges"] if e["expression"] == "self.dispatch_request"

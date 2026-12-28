@@ -252,6 +252,17 @@ def _payload(f: Findings, history: list[Data], prior_summary: str) -> Data:
         body["earlier_selections"] = prior_summary[:400]
     if f.selected:
         body["selected_symbol"] = f.c.node(f.selected).qualname
+    if f.intent.mode == "trace" and f.book.graph:
+        body["static_calls"] = [
+            [
+                f.c.node(edge["source"]).name,
+                edge["expression"],
+                [g["text"] for g in edge["guards"] if g.get("text")],
+                edge["resolution"],
+            ]
+            for edge in f.book.graph["edges"][:12]
+        ]
+        body["dynamic_targets"] = [row["expression"] for row in f.book.graph["unresolved"][:4]]
     if f.book.base:
         body["base"] = f.book.base.snapshot.sha
         body["comparison"] = f.extra.get("comparison")
@@ -295,6 +306,15 @@ def _generate(
             and not correction
             and len(tools.trail) < tools.maximum
             and tools.variant == "B4"
+            and not (
+                f.intent.mode == "trace" and f.book.graph and len(f.claims) >= 3 and not f.partial
+            )
+            and not (
+                f.intent.mode == "ask"
+                and f.selected
+                and not f.partial
+                and re.match(r"(?i)^(where|где)\b", f.intent.question)
+            )
         )
         allowed = tools.allowed if can_use else []
         payload = _payload(f, history, summary)
@@ -355,6 +375,46 @@ def _first(c: Corpus, search: Search) -> list[Data]:
         }
         for f in search.fragments
     ]
+
+
+def _guarded_steps(f: Findings, answer: Data) -> None:
+    """Keep actual branch conditions visible if synthesis skipped a guarded edge."""
+    graph = answer.get("graph")
+    if not graph or f.intent.mode != "trace" or f.intent.short or answer["status"] != "answered":
+        return
+    guarded = [
+        f.book.records[k] for edge in graph["edges"] if edge["guards"] for k in edge["evidence_ids"]
+    ]
+    if not guarded:
+        return
+
+    def covers(claim: Data, guard: Data) -> bool:
+        return any(
+            (row := f.book.records[eid])["snapshot_id"] == guard["snapshot_id"]
+            and row["path"] == guard["path"]
+            and row["start_line"] <= guard["start_line"]
+            and row["end_line"] >= guard["end_line"]
+            for eid in claim["evidence_ids"]
+        )
+
+    missing = [row for row in guarded if not any(covers(claim, row) for claim in answer["claims"])]
+    if not missing:
+        return
+    supplement, _ = verify(f.draft(), f.book, f.intent.ru)
+    added: list[Data] = []
+    used = {ev["id"] for ev in answer["evidence"]}
+    for item in supplement["claims"]:
+        if len(added) >= 4 or len(added) + len(answer["claims"]) >= 32:
+            break
+        if not any(covers(item, row) for row in missing):
+            continue
+        missing = [row for row in missing if not covers(item, row)]
+        added.append({**item, "origin": "static"})
+        for eid in item["evidence_ids"]:
+            if eid not in used:
+                used.add(eid)
+                answer["evidence"].append(f.book.public(eid))
+    answer["claims"] = added + answer["claims"]
 
 
 def analyze(
@@ -455,6 +515,8 @@ def analyze(
                 answer, _ = verify(f.draft(), book, intent.ru, notes=notes)
                 answer["generation"] = "limited"
             answer.setdefault("generation", "model")
+            if answer["generation"] == "model":
+                _guarded_steps(f, answer)
         else:
             if config.generator == "disabled" and use_generator:
                 raise provider_error()
