@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import re
 
+from repomind.agent.design import Proposal, allows_parameter, requested_parameter, suggest
 from repomind.agent.findings import Findings
 from repomind.agent.impact import read_tests
 from repomind.agent.observations import test_checks
@@ -52,6 +53,19 @@ def _edit_sites(f: Findings, node: Symbol) -> list[tuple[str, list[str]]]:
     return chosen
 
 
+def _edit_example(f: Findings, node: Symbol, change: Proposal) -> list[str]:
+    ids = []
+    for action in change.sites:
+        for start, end in action_ranges(action):
+            if end - start >= 120:
+                return []
+            key = f.book.add(f.c, node.path, start, end, purpose="integration")
+            if not key:
+                return []
+            ids.append(key)
+    return f.book.related_lines(ids)
+
+
 def plan(f: Findings, node: Symbol) -> None:
     c = f.c
     f.tools.invoke("neighbors", node_id=node.id, direction="in", depth=1, types=list(IMPACT))
@@ -59,15 +73,26 @@ def plan(f: Findings, node: Symbol) -> None:
     goal = f.intent.question.strip()
     definition = f.cite(node, end=node.start_line + 99)
     label = f"{node.qualname} ({node.path})"
-    callers = [
-        e
-        for e in c.incoming.get(node.id, ())
-        if e.type == "calls" and c.file(e.path).role == "implementation"
-    ]
+    callers = []
+    seen = set()
+    for edge in c.incoming.get(node.id, ()):
+        if (
+            edge.type != "calls"
+            or c.file(edge.path).role != "implementation"
+            or edge.source in seen
+        ):
+            continue
+        callers.append(edge)
+        seen.add(edge.source)
     contract = node.signature or node.qualname
     params = node.meta.get("parameters", ())
     names = [p["name"] for p in params if p["kind"] in {"positional_only", "positional"}]
-    sites_to_edit = _edit_sites(f, node)
+    requested = requested_parameter(goal)
+    design = suggest(f.intent, node, requested)
+    sites = _edit_example(f, node, design) if design else []
+    if not sites:
+        design = None
+    sites_to_edit = [] if design else _edit_sites(f, node)
     f.add(
         f.say(
             f"Начните с {label}. Текущий контракт — {contract}.",
@@ -76,21 +101,22 @@ def plan(f: Findings, node: Symbol) -> None:
         [definition],
         group=f.say("Точка расширения", "Integration point"),
     )
-    parameter = re.search(
-        r"(?:параметр\w*|parameter|argument|аргумент\w*)\s+[\x60'\"]?([a-zA-Z_]\w*)", goal, re.I
-    )
-    requested = (
-        parameter[1] if parameter and parameter[1] not in {"to", "in", "for", "on"} else None
-    )
-    optional = bool(
+    optional = allows_parameter(goal) and bool(
         re.search(
             r"параметр|аргумент|сигнатур|флаг|необязательн|опциональн|parameter|argument|signature|optional|\bflag\b",
             goal,
             re.I,
         )
     )
-    if optional:
-        name = f" {requested}" if requested else ""
+    if requested and any(p["name"] == requested for p in params):
+        f.limit(
+            f"Параметр {requested} уже есть в сигнатуре. Для нового поведения нужно отличимое имя или изменение действующего контракта.",
+            f"The signature already has {requested}. Use a distinct name or revise the existing contract explicitly.",
+        )
+        requested = None
+    if optional or design:
+        option = design.option if design else requested
+        name = f" {option}" if option else ""
         preserve = ", ".join(names)
         existing = f.say(
             f"Сохраните порядок позиционных аргументов {preserve}. " if names else "",
@@ -110,7 +136,22 @@ def plan(f: Findings, node: Symbol) -> None:
             f"Зафиксируйте текущее поведение {node.name} тестом. Реализуйте требование «{goal[:220]}» в {node.path} отдельной веткой. Проверьте прежний и новый сценарии на одинаковом входе.",
             f"Capture current {node.name} behavior in a test. Implement “{goal[:220]}” in a separate branch in {node.path}. Compare the old and new scenarios on the same input.",
         )
-    f.add(proposal, [definition], kind="proposal", group=f.say("1. Изменение", "1. Change"))
+    f.add(
+        proposal,
+        [definition],
+        kind="proposal",
+        group=f.say("1. Изменение", "1. Change"),
+        priority=4 if optional or design else 0,
+    )
+    if design:
+        f.hint(f"Proposed option {design.option} | {design.steps}", [definition, *sites])
+        f.add(
+            design.steps,
+            sites,
+            kind="proposal",
+            group=f.say("Участки кода", "Edit sites"),
+            priority=5,
+        )
     if sites_to_edit:
         detail = " · ".join(text for text, _ in sites_to_edit)
         f.add(
@@ -123,15 +164,16 @@ def plan(f: Findings, node: Symbol) -> None:
             group=f.say("Участки кода", "Edit sites"),
         )
     if callers:
-        sites = ", ".join(f"{e.path} · {c.node(e.source).name}" for e in callers[:3])
+        users = ", ".join(f"{e.path} · {c.node(e.source).name}" for e in callers[:3])
         f.add(
             f.say(
-                f"Проверьте вызывающий код — {sites}. Передавайте новые данные только в нужных сценариях. Убедитесь, что существующие вызовы сохраняют результат.",
-                f"Review callers in {sites}. Pass new data only where needed. Confirm that existing calls keep their results.",
+                f"Проверьте вызывающий код — {users}. Передавайте новые данные только в нужных сценариях. Убедитесь, что существующие вызовы сохраняют результат.",
+                f"Review callers in {users}. Pass new data only where needed. Confirm that existing calls keep their results.",
             ),
             [f.site(e) for e in callers[:3]],
             kind="proposal",
             group=f.say("2. Интеграция", "2. Integration"),
+            priority=3,
         )
     else:
         f.add(
@@ -142,6 +184,7 @@ def plan(f: Findings, node: Symbol) -> None:
             [definition],
             kind="proposal",
             group=f.say("2. Совместимость", "2. Compatibility"),
+            priority=1,
         )
     if tests:
         selected = tests[0]
@@ -149,8 +192,13 @@ def plan(f: Findings, node: Symbol) -> None:
         where = f"{selected['path']} ({selected['label']})"
         checks = test_checks(c, selected)
         if checks:
-            f.hint(f"Existing test {selected['label']} | " + " · ".join(checks), [anchor])
-            sample = " · ".join(checks[:2])
+            sample = " · ".join(checks)
+            if not design:
+                f.hint(f"Existing test {selected['label']} | " + sample, [anchor])
+            else:
+                sample = next(
+                    (check for check in reversed(checks) if check.startswith("assert ")), checks[0]
+                )
             f.add(
                 f.say(
                     f"В {where} сохраните проверку исходного поведения. Пример из теста — {sample}.",
@@ -165,23 +213,43 @@ def plan(f: Findings, node: Symbol) -> None:
         where = f"tests/test_{node.path.rsplit('/', 1)[-1].split('.')[0]}_change.py"
         where += f.say(" (предлагаемый новый файл)", " (proposed new file)")
         anchor = None
-    f.add(
-        f.say(
+    if design:
+        verification = (
+            f.say(f"В {where} добавьте отдельную проверку. ", f"Add a distinct case in {where}. ")
+            + design.verify
+        )
+        f.hint("Proposed test | " + verification, [anchor] if anchor else sites)
+    else:
+        verification = f.say(
             f"В {where} добавьте три проверки — прежнее поведение, новый вариант и некорректный ввод. Новый тест должен выявлять отсутствие доработки на исходной версии и проходить после неё.",
             f"In {where}, cover legacy behavior, the new case and invalid input. Verify that the new case fails before implementation and passes afterward.",
-        ),
-        [definition, anchor],
+        )
+    f.add(
+        verification,
+        [anchor] if anchor and design else [definition, anchor],
         kind="proposal",
         group=f.say("3. Проверка", "3. Verification"),
+        priority=6 if design else 0,
     )
+    risk = f.say(
+        "Предполагается обратная совместимость. Если менять поведение по умолчанию, сначала объявите переходный период для внешних пользователей.",
+        "This assumes backward compatibility. A change to the default requires a migration period for external callers.",
+    )
+    if design:
+        risk = (
+            design.risk
+            + " "
+            + f.say(
+                "План предполагает сохранение старого поведения по умолчанию.",
+                "The design assumes backward-compatible defaults.",
+            )
+        )
     f.add(
-        f.say(
-            "Предполагается обратная совместимость. Если менять поведение по умолчанию, сначала объявите переходный период для внешних пользователей.",
-            "This assumes backward compatibility. A change to the default requires a migration period for external callers.",
-        ),
-        [definition],
+        risk,
+        sites or [definition],
         kind="proposal",
         group=f.say("Риски и допущения", "Risks and assumptions"),
+        priority=3,
     )
     f.extra["goal"] = goal
     f.limit(

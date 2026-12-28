@@ -41,6 +41,13 @@ def _discussed(f: Findings, item: Data, claims: list[Data]) -> bool:
         r"\b(?:first|перв\w+)\b", text, re.I
     ):
         return False
+    if item["kind"] == "proposal":
+        if re.search(r"keyword-only|только по имени", item["text"], re.I) and not re.search(
+            r"keyword.only|\*,|только по имени|именованн\w* (?:параметр|аргумент)", text, re.I
+        ):
+            return False
+        if re.search("план предполагает|design assumes", item["text"], re.I):
+            return False
     names = set(_CODE.findall(item["text"])) | set(_RECEIVER.findall(item["text"]))
     names -= {"None", "True", "False", "self", "cls"}
     return all(re.search(rf"(?<!\w){re.escape(name)}(?!\w)", text) for name in names)
@@ -79,7 +86,8 @@ def supplement(f: Findings, answer: Data) -> None:
         if matched:
             guarded = [key for key in guarded if key not in matched]
         candidates.append((-weight, index, item))
-    chosen = sorted(candidates)[: max(0, min(4, 32 - len(answer["claims"])))]
+    limit = 5 if f.intent.mode == "plan" else 4
+    chosen = sorted(candidates)[: max(0, min(limit, 32 - len(answer["claims"])))]
     used = {ev["id"] for ev in answer["evidence"]}
     for _, _, item in sorted(chosen, key=lambda row: row[1]):
         answer["claims"].append({**item, "origin": "static"})
