@@ -3,14 +3,48 @@
 from __future__ import annotations
 
 import asyncio
+import json
+import logging
 import time
+from collections.abc import Iterator
+from contextlib import contextmanager
 from typing import Literal
 
 from evaluation.load.client import Fault, decode, operation, session, timed
 from evaluation.load.metrics import Data, Journal
 from evaluation.load.stand import fresh, serve
 from repomind.config import Example
+from repomind.ingest.github import log as github_log
 from repomind.runtime import Runtime
+from repomind.telemetry import SafeFormatter
+
+
+class _Attempts(logging.Handler):
+    def __init__(self) -> None:
+        super().__init__()
+        self.setFormatter(SafeFormatter())
+        self.rows: list[Data] = []
+
+    def emit(self, record: logging.LogRecord) -> None:
+        if record.msg == "github.read":
+            data = json.loads(self.format(record))
+            fields = ("stage", "attempt", "http_status", "duration_ms", "retry_after", "code")
+            self.rows.append({key: data[key] for key in fields if key in data})
+
+
+@contextmanager
+def attempts() -> Iterator[list[Data]]:
+    """Observe this single-tenant stand, including attempts that fail before headers arrive."""
+    level = github_log.level
+    handler = _Attempts()
+    github_log.addHandler(handler)
+    github_log.setLevel(logging.INFO)
+    try:
+        yield handler.rows
+    finally:
+        github_log.setLevel(level)
+        github_log.removeHandler(handler)
+        handler.close()
 
 
 async def sample(runtime: Runtime, example: Example, index: int) -> Data:
@@ -18,7 +52,7 @@ async def sample(runtime: Runtime, example: Example, index: int) -> Data:
     body = {"url": "https://github.com/" + example.repo, "ref": example.sha, "scope": "src"}
     if not runtime.encoder:
         raise ValueError("Required encoder was not loaded")
-    with serve(runtime) as url:
+    with attempts() as transfers, serve(runtime) as url:
         async with (
             session(url, runtime.settings.origin, "disabled") as (client, _),
             timed(row) as start,
@@ -50,6 +84,8 @@ async def sample(runtime: Runtime, example: Example, index: int) -> Data:
                 raise Fault("INCOMPLETE_COLD_BUILD")
             if row["files"] > 300 or row["tokens"] > 100_000:
                 raise Fault("OUT_OF_PROFILE")
+    row["transfers"] = transfers
+    row["transfer_ms"] = round(sum(item["duration_ms"] for item in transfers), 3)
     return row
 
 

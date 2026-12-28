@@ -169,6 +169,13 @@ async def operation(client: httpx.AsyncClient, row: Data, body: Data, start: flo
             row["answer_status"] = obj["answer"]["status"]
             row["generation"] = obj["answer"]["generation"]
     if obj["status"] not in {"completed", "succeeded"}:
+        error = obj.get("error") or {}
+        stage = str(error.get("stage", ""))
+        if re.fullmatch(r"[a-z_]{1,32}", stage):
+            row["failed_stage"] = stage
+        delay = error.get("retry_after")
+        if isinstance(delay, int) and delay > 0:
+            row["retry_after"] = delay
         raise Fault(code(obj))
     if row["terminal"] != "result" or (not cold and not obj.get("answer")):
         raise Fault("MISSING_RESULT")

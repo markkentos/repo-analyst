@@ -39,6 +39,7 @@ _FIELDS = (
 _NUMERIC = (
     "attempt",
     "http_status",
+    "retry_after",
     "duration_ms",
     "snapshots",
     "sessions",
@@ -68,6 +69,11 @@ class SafeFormatter(logging.Formatter):
             value = getattr(record, name, None)
             if isinstance(value, str) and _LABEL.fullmatch(value):
                 data[name] = value
+        if event == "github.read":
+            for name, fmt in (("sha", r"[a-f0-9]{40}"), ("api_version", r"\d{4}-\d{2}-\d{2}")):
+                value = getattr(record, name, None)
+                if isinstance(value, str) and re.fullmatch(fmt, value):
+                    data[name] = value
         if _request.get() and not data.get("request_id"):
             data["request_id"] = _request.get()
         data.update(clean({k: getattr(record, k, None) for k in _NUMERIC}))

@@ -155,6 +155,11 @@ def test_redaction_including_invalid_config():
         "code": "SOME_ERROR",
         "claims": 2,
     }
+    record.msg = "github.read"
+    record.sha = "not-a-commit"
+    record.api_version = "untrusted"
+    scrubbed = json.loads(telemetry.SafeFormatter().format(record))
+    assert "sha" not in scrubbed and "api_version" not in scrubbed
     for overrides in [
         {"metrics_token": "short"},
         {"otlp_endpoint": "http://cloud.invalid"},

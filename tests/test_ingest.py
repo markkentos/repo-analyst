@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import gzip
+import json
 import socket
 from pathlib import Path
 
@@ -8,11 +9,13 @@ import httpx
 import pytest
 from pydantic import SecretStr
 
-from repomind.config import EXAMPLES, Limits, Settings
+from evaluation.load.cold import attempts
+from repomind.config import EXAMPLES, GITHUB_API_VERSION, Limits, Settings
 from repomind.errors import Problem
 from repomind.ingest.content import archive_entries, filter_entries, lines
 from repomind.ingest.github import GitHub, Project, Revision, public_address
 from repomind.ingest.paths import normalize_ref, normalize_scope, repository_name, source_url
+from repomind.telemetry import SafeFormatter
 from tests.fakes import SHA, archive
 
 
@@ -160,7 +163,7 @@ def client(handler, **kwargs):
     )
 
 
-def test_tag_peeling_pinned_download_and_auth_boundaries():
+def test_tag_peeling_pinned_download_and_auth_boundaries(caplog):
     def handle(req):
         path = req.url.path
         if req.url.host == "codeload.github.com":
@@ -185,8 +188,41 @@ def test_tag_peeling_pinned_download_and_auth_boundaries():
 
     gh = client(handle)
     rev = gh.resolve("https://github.com/a/b", "v1")
-    entries, complete = gh.acquire(rev, "src")
+    with attempts() as transfers:
+        entries, complete = gh.acquire(rev, "src")
     assert complete and [entry.path for entry in entries] == ["src/main.py"]
+    assert [r["stage"] for r in transfers] == ["api", "archive"]
+    assert [r["http_status"] for r in transfers] == [302, 200]
+    audit = [
+        json.loads(SafeFormatter().format(record))
+        for record in caplog.records
+        if record.msg == "github.read"
+    ]
+    assert audit[-1]["sha"] == SHA and audit[-1]["api_version"] == GITHUB_API_VERSION
+    assert "fake" not in str(audit) and SHA not in str(transfers)
+
+
+def test_diagnostics_distinguish_dns_connection_and_incomplete_body(caplog):
+    class Incomplete(httpx.SyncByteStream):
+        def __iter__(self):
+            yield b"private text"
+            raise httpx.ReadTimeout("private text")
+
+    responses = iter((socket.gaierror("private text"), httpx.ConnectTimeout("private text"), None))
+
+    def handle(req):
+        if exc := next(responses):
+            raise exc
+        return httpx.Response(200, stream=Incomplete())
+
+    gh = client(handle, pause=lambda seconds: None)
+    with attempts() as transfers, pytest.raises(Problem, match="GITHUB_UNAVAILABLE"):
+        gh.project("owner/hidden")
+    assert [r["attempt"] for r in transfers] == [1, 2, 3]
+    assert [r["code"] for r in transfers] == ["DNS_FAILURE", "CONNECT_TIMEOUT", "READ_TIMEOUT"]
+    assert "http_status" not in transfers[0] and transfers[-1]["http_status"] == 200
+    assert all(r["duration_ms"] >= 0 for r in transfers)
+    assert all(word not in str(transfers) + caplog.text for word in ("private", "owner", "hidden"))
 
 
 def test_resolution_errors_and_ambiguity():

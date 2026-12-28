@@ -93,6 +93,20 @@ def public_address(host: str) -> str:
     return str(min(addresses, key=lambda addr: addr.version))
 
 
+def transport_code(exc: Exception) -> str:
+    if isinstance(exc, socket.gaierror):
+        return "DNS_FAILURE"
+    if isinstance(exc, httpx.ConnectTimeout):
+        return "CONNECT_TIMEOUT"
+    if isinstance(exc, httpx.ReadTimeout):
+        return "READ_TIMEOUT"
+    if isinstance(exc, httpx.TimeoutException | TimeoutError):
+        return "NETWORK_TIMEOUT"
+    if isinstance(exc, httpx.ConnectError):
+        return "CONNECT_FAILURE"
+    return "NETWORK_FAILURE"
+
+
 class GitHub:
     def __init__(
         self,
@@ -144,7 +158,10 @@ class GitHub:
             left = self.deadline - time.monotonic()
             if left <= 0:
                 raise timed_out()
+            started = time.monotonic()
+            status = None
             retry_after = None
+            code = ""
             try:
                 # The production transport cannot follow redirects or honour environment proxies.
                 target = httpx.URL(url)
@@ -162,15 +179,6 @@ class GitHub:
                     ) as response,
                 ):
                     status = response.status_code
-                    log.info(
-                        "github.read",
-                        extra={
-                            "attempt": attempt,
-                            "sha": sha,
-                            "api_version": GITHUB_API_VERSION,
-                            "http_status": status,
-                        },
-                    )
                     if status not in {408, 429, 500, 502, 503, 504} and status != 403:
                         data = bytearray()
                         if status == 200:
@@ -190,8 +198,26 @@ class GitHub:
                     retry_after = _retry_delay(response.headers)
                     if status in {403, 429} and retry_after is None:
                         retry_after = 60
-            except (httpx.TransportError, OSError):
-                pass
+            except (httpx.TransportError, OSError) as exc:
+                code = transport_code(exc)
+            except Problem as exc:
+                code = exc.code
+                raise
+            finally:
+                # Record the whole transfer, including DNS and a failed body read after headers.
+                log.info(
+                    "github.read",
+                    extra={
+                        "attempt": attempt,
+                        "stage": "api" if host == "api.github.com" else "archive",
+                        "sha": sha,
+                        "api_version": GITHUB_API_VERSION,
+                        "http_status": status,
+                        "code": code,
+                        "retry_after": retry_after,
+                        "duration_ms": round((time.monotonic() - started) * 1000, 3),
+                    },
+                )
             delay = retry_after or (0.25 * 2 ** (attempt - 1) + random.uniform(0, 0.15))
             if attempt == 3 or time.monotonic() + delay >= self.deadline or delay > 15:
                 raise github_error(retry_after)
