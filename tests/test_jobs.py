@@ -2,17 +2,19 @@ from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
+from threading import Event as Signal
 
 import pytest
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 from repomind.errors import Problem
 from repomind.ingest.content import Entry
 from repomind.ingest.github import Project, Revision
 from repomind.ingest.service import build_import, resolve_import
 from repomind.jobs import LostLease, Task, cancel, claim, enqueue, finish, owned
+from repomind.search.encoders import FeatureEncoder
 from repomind.store.blobs import storage
-from repomind.store.schema import Access, Event, Guest, Job, Snapshot, now, uid
+from repomind.store.schema import Access, Event, Guest, Job, Snapshot, SourceFile, now, uid
 from tests.fakes import SHA
 
 
@@ -155,3 +157,53 @@ def test_last_subscriber_cancelled_no_build(db):
     assert claim(db) is None
     with db.transaction() as session:
         assert session.get(Snapshot, waiting.snapshot_id).status == "failed"
+
+
+def test_lease_takeover_during_embedding_has_one_commit_point(db):
+    source = Source()
+    request = queue(db)
+    resolve_import(Task(db, claim(db)), source)
+    stale = claim(db, ("build",))
+    entering, resume = Signal(), Signal()
+
+    class Paused(FeatureEncoder):
+        def encode(self, *args, **kwargs):
+            entering.set()
+            if not resume.wait(40):
+                raise TimeoutError
+            return super().encode(*args, **kwargs)
+
+    store = storage(db.settings)
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        # Stop progress and heartbeats while the old worker is outside the database.
+        original = pool.submit(build_import, Task(db, stale), source, store, Paused())
+        try:
+            assert entering.wait(20)
+            with db.transaction() as session:
+                assert session.get(Job, stale.id).stage == "embed"
+                assert session.get(Snapshot, stale.snapshot_id).status == "building"
+                assert session.scalar(select(func.count()).select_from(SourceFile)) == 0
+                assert session.scalar(select(Access)) is None
+            expire(db, stale)
+            current = claim(db, ("build",))
+            assert current.id == stale.id and current.generation == 2
+            build_import(Task(db, current), source, store)
+        finally:
+            resume.set()
+        with pytest.raises(LostLease):
+            original.result(timeout=10)
+    assert source.received == [SHA, SHA]
+    with db.transaction() as session:
+        assert session.get(Job, request.id).result_id == stale.snapshot_id
+        assert session.get(Snapshot, stale.snapshot_id).status == "ready"
+        assert session.scalar(select(func.count()).select_from(SourceFile)) == 1
+        assert session.scalar(select(func.count()).select_from(Access)) == 1
+        for job in (request.id, stale.id):
+            terminal = list(
+                session.scalars(
+                    select(Event.type).where(
+                        Event.job_id == job, Event.type.in_(("result", "failed", "cancelled"))
+                    )
+                )
+            )
+            assert terminal == ["result"]

@@ -201,3 +201,48 @@ def test_session_removal_cancels_pending(site, db):
         assert not site.worker.step()
         with db.transaction() as session:
             assert session.get(Job, queued["run_id"]).status == "cancelled"
+
+
+def test_disabled_generation_returns_search_materials_and_no_generated_answer(site, db):
+    db.settings.generator = "disabled"
+    with site.client() as client:
+        info = start(client, site)
+        assert site.worker.step()
+        run = RUNS + "/" + info["run_id"]
+        record = client.get(run).json()
+        assert record["status"] == "failed" and record["answer"] is None
+        assert record["error"]["code"] == "PROVIDER_UNAVAILABLE"
+        materials = record["error"]["details"]["materials"]
+        assert 1 <= len(materials) <= 5
+        assert "total" in json.dumps(materials)
+        assert events(client.get(run + "/events").text)[-1][1] == "failed"
+        source = client.get(site.url + "/search", params={"q": "total"})
+        assert source.status_code == 200 and source.json()["items"]
+
+
+def test_two_concurrent_readers_cannot_mix_dialogs_or_evidence(site):
+    with site.client() as first, site.client() as second, ThreadPoolExecutor(max_workers=2) as pool:
+        questions = ("Где определяется tax?", "Where is checkout defined?")
+        clients = (first, second)
+        pending = [
+            pool.submit(start, client, site, question)
+            for client, question in zip(clients, questions, strict=True)
+        ]
+        info = [future.result() for future in pending]
+        assert (
+            info[0]["run_id"] != info[1]["run_id"]
+            and info[0]["conversation_id"] != info[1]["conversation_id"]
+        )
+        jobs = [pool.submit(site.worker.step) for _ in range(2)]
+        assert all(job.result() for job in jobs)
+        evidence = []
+        for i, client in enumerate(clients):
+            run = RUNS + "/" + info[i]["run_id"]
+            view = client.get(run).json()
+            assert view["status"] == "completed" and view["question"] == questions[i]
+            assert view["snapshot_id"] == site.snap
+            assert clients[1 - i].get(run).status_code == 404
+            history = client.get(HISTORY).json()["items"]
+            assert len(history) == 1 and history[0]["last_run_id"] == info[i]["run_id"]
+            evidence.append({e["id"] for e in view["answer"]["evidence"]})
+        assert all(evidence) and evidence[0].isdisjoint(evidence[1])
