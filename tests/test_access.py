@@ -56,8 +56,10 @@ def test_sessions_and_public_revocation(db):
     with db.transaction(write=True) as session:
         session.get(Repository, snapshot.repo_id).checked_at = now() - timedelta(minutes=16)
     github.status = "offline"
-    with pytest.raises(Problem, match="GITHUB_UNAVAILABLE"):
+    with pytest.raises(Problem, match="GITHUB_UNAVAILABLE") as refused:
         gate.open(a.id, snapshot.id)
+    assert refused.value.details == {"access": "unverified"}
+    assert refused.value.retry_after == 45
     github.status = "gone"
     with pytest.raises(Problem, match="NOT_FOUND"):
         gate.open(a.id, snapshot.id)

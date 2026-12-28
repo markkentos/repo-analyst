@@ -24,6 +24,15 @@ import type { Session, S, Snapshot, Job } from "./types"
 import { Start, ImportStatus } from "./Start"
 
 const Workspace = lazy(() => import("./Workspace"))
+// The session cookie is shared by tabs. Only publish invalidations, never guest content or tokens.
+const removals =
+  typeof BroadcastChannel === "function" ? new BroadcastChannel("repomind:deleted") : null
+type Removal = {
+  until: string
+  kind: "conversation" | "snapshot" | "session"
+  id?: string
+}
+
 function Brand({ go }: { go?: Go }) {
   const body = (
     <>
@@ -49,6 +58,7 @@ function GuestMenu({ close, revoke }: { close: () => void; revoke: () => void })
     setBusy(true)
     try {
       await mutate(session, "/session", "DELETE")
+      removals?.postMessage({ until: session.expires_at, kind: "session" } satisfies Removal)
       revoke()
     } catch (error) {
       setError(error)
@@ -132,6 +142,7 @@ function HistoryMenu({ place, close, go }: { place: Place; close: () => void; go
   async function remove(id: string, kind: "conversation" | "snapshot") {
     try {
       await mutate(session, `/${kind}s/${id}`, "DELETE")
+      removals?.postMessage({ until: session.expires_at, kind, id } satisfies Removal)
       announce(kind === "conversation" ? "Диалог удалён" : "Снимок удалён из сессии")
       confirm(undefined)
       if (kind === "conversation" && place.conversation === id) {
@@ -273,20 +284,31 @@ function Site({ revoke }: { revoke: () => void }) {
   useEffect(() => () => clearTimeout(timer.current), [])
   const cache = useQueryClient()
   useEffect(() => {
+    function removed({ data }: MessageEvent<Removal>) {
+      if (data?.until !== session.expires_at) return
+      if (data.kind === "session") {
+        window.dispatchEvent(new Event("repomind:expired"))
+        return
+      }
+      set(undefined)
+      cache.removeQueries({ predicate: (q) => q.queryKey[1] !== "/session" })
+      if (data.kind === "snapshot" && data.id === place.snapshot) go({}, true)
+      else if (data.kind === "conversation" && data.id === place.conversation)
+        go({ snapshot: place.snapshot }, true)
+      // The removed snapshot may also be the base of a comparison.
+      else if (data.kind === "snapshot") refresh((i) => i + 1)
+      announce("История изменена в другой вкладке")
+    }
+    removals?.addEventListener("message", removed)
+    return () => removals?.removeEventListener("message", removed)
+  }, [session.expires_at, cache, go, place, announce])
+  useEffect(() => {
     function restricted(event: Event) {
       const detail = (event as CustomEvent<S["ProblemDetail"]>).detail
-      if (
-        detail &&
-        [
-          "INDEX_INTEGRITY_ERROR",
-          "REPOSITORY_UNAVAILABLE",
-          "VISIBILITY_UNAVAILABLE",
-          "SNAPSHOT_REVOKED",
-        ].includes(detail.code)
-      ) {
-        block(detail)
-        cache.removeQueries({ predicate: (q) => q.queryKey[1] !== "/session" })
-      }
+      if (!detail) return
+      set(undefined)
+      block(detail)
+      cache.removeQueries({ predicate: (q) => q.queryKey[1] !== "/session" })
     }
     window.addEventListener("repomind:restricted", restricted)
     return () => window.removeEventListener("repomind:restricted", restricted)
@@ -398,7 +420,7 @@ function SessionShell({ end }: { end: (reason: string) => void }) {
   const session = query.data
   useEffect(() => {
     function expired() {
-      end("Срок гостевой сессии истёк. Прежние диалоги больше недоступны.")
+      end("Доступ к гостевой сессии закрыт. Прежние диалоги больше недоступны.")
     }
     window.addEventListener("repomind:expired", expired)
     const timeout = session

@@ -40,11 +40,21 @@ async function verified(path: string, init?: RequestInit) {
   if (response.ok) return response
   const body: S["ErrorEnvelope"] | null = await response.json().catch(() => null)
   if (response.status === 401) window.dispatchEvent(new Event("repomind:expired"))
+  const reason = body?.error
+  const protectedObject =
+    /^\/api\/v1\/(?:snapshots\/|conversations\/|jobs\/|(?:runs|test-runs)(?:\/|$))/.test(path)
   if (
-    (response.status === 404 || response.status === 403 || response.status === 503) &&
-    (path.includes("/snapshots/") || body?.error?.code === "INDEX_INTEGRITY_ERROR")
+    reason &&
+    (reason.code === "INDEX_INTEGRITY_ERROR" ||
+      (protectedObject && reason.details?.access === "unverified") ||
+      (protectedObject &&
+        ["NOT_FOUND", "REPOSITORY_UNAVAILABLE", "SNAPSHOT_REVOKED"].includes(reason.code)))
   ) {
-    window.dispatchEvent(new CustomEvent("repomind:restricted", { detail: body?.error }))
+    const detail =
+      reason.code === "NOT_FOUND"
+        ? { ...reason, message: "Материалы больше недоступны этой сессии." }
+        : reason
+    window.dispatchEvent(new CustomEvent("repomind:restricted", { detail }))
   }
   throw new ApiError(
     body?.error || {

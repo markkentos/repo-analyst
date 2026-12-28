@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 
 from repomind.config import Settings
 from repomind.errors import Problem, not_found
-from repomind.ingest.github import GitHub, github_error, unavailable
+from repomind.ingest.github import GitHub, unavailable
 from repomind.jobs import ACTIVE, cancel
 from repomind.store.db import Database
 from repomind.store.index import PUBLISHED
@@ -201,6 +201,16 @@ def authorized(
     return snapshot, repo
 
 
+def visibility_error(delay: int | None = None) -> Problem:
+    return Problem(
+        "GITHUB_UNAVAILABLE",
+        "Не удалось подтвердить публичность проекта. Просмотр приостановлен.",
+        503,
+        retry_after=delay,
+        details={"access": "unverified"},
+    )
+
+
 class AccessGate:
     def __init__(self, db: Database, github: Callable[[], GitHub] | None = None):
         self.db = db
@@ -216,7 +226,7 @@ class AccessGate:
                 with self.db.transaction(write=True) as session:
                     deny_repository(session, repo.id)
                 raise not_found() from None
-            raise github_error(exc.retry_after) from None
+            raise visibility_error(exc.retry_after) from None
         with self.db.transaction(write=True) as session:
             stored = session.get(Repository, repo.id, with_for_update=True)
             if not stored or not stored.accessible:
@@ -246,7 +256,7 @@ class AccessGate:
             guest(session, owner, lock=True)
             snap, repo = authorized(session, owner, snapshot_id, lock=True)
             if repo.checked_at <= now() - PUBLIC_TTL:
-                raise github_error()
+                raise visibility_error()
             snap.last_used_at = now()
             grant = session.get(Access, (owner, snapshot_id))
             if not grant:

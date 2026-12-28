@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState, useRef, useEffect, useLayoutEffect } from "react"
 import type { ReactNode, KeyboardEvent } from "react"
-import { useQueryClient } from "@tanstack/react-query"
+import { useQuery, useQueryClient } from "@tanstack/react-query"
 import {
   BookOpen,
   ChevronDown,
@@ -16,7 +16,7 @@ import {
 } from "lucide-react"
 import type { Go, Place } from "./navigation"
 import { useList, useRead, useProgress } from "./hooks"
-import { snapshotPath } from "./api"
+import { get, snapshotPath } from "./api"
 import { Boundary, Spinner, Notice, Button, Sha, Modal, useAnnounce, useSession } from "./ui"
 import { running, scopeText, short, statuses } from "./types"
 import type { Detail, Example, Snapshot, Tab, SourceLink, S, Run } from "./types"
@@ -34,12 +34,24 @@ const Checks = lazy(() => import("./Checks"))
 type Props = { go: Go; place: Place; id: string; brand: ReactNode; actions: ReactNode }
 
 export default function Workspace(props: Props) {
-  const detail = useRead<Detail>(snapshotPath(props.id))
+  const path = snapshotPath(props.id)
+  // The server may have last verified this public repository before the tab opened.
+  // When the time is up, require a fresh grant even after a long background suspension.
+  const detail = useQuery({
+    queryKey: ["get", path],
+    queryFn: ({ signal }) => get<Detail>(path, undefined, signal),
+    refetchInterval: ({ state }) =>
+      state.data && !state.error
+        ? Math.max(1000, (state.data.access_ttl_seconds ?? 900) * 1000)
+        : false,
+    refetchOnWindowFocus: ({ state }) =>
+      Date.now() >= state.dataUpdatedAt + (state.data?.access_ttl_seconds ?? 900) * 1000,
+  })
   const { brand, actions, go } = props
   const examples = useList<Example>("/examples")
   const versions = useList<Snapshot>("/snapshots")
   const example = examples.data?.find((s) => s.snapshot_id === props.id)
-  if (!detail.data || examples.isPending || versions.isPending)
+  if (!detail.data || detail.error || examples.isPending || versions.isPending)
     return (
       <>
         <header className="site-bar">

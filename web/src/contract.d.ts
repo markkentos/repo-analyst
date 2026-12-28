@@ -1776,6 +1776,8 @@ export interface components {
     }
     /** SnapshotDetail */
     SnapshotDetail: {
+      /** Access Ttl Seconds */
+      access_ttl_seconds?: number | null
       /** Admitted */
       admitted: number
       /** Channels */

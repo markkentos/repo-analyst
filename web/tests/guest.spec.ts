@@ -284,6 +284,52 @@ test("a broken stream sends the cursor and switches to polling on a gap", async 
   await expect(page.locator(".chat-top")).toContainText("19 из 20")
 })
 
+test("revoked access unmounts answers and the editor on renewal", async ({ page }) => {
+  let deny = false
+  await page.route(/\/api\/v1\/snapshots\/[\w-]+$/, async (route) => {
+    if (deny) {
+      await route.fulfill({
+        status: 404,
+        json: {
+          error: {
+            code: "NOT_FOUND",
+            message: "Объект не найден.",
+            retryable: false,
+            request_id: "revoked",
+          },
+        },
+      })
+      return
+    }
+    const response = await route.fetch()
+    await route.fulfill({ response, json: { ...(await response.json()), access_ttl_seconds: 1 } })
+  })
+  await open(page)
+  await ask(page)
+  await page.locator(".claim .citation").first().click()
+  await expect(page.locator(".cm-cited").first()).toBeVisible()
+  deny = true
+  await expect(page.getByRole("alert")).toContainText("Материалы больше недоступны")
+  await expect(page.locator(".cm-editor, .answer, .exchange")).toHaveCount(0)
+  await btn(page, "К проектам").click()
+  await expect(page.locator("button.example")).toHaveCount(3)
+})
+
+test("a guest signing out clears other open tabs", async ({ page, context }) => {
+  await open(page)
+  await ask(page)
+  const second = await context.newPage()
+  await second.goto("/")
+  await second.getByRole("button", { name: /Гостевая сессия до/ }).click()
+  await btn(second, "Завершить и удалить сессию").click()
+  await btn(second, "Удалить сессию").click()
+  for (const tab of [second, page]) {
+    await expect(tab.getByRole("heading", { name: "Сессия завершена" })).toBeVisible()
+    await expect(tab.locator(".answer, .exchange")).toHaveCount(0)
+  }
+  await second.close()
+})
+
 test("keyboard submission, cancellation and corrected retry", async ({ page }) => {
   await open(page)
   await field(page).press("Enter")

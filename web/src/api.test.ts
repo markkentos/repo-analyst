@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, afterEach } from "vitest"
-import { parseEvent, readEvents, validRepo, url, all } from "./api"
+import { parseEvent, readEvents, validRepo, url, all, get } from "./api"
 
 describe("public repositories", () => {
   it("accepts only a repository identifier", () => {
@@ -24,6 +24,42 @@ describe("public repositories", () => {
 })
 
 afterEach(() => vi.unstubAllGlobals())
+describe("access changes", () => {
+  it.each([
+    ["/snapshots/s/source", 409, "INDEX_INTEGRITY_ERROR", null, true],
+    ["/snapshots/s", 404, "NOT_FOUND", null, true],
+    ["/runs/r/export", 404, "NOT_FOUND", null, true],
+    ["/conversations/c/runs", 503, "GITHUB_UNAVAILABLE", { access: "unverified" }, true],
+    ["/snapshots/s/history", 503, "GITHUB_UNAVAILABLE", null, false],
+    ["/snapshots/s/source", 422, "INVALID_LINE_RANGE", null, false],
+    ["/test-runs", 403, "PROFILE_NOT_ALLOWED", null, false],
+    ["/examples", 503, "GITHUB_UNAVAILABLE", { access: "unverified" }, false],
+  ] as const)(
+    "processes %s / %i without exposing cached data",
+    async (path, status, code, details, clear) => {
+      const dispatchEvent = vi.fn()
+      vi.stubGlobal("window", { dispatchEvent })
+      vi.stubGlobal("fetch", () =>
+        Promise.resolve(
+          Response.json(
+            {
+              error: { code, details, message: "Failed", retryable: false, request_id: "r" },
+            },
+            { status },
+          ),
+        ),
+      )
+      await expect(get(path)).rejects.toMatchObject({ status, detail: { code } })
+      expect(dispatchEvent).toHaveBeenCalledTimes(clear ? 1 : 0)
+      if (clear)
+        expect(dispatchEvent.mock.calls[0]?.[0]).toMatchObject({
+          type: "repomind:restricted",
+          detail: { code },
+        })
+    },
+  )
+})
+
 describe("event playback", () => {
   it("ignores heartbeats and duplicates and detects holes", () => {
     expect(parseEvent(": keep-alive", 1)).toBeNull()

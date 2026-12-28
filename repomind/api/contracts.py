@@ -206,6 +206,8 @@ class Coverage(BaseModel):
 
 
 class SnapshotDetail(SnapshotInfo):
+    # Relative time avoids relying on the user's local clock for access renewal.
+    access_ttl_seconds: int | None = Field(default=None, ge=0)
     versions: dict[str, str]
     coverage: Coverage
     stages: dict[str, Data]

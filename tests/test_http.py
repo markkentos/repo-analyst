@@ -188,7 +188,9 @@ def test_duplicate_import_and_recovery_with_new_key(site):
         job = client.get(url).json()
         assert job["status"] == "succeeded" and job["result_id"] == job["snapshot_id"]
         snap = ROOT + "/snapshots/" + job["snapshot_id"]
-        assert client.get(snap).json()["imported"]
+        details = client.get(snap).json()
+        assert details["imported"]
+        assert 0 < details["access_ttl_seconds"] <= 900
         assert outsider.get(snap).status_code == 404
         assert client.get(SESSION).json()["quotas"]["imports"]["used"] == 1
         assert client.post(url + "/cancel").status_code == 409

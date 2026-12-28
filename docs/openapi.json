@@ -3460,6 +3460,18 @@
       },
       "SnapshotDetail": {
         "properties": {
+          "access_ttl_seconds": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Access Ttl Seconds"
+          },
           "admitted": {
             "title": "Admitted",
             "type": "integer"

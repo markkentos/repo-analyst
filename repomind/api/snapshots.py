@@ -9,6 +9,7 @@ from fastapi import APIRouter, Query
 from pydantic import AwareDatetime
 from sqlalchemy import select
 
+from repomind.access import PUBLIC_TTL
 from repomind.agent.intent import MODES
 from repomind.api import contracts as api
 from repomind.api.pagination import Pages
@@ -21,7 +22,7 @@ from repomind.maintenance import detach
 from repomind.search.corpus import Data
 from repomind.search.graph import RELATIONS, local_graph, related_tests
 from repomind.search.overview import overview
-from repomind.store.schema import Access, Repository, Snapshot
+from repomind.store.schema import Access, Repository, Snapshot, now
 from repomind.telemetry import count
 
 router = APIRouter(tags=["Snapshots"])
@@ -93,7 +94,9 @@ def snapshots(ctx: Reader, paging: Pages) -> Data:
 @router.get("/snapshots/{snapshot_id}", response_model=api.SnapshotDetail)
 def snapshot(snapshot_id: str, ctx: Reader) -> Data:
     snap, repo = ctx.runtime.authorize(ctx.owner, snapshot_id)
-    return {**_info(snap, repo, _imported(ctx)), **snap.manifest}
+    info = {**_info(snap, repo, _imported(ctx)), **snap.manifest}
+    ttl = (repo.checked_at + PUBLIC_TTL - now()).total_seconds()
+    return {**info, "access_ttl_seconds": max(0, int(ttl))}
 
 
 @router.delete("/snapshots/{snapshot_id}", response_model=api.Acknowledged, status_code=202)
