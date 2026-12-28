@@ -1,0 +1,115 @@
+name: Verify
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Python ${{ matrix.python }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.13"]
+    services:
+      db:
+        image: pgvector/pgvector@sha256:5b07d56d9dff59b4dcfa6bb385f1870c9c4a2f30389bab4444e8d361e0739061
+        env:
+          POSTGRES_DB: repomind_test
+          POSTGRES_PASSWORD: disposable
+        ports:
+          - 127.0.0.1:55473:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d repomind_test"
+          --health-interval 5s --health-timeout 4s --health-retries 10
+    env:
+      REPOMIND_TEST_DATABASE: postgresql+psycopg://postgres:disposable@127.0.0.1:55473/repomind_test
+      OPENBLAS_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.14.0"
+      - run: uv sync --locked --extra encoder --extra s3 --python ${{ matrix.python }}
+      - name: Types, style and HTTP contract
+        run: |
+          . .venv/bin/activate
+          ruff format --check repomind tests deploy
+          ruff check repomind tests deploy
+          mypy repomind deploy
+          python -m repomind.api.spec --check
+      - name: Migration, recovery, isolation, API and analysis tests on both databases
+        run: |
+          . .venv/bin/activate
+          python -m tests.examples
+          python -m pytest -W error --tb=short -q
+
+  browser:
+    name: Browser and contracts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.14.0"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22.24.0"
+      - run: uv sync --locked --python 3.12
+      - name: Check generated client, formatting, types and units
+        working-directory: web
+        run: |
+          npm ci --no-fund --no-audit --ignore-scripts
+          npm run contracts
+          git diff --exit-code -- src/contract.d.ts
+          npm run format:check
+          npm run lint
+          npm run typecheck
+          npm test
+      - name: Exercise guest workflows at 390 and 1440 pixels
+        working-directory: web
+        run: |
+          . ../.venv/bin/activate
+          npx playwright install --with-deps chromium
+          npm run e2e
+
+  package:
+    name: Release checks
+    needs: [backend, browser]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build, migrate and check the isolated stack
+        run: |
+          python3 deploy/start.py --skip-seed
+          docker compose -f compose.yaml -f compose.encoder.yaml -f compose.model.yaml config --quiet
+          curl --fail --silent http://127.0.0.1:8787/readyz
+          docker compose exec -T monitor python -m repomind.ops
+      - name: Remove disposable CI stack
+        if: always()
+        run: docker compose down --volumes

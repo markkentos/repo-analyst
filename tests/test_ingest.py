@@ -244,12 +244,14 @@ def test_retry_limit_and_rate_reset():
 
 @pytest.mark.examples
 @pytest.mark.parametrize("example", EXAMPLES, ids=lambda ex: ex.name)
-def test_real_archive(example):
-    file = Path(".work/archives") / f"{example.sha}.tar.gz"
+@pytest.mark.parametrize("side", ["sha", "base_sha"])
+def test_real_archive(example, side):
+    sha = getattr(example, side)
+    file = Path(".work/archives") / f"{sha}.tar.gz"
     if not file.exists():
         pytest.skip("Optional pinned archive is not present")
     limits = Limits()
-    docs, cov = filter_entries(archive_entries(file.read_bytes(), example.sha, limits), "", limits)
+    docs, cov = filter_entries(archive_entries(file.read_bytes(), sha, limits), "", limits)
     assert cov.tree_complete and not cov.report()["errors"]
     paths = {doc.path for doc in docs}
     assert example.license_path in paths

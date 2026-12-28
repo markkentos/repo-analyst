@@ -18,6 +18,7 @@ from repomind.ingest.github import Project, Revision, missing_ref, unavailable
 from repomind.runtime import Runtime
 from repomind.store.db import Database
 from repomind.worker import Worker
+from tests.examples import ARCHIVES, fetch
 
 EXAMPLE_FIXTURE = {
     "src/cart/one.py": "def duplicate():\r\n    return 'первая'\r\n",
@@ -111,5 +112,9 @@ def serve(root: Path, archives: Path | None) -> None:
 
 if __name__ == "__main__":
     source = os.environ.get("REPOMIND_E2E_ARCHIVES")
-    with tempfile.TemporaryDirectory(prefix="repomind-browser-") as directory:
-        serve(Path(directory), Path(source) if source else None)
+    if not source:
+        fetch()
+    root = Path(".data/browser")
+    root.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="repomind-", dir=root.resolve()) as directory:
+        serve(Path(directory), Path(source) if source else ARCHIVES)
