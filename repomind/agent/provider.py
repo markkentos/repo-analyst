@@ -186,6 +186,21 @@ def _budget() -> Problem:
     )
 
 
+def _counts(metrics: Data, input_cap: int, output_cap: int) -> tuple[int, int, int]:
+    # Never release a reservation based on a lossy coercion or an impossible usage report.
+    prompt = metrics["prompt_tokens"]
+    completion = metrics["completion_tokens"]
+    details = metrics.get("prompt_tokens_details")
+    cached = 0 if details is None else details.get("cached_tokens", 0)
+    if (
+        any(type(value) is not int for value in (prompt, completion, cached))
+        or not 0 <= cached <= prompt <= input_cap
+        or not 0 <= completion <= output_cap
+    ):
+        raise provider_error()
+    return prompt, completion, cached
+
+
 class ChatGenerator:
     def __init__(
         self,
@@ -308,12 +323,7 @@ class ChatGenerator:
                         raise provider_error()
                     data.extend(part)
             body = json.loads(data)
-            metrics = body["usage"]
-            prompt = int(metrics["prompt_tokens"])
-            completion = int(metrics["completion_tokens"])
-            cached = int((metrics.get("prompt_tokens_details") or {}).get("cached_tokens", 0))
-            if min(prompt, completion, cached) < 0 or cached > prompt:
-                raise provider_error()
+            prompt, completion, cached = _counts(body["usage"], upper_in, output_cap)
             charge = billing.cost(config, prompt, completion, cached) if payment else 0
             usage["input_tokens"] += prompt
             usage["output_tokens"] += completion
@@ -340,8 +350,6 @@ class ChatGenerator:
                     timing = body["timings"].get(name)
                     if isinstance(timing, (int, float)) and 0 <= timing < 10**9:
                         usage["calls"][-1][name] = round(timing)
-            if prompt > upper_in or completion > output_cap:
-                raise _budget()
             content = body["choices"][0]["message"]["content"]
             if not isinstance(content, str):
                 return {}

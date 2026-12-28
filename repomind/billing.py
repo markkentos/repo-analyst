@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import math
 from decimal import ROUND_CEILING, Decimal
 
 from sqlalchemy import text
@@ -24,6 +23,11 @@ def cost(settings: Settings, input_tokens: int, output_tokens: int, cached: int 
         + Decimal(str(settings.output_price)) * output_tokens
     )
     return int(amount.to_integral_value(rounding=ROUND_CEILING))
+
+
+def microdollars(budget: float) -> int:
+    """Convert a nonnegative operator limit without a binary floating-point rounding error."""
+    return int(Decimal(str(budget)) * 1_000_000)
 
 
 def enabled(settings: Settings) -> bool:
@@ -63,7 +67,7 @@ def reserve(db: Database, lease: Lease, upper: int) -> str:
             )
             balance = session.get(Spend, key, with_for_update=True)
             assert balance
-            if balance.charged + balance.reserved + upper > math.floor(limits[key] * 1_000_000):
+            if balance.charged + balance.reserved + upper > microdollars(limits[key]):
                 raise Problem(
                     "BUDGET_EXHAUSTED",
                     "Лимит расходов не позволяет выполнить следующий вызов.",

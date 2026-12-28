@@ -69,6 +69,7 @@ class Settings(BaseSettings):
         env_nested_delimiter="__",
         extra="ignore",
         hide_input_in_errors=True,
+        allow_inf_nan=False,
         env_ignore_empty=True,
     )
 
@@ -129,6 +130,7 @@ class Settings(BaseSettings):
             if (
                 not self.model_name
                 or not endpoint.hostname
+                or endpoint.scheme not in {"http", "https"}
                 or endpoint.username is not None
                 or endpoint.query
                 or endpoint.fragment

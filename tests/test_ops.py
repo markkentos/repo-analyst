@@ -162,6 +162,8 @@ def test_redaction_including_invalid_config():
     assert "sha" not in scrubbed and "api_version" not in scrubbed
     for overrides in [
         {"metrics_token": "short"},
+        {"daily_budget": float("inf")},
+        {"generator": "local", "model_name": "demo", "model_url": "file://localhost/model"},
         {"otlp_endpoint": "http://cloud.invalid"},
         {"otlp_endpoint": "https://user:pass@collector/"},
     ]:

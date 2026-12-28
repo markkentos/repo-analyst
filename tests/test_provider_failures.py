@@ -9,8 +9,9 @@ import pytest
 from pydantic import SecretStr
 from sqlalchemy import select
 
-from repomind.agent.provider import ChatGenerator, default_usage
+from repomind.agent.provider import ChatGenerator, _counts, default_usage
 from repomind.agent.workflow import analyze
+from repomind.errors import Problem
 from repomind.store.schema import Job, Reservation, Run, Spend
 from tests.test_agent import answer, fact, retriever
 from tests.test_http import RUNS, SESSION
@@ -132,7 +133,7 @@ def test_loss_of_visibility_stops_corrections_and_queued_work(site, db, monkeypa
             assert session.get(Run, key).answer is None
 
 
-@pytest.mark.parametrize("reason", ["limited", "timeout", "disconnect", "malformed"])
+@pytest.mark.parametrize("reason", ["limited", "timeout", "disconnect", "malformed", "bad_usage"])
 def test_failed_transport_never_retries_or_releases_an_unknown_bill(reason, site, db, monkeypatch):
     calls = []
 
@@ -144,6 +145,14 @@ def test_failed_transport_never_retries_or_releases_an_unknown_bill(reason, site
             raise httpx.ReadTimeout("fake")
         if reason == "disconnect":
             raise httpx.RemoteProtocolError("fake")
+        if reason == "bad_usage":
+            return httpx.Response(
+                200,
+                json={
+                    "usage": {"prompt_tokens": 2.5, "completion_tokens": 5},
+                    "choices": [{"message": {"content": "{}"}}],
+                },
+            )
         return httpx.Response(200, content=b"not JSON")
 
     configure(db, monkeypatch, respond)
@@ -163,6 +172,23 @@ def test_failed_transport_never_retries_or_releases_an_unknown_bill(reason, site
         balances = list(session.scalars(select(Spend)))
         assert len(balances) == 3
         assert all(s.reserved == payment.amount > 0 and not s.charged for s in balances)
+
+
+@pytest.mark.parametrize(
+    ("prompt", "completion", "cached"),
+    [(True, 1, 0), (12.5, 1, 0), ("15", 1, 0), (101, 2, 0), (100, 11, 0), (3, 5, 4), (6, -1, 1)],
+)
+def test_impossible_bill_is_not_coerced(prompt, completion, cached):
+    with pytest.raises(Problem, match="PROVIDER_UNAVAILABLE"):
+        _counts(
+            {
+                "prompt_tokens": prompt,
+                "completion_tokens": completion,
+                "prompt_tokens_details": {"cached_tokens": cached},
+            },
+            100,
+            10,
+        )
 
 
 def test_untrusted_readme_cannot_introduce_a_tool_or_expand_the_run(db):

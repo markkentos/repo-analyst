@@ -8,7 +8,7 @@ from pydantic import SecretStr
 from sqlalchemy import select
 
 from repomind.access import AccessGate, csrf, digest, guest, issue, once, revoke
-from repomind.billing import cost, reserve, settle
+from repomind.billing import cost, microdollars, reserve, settle
 from repomind.errors import Problem
 from repomind.ingest.github import Project, github_error, unavailable
 from repomind.jobs import claim, enqueue
@@ -149,6 +149,12 @@ def test_parallel_idempotency_and_limit(db):
     with pytest.raises(Problem, match="QUOTA_EXHAUSTED"):
         send("other")
     assert send()["job_id"] == ids[0]
+
+
+def test_decimal_budgets_are_truncated_only_below_one_microdollar():
+    assert microdollars(0.000249) == 249
+    assert microdollars(0.00024999) == 249
+    assert microdollars(0.00000099) == 0
 
 
 def test_atomic_limits_and_unknown_charge(db):

@@ -16,6 +16,7 @@ from typing import Any
 
 from sqlalchemy import func, select
 
+from repomind.billing import microdollars
 from repomind.config import Settings
 from repomind.store.db import Database
 from repomind.store.schema import Job, Observation, Reservation, Snapshot, Spend, now
@@ -48,7 +49,7 @@ def report(db: Database, *, at: datetime | None = None) -> Data:
     since = end - timedelta(minutes=15)
     pending = running = waiting = expired = 0
     age = 0.0
-    budget = math.floor(db.settings.daily_budget * 1_000_000)
+    budget = microdollars(db.settings.daily_budget)
     times: dict[str, list[float]] = defaultdict(list)
     failures: Counter[str] = Counter()
     counts: Counter[str] = Counter()
