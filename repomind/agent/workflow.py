@@ -534,7 +534,7 @@ def analyze(
     config = c.db.settings
     usage = usage if usage is not None else default_usage()
     history = history or []
-    intent = route(question, mode, selected=selected, history=history)
+    intent = route(question, mode, selected=selected, history=history, corpus=c)
     if base and (intent.mode != "compare" or base.repo.external_id != c.repo.external_id):
         raise Problem("INCOMPATIBLE_SNAPSHOTS", "Неверная пара снимков.", 409)
     if intent.selected and intent.selected not in c.nodes:

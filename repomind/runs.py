@@ -130,7 +130,9 @@ def enqueue_run(
             question=redact(question),
             mode=mode,
             effective_mode=intent.mode,
-            selected_node_id=intent.selected,
+            # Only explicit user selections are binding. Resolve a pronoun once the
+            # worker has the authorized corpus and can detect a change of subject.
+            selected_node_id=selected_node_id,
             usage=default_usage(),
         )
     )

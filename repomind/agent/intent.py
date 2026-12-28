@@ -6,12 +6,12 @@ from dataclasses import dataclass
 from repomind.analysis.parser import Symbol
 from repomind.search.corpus import Corpus, Data
 from repomind.search.lexicon import query_terms, russian
-from repomind.search.retrieval import PATH, Search, exact_symbols
+from repomind.search.retrieval import PATH, Search, exact_symbols, explicit_names
 
 MODES = ("auto", "ask", "trace", "impact", "compare", "plan")
 _FOLLOW = re.compile(
     r"(?i)\b(?:it|that|this|those|these|again|same|instead|above|there|its|them|shorter|"
-    r"также|тоже|то же|кратко|короче|ещ[её]|только|выше|это|него|неё|е[её]|он[аи]?|теперь|тогда|там)\b"
+    r"также|тоже|то же|кратко|короче|ещ[её]|только|выше|это|него|не[её]|е[её]|его|их|он[аи]?|теперь|тогда|там)\b"
 )
 _HISTORY = re.compile(
     r"(?i)когда (?:появ|измен|добав)|истори[июя]|какой коммит|when (?:did|was)|commit history|first (?:introduced|added)"
@@ -34,7 +34,12 @@ _ARCHITECTURE = re.compile(
 _ROUTES = {
     "plan": r"план\b|предложи|как (?:добавить|реализовать|внедрить|поддержать)|\bplan\b|how (?:to|can (?:i|we)|should (?:i|we)) (?:add|implement)|propose",
     "compare": r"сравн|что изменилось|разниц\w* между|отличи\w* верс|\bcompare\b|\bdiff\b|what changed|between versions",
-    "impact": r"затрон|влиян|кого косн|кто вызыва|что сломает|последств|прид[её]тся перепис|affected|impact|who calls|callers|dependents|what (?:would |will )?break|need to (?:change|rewrite)",
+    "impact": (
+        r"затрон|влиян|кого косн|кто (?:его |е[её] |их )?(?:вызыва|использу)|"
+        r"где (?:он[аи]? |его |е[её] |их )?(?:вызыва|использу)|что сломает|последств|"
+        r"прид[её]тся перепис|affected|impact|(?:who|what) (?:calls|invokes|uses)\b|"
+        r"callers|dependents|what (?:would |will )?break|need to (?:change|rewrite)"
+    ),
     "trace": r"цепоч|путь .*?(?:вызов|запрос|команд)|как (?:входящий |http-)?(?:запрос|команда)|попадает|доходит|всегда ли|ветв|переходы|прослед|trace|call path|call chain|control flow|how (?:is|does).*?(?:request|command|route|reach|dispatch)",
 }
 
@@ -57,8 +62,31 @@ class Intent:
         return ru if self.ru else en
 
 
+def _new_subject(c: Corpus, question: str, previous: str | None) -> bool:
+    """Distinguish a new named subject from a reference to the previous selection."""
+    paths = set(PATH.findall(question))
+    if paths and previous in c.nodes and c.nodes[previous].path not in paths:
+        return True
+    names = explicit_names(c, question)
+    if not names or previous in names:
+        return False
+    for symbol in exact_symbols(c, question):
+        if _FOLLOW.fullmatch(symbol.name) or symbol.kind in {"module", "file", "variable"}:
+            continue
+        if names.get(symbol.id, 0) >= 2 or re.search(
+            r"\b(?:теперь|вместо|now|instead)\b", question, re.I
+        ):
+            return True
+    return False
+
+
 def route(
-    question: str, mode: str, *, selected: str | None = None, history: list[Data] | None = None
+    question: str,
+    mode: str,
+    *,
+    selected: str | None = None,
+    history: list[Data] | None = None,
+    corpus: Corpus | None = None,
 ) -> Intent:
     last = history[-1] if history else {}
     ru = russian(question)
@@ -67,6 +95,13 @@ def route(
     if re.search(r"на русском|in russian", question, re.I):
         ru = True
     linked = bool(last and _FOLLOW.search(question))
+    if (
+        linked
+        and not selected
+        and corpus
+        and _new_subject(corpus, question, last.get("selected_node_id"))
+    ):
+        linked = False
     if mode == "auto":
         mode = next(
             (key for key, pattern in _ROUTES.items() if re.search(pattern, question, re.I)), "ask"

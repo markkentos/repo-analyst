@@ -107,6 +107,38 @@ def test_atomic_answer_history_and_deletion(ready, db):
             assert not count(session, table)
 
 
+def test_new_symbol_wins_over_a_pronoun_but_not_over_a_user_selection(ready, db):
+    runtime, owner, snapshot = ready
+    c = runtime.corpus(owner, snapshot)
+    worker = Worker(runtime)
+    dialog = None
+
+    def ask(question, name, expected_mode, **kwargs):
+        nonlocal dialog
+        job = start(*ready, question, conversation_id=dialog, **kwargs)
+        dialog = job["conversation_id"]
+        assert worker.step()
+        with db.transaction() as session:
+            row = session.get(Run, job["run_id"])
+            assert row.answer["status"] == "answered"
+            assert c.node(row.selected_node_id).name == name
+            assert row.effective_mode == expected_mode
+
+    ask("Who calls total()?", "total", "impact")
+    ask("А теперь где определена функция checkout?", "checkout", "ask")
+    ask("Explain its return value.", "checkout", "ask")
+    ask("What is the signature of total() and its return value?", "total", "ask")
+    ask("Кто его вызывает?", "total", "impact")
+    ask("Где она используется?", "total", "impact")
+    ask(
+        "Теперь покажи зависимость от total().",
+        "checkout",
+        "impact",
+        mode="impact",
+        selected_node_id=c.resolve("checkout")[0].id,
+    )
+
+
 def test_late_publication_and_failure_leave_no_answer(ready, db, monkeypatch):
     runtime, _, _ = ready
     request = start(*ready)
